@@ -47,3 +47,9 @@ prisma/*.db-wal
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Machine-local coding-agent configuration and runtime state
+# Durable project guidance is checked in under docs/agent-handoff/.
+/.autoclaw/
+/.claude/
+/.clinerules/
