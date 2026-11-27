@@ -46,7 +46,7 @@ export async function listCatalogHotels(locale = "en"): Promise<CatalogHotel[]> 
   const rows = await prisma.hotel.findMany({ where: { published: true }, orderBy: { order: "asc" } });
   return rows.map((h) => ({
     slug: h.slug,
-    name: loc(h.name, locale),
+    name: loc(h.name, locale).trim(),
     location: h.location,
     description: loc(h.description, locale),
     image: h.image,
@@ -65,7 +65,7 @@ export async function listCatalogTours(locale = "en"): Promise<CatalogTour[]> {
   const rows = await prisma.tour.findMany({ where: { published: true }, orderBy: { order: "asc" } });
   return rows.map((t) => ({
     slug: t.slug,
-    name: loc(t.title, locale),
+    name: loc(t.title, locale).trim(),
     summary: loc(t.summary, locale),
     description: loc(t.description, locale),
     category: loc(t.category, locale),

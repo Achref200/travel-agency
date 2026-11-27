@@ -19,7 +19,8 @@
     "images:migrate": "tsx --env-file-if-exists=.env scripts/migrate-images.ts",
     "db:migrate:status": "prisma migrate status",
     "db:import-dump": "tsx --env-file=.env scripts/import-prod-dump.ts",
-    "db:import-live": "tsx --env-file=.env scripts/import-live-content.ts"
+    "db:import-live": "tsx --env-file=.env scripts/import-live-content.ts",
+    "db:demo": "tsx --conditions=react-server --env-file=.env scripts/seed-demo.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -38,6 +39,7 @@
     "react": "19.2.4",
     "react-day-picker": "^9.14.0",
     "react-dom": "19.2.4",
+    "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3"

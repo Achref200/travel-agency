@@ -29,11 +29,13 @@ export type VoucherPdfData = {
   partner: { companyName: string; code: string };
 };
 
-const NAVY = rgb(11 / 255, 29 / 255, 58 / 255);
+// Design tokens (globals.css): logo navy, ink, muted, hairline, soft panel.
+const NAVY = rgb(9 / 255, 16 / 255, 34 / 255); // #091022, the logo
+const SOFT = rgb(247 / 255, 247 / 255, 247 / 255);
 const GOLD = rgb(200 / 255, 162 / 255, 76 / 255);
-const INK = rgb(26 / 255, 26 / 255, 23 / 255);
-const MUTED = rgb(107 / 255, 104 / 255, 98 / 255);
-const LINE = rgb(231 / 255, 225 / 255, 216 / 255);
+const INK = rgb(34 / 255, 34 / 255, 34 / 255);
+const MUTED = rgb(106 / 255, 106 / 255, 106 / 255);
+const LINE = rgb(221 / 255, 221 / 255, 221 / 255);
 
 const ROOMS: Record<string, string> = { single: "Single", couple: "Double", triple: "Triple", quadruple: "Quadruple" };
 
@@ -43,7 +45,8 @@ const loadFont = () => (fontBytes ??= readFile(join(process.cwd(), "assets", "fo
 /** Replace characters the embedded font cannot draw instead of crashing. */
 function drawable(font: PDFFont, text: string): string {
   const supported = new Set(font.getCharacterSet());
-  return [...text].map((ch) => (supported.has(ch.codePointAt(0)!) ? ch : "?")).join("");
+  // Line breaks are kept: wrap() splits paragraphs on them.
+  return [...text].map((ch) => (ch === "\n" || supported.has(ch.codePointAt(0)!) ? ch : "?")).join("");
 }
 
 function wrap(font: PDFFont, text: string, size: number, width: number): string[] {
@@ -86,7 +89,7 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   page.drawRectangle({ x: 0, y: height - 110, width, height: 110, color: NAVY });
   page.drawText(siteConfig.name, { x: M, y: height - 62, size: 24, font: bold, color: rgb(1, 1, 1) });
   page.drawText(".", { x: M + bold.widthOfTextAtSize(siteConfig.name, 24), y: height - 62, size: 24, font: bold, color: GOLD });
-  page.drawText(hotel ? "HOTEL VOUCHER" : "EXPERIENCE VOUCHER", { x: M, y: height - 86, size: 10, font: bold, color: GOLD });
+  page.drawText(hotel ? "Hotel voucher" : "Experience voucher", { x: M, y: height - 86, size: 10, font: bold, color: GOLD });
 
   // Code + QR
   const qrPng = await QRCode.toBuffer(data.url, { errorCorrectionLevel: "M", margin: 1, width: 360 });
@@ -96,7 +99,7 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   page.drawText("Scan to verify", { x: width - M - qrSize, y: height - 165 - qrSize, size: 8, font: body, color: MUTED });
 
   let y = height - 160;
-  page.drawText("VOUCHER CODE", { x: M, y, size: 8, font: bold, color: MUTED });
+  page.drawText("Voucher code", { x: M, y, size: 9.5, font: body, color: MUTED });
   y -= 30;
   page.drawText(data.code, { x: M, y, size: 26, font: bold, color: NAVY });
   y -= 22;
@@ -123,15 +126,18 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   for (const [label, value] of rows) {
     if (!value) continue;
     const lines = wrap(body, t(value), 11, valueW).slice(0, 6);
-    page.drawText(label.toUpperCase(), { x: M, y, size: 8, font: bold, color: MUTED });
+    page.drawText(label, { x: M, y, size: 9.5, font: body, color: MUTED });
     lines.forEach((line, i) => page.drawText(line, { x: M + labelW, y: y - i * 15, size: 11, font: body, color: INK }));
-    y -= Math.max(1, lines.length) * 15 + 12;
-    page.drawLine({ start: { x: M, y: y + 6 }, end: { x: width - M, y: y + 6 }, thickness: 0.6, color: LINE });
+    // Separator sits below the row's last line (clear of descenders); the
+    // next row starts a fixed gap under it, so the rule never crosses text.
+    const rule = y - (lines.length - 1) * 15 - 9;
+    page.drawLine({ start: { x: M, y: rule }, end: { x: width - M, y: rule }, thickness: 0.6, color: LINE });
+    y = rule - 19;
   }
 
   // Validity notice
   y -= 24;
-  page.drawRectangle({ x: M, y: y - 62, width: width - 2 * M, height: 74, color: rgb(247 / 255, 244 / 255, 239 / 255) });
+  page.drawRectangle({ x: M, y: y - 62, width: width - 2 * M, height: 74, color: SOFT });
   page.drawRectangle({ x: M, y: y - 62, width: 3, height: 74, color: GOLD });
   const notice = [
     "Single-use voucher. It is valid only after online verification of the QR code by",
