@@ -37,7 +37,6 @@ export default defineConfig({
           include: ["tests/integration/**/*.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
           // One database, so files run one after another in a single worker.
-          fileParallelism: false,
           pool: "forks",
           poolOptions: { forks: { singleFork: true } },
           testTimeout: 30_000,
