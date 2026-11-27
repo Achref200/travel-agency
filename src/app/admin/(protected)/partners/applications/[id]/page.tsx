@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { ConfirmAction } from "@/components/app/ConfirmAction";
 import { APPLICATION_STATUS, ButtonLink, Details, Panel, StatusBadge } from "@/components/app/ui";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
+import { can } from "@/server/auth/permissions";
 import { getApplication } from "@/server/partners/partners";
 import { approveApplicationAction, rejectApplicationAction } from "../../../platform-actions";
 
@@ -14,11 +15,12 @@ const VOLUME: Record<string, string> = { lt_5k: "Under €5,000", "5k_20k": "€
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(d);
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const app = await getApplication(actor, (await params).id);
   if (!app) notFound();
 
-  const decidable = app.status === "PENDING_REVIEW";
+  // Admitting a partner is an admin decision; staff can review the file.
+  const decidable = app.status === "PENDING_REVIEW" && can(actor, "partners.manage");
 
   return (
     <div className="mx-auto max-w-4xl">

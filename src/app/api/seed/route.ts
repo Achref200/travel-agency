@@ -3,7 +3,8 @@ import { revalidateTag } from "next/cache";
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { CONTENT_TAG } from "@/lib/content";
-import { getAdmin } from "@/server/auth/session";
+import { getBackOffice } from "@/server/auth/session";
+import { can } from "@/server/auth/permissions";
 import { seedDatabase } from "@/server/seed";
 
 export const runtime = "nodejs";
@@ -19,7 +20,8 @@ export const dynamic = "force-dynamic";
  * fails shut rather than open.
  */
 async function authorize(req: Request): Promise<boolean> {
-  if (await getAdmin()) return true;
+  // Seeding creates the first admin: only an admin (not staff) may run it.
+  if (can(await getBackOffice(), "team.manage")) return true;
   const secret = process.env.SEED_SECRET;
   if (!secret) return false;
   const offered = Buffer.from(req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "");

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Badge, EmptyState, PageHeader, Panel, Table, Td, Th } from "@/components/app/ui";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { emailProviderConfigured } from "@/server/email/send";
 
 export const metadata: Metadata = { title: "Sent emails" };
@@ -11,7 +11,7 @@ const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "short",
 const TONE = { SENT: "green", FAILED: "red", LOGGED: "navy" } as const;
 
 export default async function MailboxPage() {
-  await requireAdmin();
+  await requireBackOffice("audit.read");
   const mails = await prisma.emailLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 200,

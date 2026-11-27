@@ -61,7 +61,19 @@ describe("permissions", () => {
   });
 
   it("every role is defined", () => {
-    expect(Object.keys(ROLE_PERMISSIONS).sort()).toEqual(["ADMIN", "PARTNER"]);
+    expect(Object.keys(ROLE_PERMISSIONS).sort()).toEqual(["ADMIN", "PARTNER", "STAFF"]);
+  });
+
+  it("staff run the desk but never move money, admit partners, change rules or manage accounts", () => {
+    const s = actor("STAFF");
+    for (const perm of ["bookings.decide", "vouchers.redeem", "partners.read", "content.manage"] as const) expect(can(s, perm)).toBe(true);
+    for (const perm of ["ledger.write", "partners.manage", "settings.manage", "audit.read", "team.manage", "bookings.create"] as const) {
+      expect(can(s, perm)).toBe(false);
+    }
+  });
+
+  it("admins can do everything staff can", () => {
+    for (const perm of ROLE_PERMISSIONS.STAFF) expect(can(actor("ADMIN"), perm)).toBe(true);
   });
 });
 

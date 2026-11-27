@@ -19,17 +19,18 @@ export type LoginResult =
  * partner form and vice versa, so each surface only ever sees its own role.
  * Failures are deliberately indistinguishable (same message, same CPU cost).
  */
-export async function verifyLogin(email: string, password: string, role: Role, ip: string | null): Promise<LoginResult> {
+export async function verifyLogin(email: string, password: string, portal: Role | readonly Role[], ip: string | null): Promise<LoginResult> {
+  const roles: readonly Role[] = Array.isArray(portal) ? portal : [portal as Role];
   const normalized = email.trim().toLowerCase();
   const user = await prisma.user.findUnique({ where: { email: normalized } });
 
-  if (!user || user.role !== role || !user.passwordHash) {
+  if (!user || !roles.includes(user.role) || !user.passwordHash) {
     burnPasswordCheck(password);
-    await audit({ actor: null, action: "auth.login_failed", entity: "User", entityId: user?.id, data: { email: normalized, role }, ip });
+    await audit({ actor: null, action: "auth.login_failed", entity: "User", entityId: user?.id, data: { email: normalized, portal: roles.join("|") }, ip });
     return { ok: false, error: "invalid" };
   }
   if (!verifyPassword(password, user.passwordHash)) {
-    await audit({ actor: null, action: "auth.login_failed", entity: "User", entityId: user.id, data: { role }, ip });
+    await audit({ actor: null, action: "auth.login_failed", entity: "User", entityId: user.id, data: { portal: roles.join("|") }, ip });
     return { ok: false, error: "invalid" };
   }
   if (user.status !== "ACTIVE") {

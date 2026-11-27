@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { APPLICATION_STATUS, EmptyState, PageHeader, Panel, StatusBadge, Table, Td, Th } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { listApplications } from "@/server/partners/partners";
 
 export const metadata: Metadata = { title: "Partner applications" };
@@ -15,7 +15,7 @@ const TABS = [
 ] as const;
 
 export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const { status: raw } = await searchParams;
   const status = TABS.find(([k]) => k === raw)?.[0] ?? "PENDING_REVIEW";
   const rows = await listApplications(actor, status);

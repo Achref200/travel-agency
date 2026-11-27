@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDateOnly, parseDateOnly } from "@/server/availability";
 import { BOOKING_SORTS, bookingCounts, listBookings, type BookingSort } from "@/server/bookings";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { formatMoney } from "@/server/money";
 
 export const metadata: Metadata = { title: "Reservations" };
@@ -28,7 +28,7 @@ type Search = { status?: string; type?: string; q?: string; from?: string; to?: 
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const;
 
 export default async function AdminReservationsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireAdmin();
+  await requireBackOffice();
   const sp = await searchParams;
   // Default view is the work queue: what is waiting for a decision.
   const status = sp.status === "ALL" ? undefined : ((STATUSES.find((s) => s === (sp.status ?? "PENDING")) ?? "PENDING") as BookingStatus);

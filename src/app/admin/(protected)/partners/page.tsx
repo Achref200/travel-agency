@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, ButtonLink, EmptyState, PageHeader, Panel, Table, Td, Th } from "@/components/app/ui";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { formatMoney } from "@/server/money";
 import { listPartners } from "@/server/partners/partners";
 
 export const metadata: Metadata = { title: "Partners" };
 
 export default async function PartnersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const { q } = await searchParams;
   const partners = await listPartners(actor, q);
   const totals = partners.reduce(

@@ -3,7 +3,7 @@ import { ConfirmAction } from "@/components/app/ConfirmAction";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { Badge, EmptyState, PageHeader, Panel } from "@/components/app/ui";
 import { addDays, businessToday, formatDateOnly } from "@/server/availability";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { getBookingRules, listBlackouts } from "@/server/settings";
 import { addBlackoutAction, removeBlackoutAction, setWindowAction } from "../platform-actions";
 
@@ -13,7 +13,7 @@ const dayMonth = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric",
 const full = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(d);
 
 export default async function SettingsPage() {
-  await requireAdmin();
+  await requireBackOffice("settings.manage");
   const [{ windowDays }, rules] = await Promise.all([getBookingRules(), listBlackouts()]);
   const lastDay = addDays(businessToday(), windowDays);
 

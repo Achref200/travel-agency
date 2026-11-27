@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { formText, runAction, type ActionResult } from "@/server/action-result";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { approveBooking, cancelBooking, rejectBooking } from "@/server/bookings";
 import { DomainError } from "@/server/db";
 import { recordManualEntry, reverseEntry } from "@/server/ledger";
@@ -13,13 +13,14 @@ import { approveApplication, rejectApplication } from "@/server/partners/applica
 import { adminUpdatePartner, resendActivation, setPartnerSuspended } from "@/server/partners/partners";
 import { addBlackout, removeBlackout, setWindowDays } from "@/server/settings";
 import { redeemVoucher } from "@/server/vouchers/vouchers";
+import { inviteMember, resendInvite, setMemberSuspended } from "@/server/team";
 
 const refresh = () => revalidatePath("/admin", "layout");
 
 // ── Applications ───────────────────────────────────────────────────────────
 
 export async function approveApplicationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   let partnerId = "";
   let emailSent = true;
   const result = await runAction(async () => {
@@ -31,7 +32,7 @@ export async function approveApplicationAction(_: ActionResult | null, form: For
 }
 
 export async function rejectApplicationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await rejectApplication(actor, formText(form, "id"), formText(form, "reason") || null);
     refresh();
@@ -42,7 +43,7 @@ export async function rejectApplicationAction(_: ActionResult | null, form: Form
 // ── Partners ───────────────────────────────────────────────────────────────
 
 export async function recordEntryAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     const cents = parseAmountToCents(formText(form, "amount"));
     if (cents === null || cents <= 0) throw new DomainError("invalid_amount", "Enter a positive amount, e.g. 1500 or 1500.50.");
@@ -60,7 +61,7 @@ export async function recordEntryAction(_: ActionResult | null, form: FormData):
 }
 
 export async function reverseEntryAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await reverseEntry(actor, formText(form, "entryId"), formText(form, "reason"));
     refresh();
@@ -69,7 +70,7 @@ export async function reverseEntryAction(_: ActionResult | null, form: FormData)
 }
 
 export async function updatePartnerAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await adminUpdatePartner(actor, formText(form, "partnerId"), {
       companyName: formText(form, "companyName"),
@@ -88,7 +89,7 @@ export async function updatePartnerAction(_: ActionResult | null, form: FormData
 }
 
 export async function setSuspendedAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const suspend = formText(form, "suspend") === "1";
   return runAction(async () => {
     await setPartnerSuspended(actor, formText(form, "partnerId"), suspend);
@@ -98,7 +99,7 @@ export async function setSuspendedAction(_: ActionResult | null, form: FormData)
 }
 
 export async function resendActivationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     const sent = await resendActivation(actor, formText(form, "partnerId"));
     if (!sent) throw new DomainError("mail_failed", "The email could not be sent. Check the email provider in the mailbox log.");
@@ -109,7 +110,7 @@ export async function resendActivationAction(_: ActionResult | null, form: FormD
 // ── Reservations ───────────────────────────────────────────────────────────
 
 export async function approveBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     const raw = formText(form, "finalPrice").trim();
     const finalCents = raw ? parseAmountToCents(raw) : null;
@@ -121,7 +122,7 @@ export async function approveBookingAction(_: ActionResult | null, form: FormDat
 }
 
 export async function rejectBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await rejectBooking(actor, formText(form, "reference"), formText(form, "reason") || null);
     refresh();
@@ -130,7 +131,7 @@ export async function rejectBookingAction(_: ActionResult | null, form: FormData
 }
 
 export async function cancelBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     const { refundedCents } = await cancelBooking(actor, formText(form, "reference"), formText(form, "reason") || null);
     refresh();
@@ -141,7 +142,7 @@ export async function cancelBookingAction(_: ActionResult | null, form: FormData
 // ── Vouchers ───────────────────────────────────────────────────────────────
 
 export async function redeemVoucherAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const code = formText(form, "code");
   const result = await redeemVoucher(actor, code, formText(form, "s") || null);
   refresh();
@@ -158,7 +159,7 @@ export async function redeemVoucherAction(_: ActionResult | null, form: FormData
 // ── Settings ───────────────────────────────────────────────────────────────
 
 export async function setWindowAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await setWindowDays(actor, Number(formText(form, "days")));
     refresh();
@@ -167,7 +168,7 @@ export async function setWindowAction(_: ActionResult | null, form: FormData): P
 }
 
 export async function addBlackoutAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await addBlackout(actor, {
       label: formText(form, "label"),
@@ -181,7 +182,7 @@ export async function addBlackoutAction(_: ActionResult | null, form: FormData):
 }
 
 export async function removeBlackoutAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   return runAction(async () => {
     await removeBlackout(actor, formText(form, "id"));
     refresh();
@@ -190,7 +191,41 @@ export async function removeBlackoutAction(_: ActionResult | null, form: FormDat
 }
 
 export async function markAdminNotificationsReadAction(): Promise<void> {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   await markAllRead(actor.userId);
   refresh();
+}
+
+// ── Team ───────────────────────────────────────────────────────────────────
+
+export async function inviteMemberAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice("team.manage");
+  return runAction(async () => {
+    const { emailSent } = await inviteMember(actor, {
+      name: formText(form, "name"),
+      email: formText(form, "email"),
+      role: formText(form, "role") === "ADMIN" ? "ADMIN" : "STAFF",
+    });
+    revalidatePath("/admin/team");
+    return emailSent ? "Invitation sent." : "Account created, but the invitation email failed. Use “Resend” once email works.";
+  });
+}
+
+export async function resendInviteAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice("team.manage");
+  return runAction(async () => {
+    const sent = await resendInvite(actor, formText(form, "userId"));
+    if (!sent) throw new DomainError("mail_failed", "The email could not be sent.");
+    return "A new invitation was sent.";
+  });
+}
+
+export async function setMemberSuspendedAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice("team.manage");
+  const suspend = formText(form, "suspend") === "1";
+  return runAction(async () => {
+    await setMemberSuspended(actor, formText(form, "userId"), suspend);
+    revalidatePath("/admin/team");
+    return suspend ? "Suspended and signed out everywhere." : "Reactivated.";
+  });
 }

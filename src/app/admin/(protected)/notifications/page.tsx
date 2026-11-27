@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHeader, Panel } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { listNotifications } from "@/server/notifications";
 import { markAdminNotificationsReadAction } from "../platform-actions";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Notifications" };
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(d);
 
 export default async function AdminNotificationsPage() {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const items = await listNotifications(actor.userId, 100);
   const unread = items.some((n) => !n.readAt);
 

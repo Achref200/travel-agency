@@ -5,7 +5,7 @@ import { ActionForm, SubmitButton } from "@/components/app/forms";
 import { Details, PageHeader, Panel, StatusBadge, VOUCHER_STATUS } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
 import { formatDateOnly } from "@/server/availability";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { lookupVoucher } from "@/server/vouchers/vouchers";
 import { redeemVoucherAction } from "../../platform-actions";
 
@@ -20,7 +20,7 @@ const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium"
  * reservation so staff can compare it with the paper and the guest's passport.
  */
 export default async function VerifyVoucherPage({ searchParams }: { searchParams: Promise<{ code?: string; s?: string }> }) {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const { code = "", s } = await searchParams;
   const found = code ? await lookupVoucher(actor, code, s) : null;
 

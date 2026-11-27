@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { notifyBookingLead } from "@/lib/lead-notifications";
 
 export async function setBookingStatus(
@@ -11,14 +11,14 @@ export async function setBookingStatus(
   status: string,
   _formData?: FormData,
 ) {
-  await requireAdmin();
+  await requireBackOffice();
   await prisma.booking.update({ where: { id }, data: { status } });
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
 }
 
 export async function deleteBooking(id: string, _formData?: FormData) {
-  await requireAdmin();
+  await requireBackOffice();
   await prisma.booking.delete({ where: { id } });
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
@@ -26,7 +26,7 @@ export async function deleteBooking(id: string, _formData?: FormData) {
 
 /** Retry delivery for one booking from the protected admin board. */
 export async function resendBooking(id: string, _formData?: FormData) {
-  await requireAdmin();
+  await requireBackOffice();
   const booking = await prisma.booking.findUnique({ where: { id } });
   if (!booking) return;
 
@@ -40,7 +40,7 @@ export async function resendBooking(id: string, _formData?: FormData) {
 
 /** Retry delivery for every historical booking currently in the database. */
 export async function resendAllBookings(_formData?: FormData) {
-  await requireAdmin();
+  await requireBackOffice();
   const bookings = await prisma.booking.findMany({ orderBy: { createdAt: "asc" } });
   let sent = 0;
   let failed = 0;

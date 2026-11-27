@@ -1,5 +1,5 @@
 import "server-only";
-import type { TokenPurpose } from "@prisma/client";
+import type { Role, TokenPurpose } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { randomToken, sha256 } from "@/server/codes";
 import { absoluteUrl } from "@/config/site";
@@ -33,8 +33,10 @@ export async function issueUserToken(userId: string, purpose: TokenPurpose): Pro
   return token;
 }
 
-export function passwordLink(token: string): string {
-  return absoluteUrl(`/partner/set-password?token=${encodeURIComponent(token)}`);
+/** Partners activate in the partner space, Marwen's team in the back office. */
+export function passwordLink(token: string, role: Role = "PARTNER"): string {
+  const base = role === "PARTNER" ? "/partner/set-password" : "/admin/set-password";
+  return absoluteUrl(`${base}?token=${encodeURIComponent(token)}`);
 }
 
 export function tokenTtlHours(purpose: TokenPurpose): number {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdmin } from "@/server/auth/session";
+import { getBackOffice } from "@/server/auth/session";
 import { cloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const MAX_BYTES = 8 * 1024 * 1024;
 
 export async function POST(req: Request) {
-  const session = await getAdmin();
+  const session = await getBackOffice();
   if (!session) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }

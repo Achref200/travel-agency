@@ -15,9 +15,13 @@ datasource db {
 // ── Identity ───────────────────────────────────────────────────────────────
 // One account table for every role. Add a role here (e.g. HOTEL_MANAGER) and
 // grant it permissions in src/server/auth/permissions.ts.
+//   ADMIN   owner / managers: everything, including money and accounts
+//   STAFF   Marwen employees: day-to-day operations, no money or settings
+//   PARTNER resellers: book for their clients, see their own account
 
 enum Role {
   ADMIN
+  STAFF
   PARTNER
 }
 

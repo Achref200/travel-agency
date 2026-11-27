@@ -5,23 +5,26 @@ import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { randomToken, sha256 } from "@/server/codes";
-import type { Actor } from "./permissions";
+import { can, isBackOffice, type Actor, type Permission } from "./permissions";
 
 export const SESSION_COOKIE = "mt_session";
 
-/** Absolute lifetime per role. Admin sessions are short: they move money. */
+/** Absolute lifetime per role. Back-office sessions are short: they move money. */
 const SESSION_TTL_SECONDS: Record<Role, number> = {
   ADMIN: 60 * 60 * 8,
+  STAFF: 60 * 60 * 10,
   PARTNER: 60 * 60 * 24,
 };
 
 export const LOGIN_PATH: Record<Role, string> = {
   ADMIN: "/admin/login",
+  STAFF: "/admin/login",
   PARTNER: "/partner/login",
 };
 
 export const HOME_PATH: Record<Role, string> = {
   ADMIN: "/admin",
+  STAFF: "/admin",
   PARTNER: "/partner",
 };
 
@@ -106,22 +109,31 @@ export const getActor = cache(async (): Promise<Actor | null> => {
 });
 
 /**
- * Gate a page or action to one role. Unauthenticated visitors go to that
- * role's login; someone signed in with another role goes to their own home.
+ * Gate a page or action to the partner space. Visitors go to the partner
+ * sign-in; back-office users go to their own home.
  */
-export async function requireRole(role: Role): Promise<Actor> {
+export async function requirePartner(): Promise<Actor> {
   const actor = await getActor();
-  if (!actor) redirect(LOGIN_PATH[role]);
-  if (actor.role !== role) redirect(HOME_PATH[actor.role]);
-  if (role === "PARTNER" && !actor.partnerId) redirect(LOGIN_PATH.PARTNER);
+  if (!actor) redirect(LOGIN_PATH.PARTNER);
+  if (actor.role !== "PARTNER" || !actor.partnerId) redirect(HOME_PATH[actor.role]);
   return actor;
 }
 
-export const requireAdmin = () => requireRole("ADMIN");
-export const requirePartner = () => requireRole("PARTNER");
+/**
+ * Gate to the back office (admins and staff). Pass a permission for screens
+ * only some back-office roles may use; someone without it is sent to the
+ * dashboard with an explanation (the menu already hides those screens).
+ */
+export async function requireBackOffice(permission?: Permission): Promise<Actor> {
+  const actor = await getActor();
+  if (!actor) redirect(LOGIN_PATH.ADMIN);
+  if (!isBackOffice(actor.role)) redirect(HOME_PATH[actor.role]);
+  if (permission && !can(actor, permission)) redirect("/admin?denied=1");
+  return actor;
+}
 
 /** For API route handlers, which answer 401 instead of redirecting. */
-export async function getAdmin(): Promise<Actor | null> {
+export async function getBackOffice(): Promise<Actor | null> {
   const actor = await getActor();
-  return actor?.role === "ADMIN" ? actor : null;
+  return actor && isBackOffice(actor.role) ? actor : null;
 }

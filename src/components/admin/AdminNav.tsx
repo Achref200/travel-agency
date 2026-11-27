@@ -24,6 +24,7 @@ import {
   QrCode,
   Settings2,
   UserPlus,
+  UsersRound,
   LogOut,
   ExternalLink,
   Menu,
@@ -47,7 +48,8 @@ const ICONS: Record<string, React.ElementType> = {
 
 export type AdminCounts = { applications: number; reservations: number; unread: number };
 
-export function AdminNav({ email, counts }: { email: string; counts: AdminCounts }) {
+export function AdminNav({ email, role, permissions, counts }: { email: string; role: string; permissions: readonly string[]; counts: AdminCounts }) {
+  const allowed = (permission: string) => permissions.includes(permission);
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -155,9 +157,10 @@ export function AdminNav({ email, counts }: { email: string; counts: AdminCounts
           <NavLink href="/admin/messages" label="Messages" Icon={Mail} active={isActive("/admin/messages")} />
           <NavGroup>System</NavGroup>
           <NavLink href="/admin/notifications" label="Notifications" Icon={Bell} active={isActive("/admin/notifications")} count={counts.unread} />
-          <NavLink href="/admin/settings" label="Booking rules" Icon={Settings2} active={isActive("/admin/settings")} />
-          <NavLink href="/admin/audit" label="Audit log" Icon={FileClock} active={isActive("/admin/audit")} />
-          <NavLink href="/admin/mailbox" label="Sent emails" Icon={Inbox} active={isActive("/admin/mailbox")} />
+          {allowed("team.manage") && <NavLink href="/admin/team" label="Team" Icon={UsersRound} active={isActive("/admin/team")} />}
+          {allowed("settings.manage") && <NavLink href="/admin/settings" label="Booking rules" Icon={Settings2} active={isActive("/admin/settings")} />}
+          {allowed("audit.read") && <NavLink href="/admin/audit" label="Audit log" Icon={FileClock} active={isActive("/admin/audit")} />}
+          {allowed("audit.read") && <NavLink href="/admin/mailbox" label="Sent emails" Icon={Inbox} active={isActive("/admin/mailbox")} />}
         </nav>
 
         <div className="space-y-1 border-t border-line p-3">
@@ -170,7 +173,10 @@ export function AdminNav({ email, counts }: { email: string; counts: AdminCounts
             <ExternalLink className="size-4" />
             View site
           </a>
-          <div className="truncate px-3 pt-1 text-xs text-faint">{email}</div>
+          <div className="truncate px-3 pt-1 text-xs text-muted">
+            {email}
+            <span className="block">{role === "ADMIN" ? "Administrator" : "Staff"}</span>
+          </div>
           <button
             onClick={logout}
             className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-sm text-muted hover:bg-danger/10 hover:text-danger"

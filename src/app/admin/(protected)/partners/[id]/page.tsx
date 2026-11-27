@@ -8,7 +8,8 @@ import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { Amount, Badge, BOOKING_STATUS, Details, EmptyState, Panel, StatusBadge, Table, Td, Th } from "@/components/app/ui";
 import { formatDateOnly } from "@/server/availability";
 import { listBookings } from "@/server/bookings";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
+import { can } from "@/server/auth/permissions";
 import { getBalance, getStatement, LEDGER_LABELS } from "@/server/ledger";
 import { formatMoney } from "@/server/money";
 import { getPartnerForAdmin } from "@/server/partners/partners";
@@ -19,12 +20,15 @@ export const metadata: Metadata = { title: "Partner" };
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(d);
 
 export default async function AdminPartnerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ approved?: string }> }) {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const [{ id }, { approved }] = await Promise.all([params, searchParams]);
   const partner = await getPartnerForAdmin(actor, id);
   if (!partner) notFound();
   const [balance, statement, bookings] = await Promise.all([getBalance(id), getStatement(id), listBookings({ partnerId: id, pageSize: 10 })]);
   const suspended = partner.user.status === "SUSPENDED";
+  // Staff can read everything here; money and account changes are admin-only.
+  const manage = can(actor, "partners.manage");
+  const ledger = can(actor, "ledger.write");
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -52,7 +56,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!partner.user.activated && !suspended && (
+          {manage && !partner.user.activated && !suspended && (
             <ConfirmAction
               trigger="Resend invitation"
               title="Send a new invitation?"
@@ -62,6 +66,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
               hidden={{ partnerId: partner.id }}
             />
           )}
+          {manage && (
           <ConfirmAction
             trigger={suspended ? "Reactivate" : "Suspend"}
             triggerVariant={suspended ? "secondary" : "dangerOutline"}
@@ -76,6 +81,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
             action={setSuspendedAction}
             hidden={{ partnerId: partner.id, suspend: suspended ? "0" : "1" }}
           />
+          )}
         </div>
       </header>
 
@@ -123,7 +129,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
                       <Td align="right">
                         {r.reversed ? (
                           <span className="text-xs text-muted">Reversed</span>
-                        ) : !r.reversesId && (r.type === "DEPOSIT" || r.type === "ADJUSTMENT" || r.type === "WITHDRAWAL") ? (
+                        ) : ledger && !r.reversesId && (r.type === "DEPOSIT" || r.type === "ADJUSTMENT" || r.type === "WITHDRAWAL") ? (
                           <ConfirmAction
                             trigger="Reverse"
                             triggerVariant="ghost"
@@ -182,6 +188,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
         </div>
 
         <div className="space-y-6">
+          {ledger && (
           <Panel title="Record a movement">
             <ActionForm action={recordEntryAction} className="space-y-4" resetOnSuccess>
               <input type="hidden" name="partnerId" value={partner.id} />
@@ -210,6 +217,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
               <SubmitButton className="w-full" pendingLabel="Recording">Record movement</SubmitButton>
             </ActionForm>
           </Panel>
+          )}
 
           <Panel title="Contact">
             <Details
@@ -221,6 +229,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
             />
           </Panel>
 
+          {manage && (
           <Panel title="Company details">
             <ActionForm action={updatePartnerAction} className="space-y-4">
               <input type="hidden" name="partnerId" value={partner.id} />
@@ -256,6 +265,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
               <SubmitButton variant="secondary" pendingLabel="Saving">Save details</SubmitButton>
             </ActionForm>
           </Panel>
+          )}
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { CONTENT_TAG } from "@/lib/content";
 import { cloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
 import { slugify } from "@/lib/utils";
@@ -134,7 +134,7 @@ export async function saveResource(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requireBackOffice("content.manage");
   const resource = getResource(resourceKey);
   if (!resource) return { error: "Unknown resource." };
 
@@ -174,7 +174,7 @@ export async function deleteResource(
   id: string,
   _formData?: FormData,
 ) {
-  await requireAdmin();
+  await requireBackOffice("content.manage");
   const resource = getResource(resourceKey);
   if (!resource) return;
 

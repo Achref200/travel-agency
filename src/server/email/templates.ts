@@ -155,6 +155,26 @@ export function partnerWelcomeEmail(to: string, name: string, link: string, hour
   };
 }
 
+export function staffInviteEmail(to: string, name: string, role: "ADMIN" | "STAFF", link: string, hours: number): OutgoingEmail {
+  const what = role === "ADMIN" ? "an administrator account" : "a team account";
+  return {
+    to,
+    subject: `Your ${siteConfig.name} back-office account`,
+    template: "team.invite",
+    content: {
+      preheader: "Set your password to open the Marwen Travel back office.",
+      heading: "You have been added to the team",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: `${siteConfig.name} created ${what} for you in the back office, where reservations, vouchers and partners are managed.` },
+        { type: "rows", rows: [["Sign-in email", to], ["Back office", absoluteUrl("/admin")]] },
+        { type: "button", label: "Set my password", href: link },
+        { type: "note", text: `This link works once and expires in ${hours} hours. We never send passwords by email.` },
+      ],
+    },
+  };
+}
+
 export function passwordResetEmail(to: string, name: string, link: string, hours: number): OutgoingEmail {
   return {
     to,

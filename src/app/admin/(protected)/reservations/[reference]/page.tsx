@@ -8,7 +8,7 @@ import { Field } from "@/components/app/forms";
 import { BOOKING_STATUS, ButtonLink, Details, Panel, StatusBadge, VOUCHER_STATUS } from "@/components/app/ui";
 import { formatDateOnly } from "@/server/availability";
 import { getBookingForActor } from "@/server/bookings";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { getBalance, LEDGER_LABELS } from "@/server/ledger";
 import { formatMoney } from "@/server/money";
 import { approveBookingAction, cancelBookingAction, rejectBookingAction } from "../../platform-actions";
@@ -19,7 +19,7 @@ const ROOM_LABELS: Record<string, string> = { single: "Single", couple: "Double"
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(d);
 
 export default async function AdminReservationPage({ params }: { params: Promise<{ reference: string }> }) {
-  const actor = await requireAdmin();
+  const actor = await requireBackOffice();
   const { reference } = await params;
   const b = await getBookingForActor(actor, reference);
   if (!b) notFound();

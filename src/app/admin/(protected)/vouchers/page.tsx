@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, EmptyState, FilterBar, FilterField, filterInput, PageHeader, Panel, StatusBadge, Table, Td, Th, VOUCHER_STATUS } from "@/components/app/ui";
 import { formatDateOnly } from "@/server/availability";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 import { listVouchers } from "@/server/vouchers/vouchers";
 
 export const metadata: Metadata = { title: "Vouchers" };
@@ -11,7 +11,7 @@ const STATUSES = ["ISSUED", "REDEEMED", "REVOKED"] as const;
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(d);
 
 export default async function VouchersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  await requireAdmin();
+  await requireBackOffice();
   const sp = await searchParams;
   const status = STATUSES.find((s) => s === sp.status);
   const vouchers = await listVouchers({ status, q: sp.q });

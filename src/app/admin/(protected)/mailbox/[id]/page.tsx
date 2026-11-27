@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/server/auth/session";
+import { requireBackOffice } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Email" };
 
 export default async function MailPreviewPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireBackOffice("audit.read");
   const mail = await prisma.emailLog.findUnique({ where: { id: (await params).id } });
   if (!mail?.previewHtml) notFound();
 

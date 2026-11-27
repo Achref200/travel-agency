@@ -49,7 +49,7 @@ function computeRange(
 export default async function AdminDashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ range?: string; from?: string; to?: string; denied?: string }>;
 }) {
   const sp = await searchParams;
   const range = computeRange(sp.range ?? "all", sp.from, sp.to);
@@ -142,6 +142,12 @@ export default async function AdminDashboard({
       </div>
 
       {/* Performance — date-filtered stats */}
+      {sp.denied && (
+        <p role="alert" className="mt-6 rounded-md border border-line bg-soft px-5 py-4 text-sm">
+          That screen is reserved for administrators. Ask an admin if you need it.
+        </p>
+      )}
+
       <PartnerOps />
 
       <section className="mt-8 rounded-xl border border-line bg-surface p-5">

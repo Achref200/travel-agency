@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { EmptyState, FilterBar, FilterField, filterInput, PageHeader, Pagination, Panel, Table, Td, Th, withParams } from "@/components/app/ui";
-import { requireAdmin } from "@/server/auth/session";
-import { assertCan } from "@/server/auth/permissions";
+import { requireBackOffice } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Audit log" };
 
@@ -41,13 +40,16 @@ const ACTIONS: Record<string, string> = {
   "settings.window_days": "Booking window changed",
   "settings.blackout_added": "Closed period added",
   "settings.blackout_removed": "Closed period removed",
+  "team.invited": "Team member invited",
+  "team.invite_resent": "Team invitation resent",
+  "team.suspended": "Team member suspended",
+  "team.reactivated": "Team member reactivated",
 };
 
 const ALERTS = new Set(["auth.login_failed", "voucher.reuse_attempt", "voucher.forged_scan"]);
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string; q?: string; page?: string }> }) {
-  const actor = await requireAdmin();
-  assertCan(actor, "audit.read");
+  await requireBackOffice("audit.read");
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const where = {

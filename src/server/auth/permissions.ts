@@ -1,25 +1,31 @@
 import type { Role } from "@prisma/client";
 
 /**
- * Role → permission map. Adding a role (e.g. HOTEL_MANAGER) means adding it to
- * the Prisma `Role` enum and listing what it may do here; every module checks
- * permissions, not role names, so nothing else changes.
+ * Role → permission map. Every module checks permissions, never role names,
+ * so adding a role (e.g. HOTEL_MANAGER) means adding it to the Prisma `Role`
+ * enum and listing what it may do here — nothing else changes.
+ *
+ * STAFF run the day-to-day desk: content, reservations, vouchers, reading
+ * partner accounts. Anything that moves money, admits a partner, changes the
+ * booking rules or manages accounts stays with ADMIN.
  */
+const STAFF = ["content.manage", "partners.read", "bookings.decide", "vouchers.redeem"] as const;
+
 export const ROLE_PERMISSIONS = {
-  ADMIN: [
-    "content.manage",
-    "partners.read",
-    "partners.manage",
-    "ledger.write",
-    "bookings.decide",
-    "vouchers.redeem",
-    "settings.manage",
-    "audit.read",
-  ],
+  ADMIN: [...STAFF, "partners.manage", "ledger.write", "settings.manage", "audit.read", "team.manage"],
+  STAFF,
   PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own"],
 } as const satisfies Record<Role, readonly string[]>;
 
 export type Permission = (typeof ROLE_PERMISSIONS)[Role][number];
+
+/** Roles that work in the back office (/admin). */
+export const BACK_OFFICE_ROLES = ["ADMIN", "STAFF"] as const satisfies readonly Role[];
+export type BackOfficeRole = (typeof BACK_OFFICE_ROLES)[number];
+
+export function isBackOffice(role: Role): role is BackOfficeRole {
+  return (BACK_OFFICE_ROLES as readonly Role[]).includes(role);
+}
 
 export type Actor = {
   userId: string;

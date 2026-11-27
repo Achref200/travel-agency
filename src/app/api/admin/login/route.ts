@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(byAccount.retryAfter) } });
   }
 
-  const result = await verifyLogin(parsed.data.email, parsed.data.password, "ADMIN", ip);
+  const result = await verifyLogin(parsed.data.email, parsed.data.password, ["ADMIN", "STAFF"], ip);
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: "invalid_credentials" }, { status: 401 });
   }

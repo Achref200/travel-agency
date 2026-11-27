@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdmin } from "@/server/auth/session";
+import { getBackOffice } from "@/server/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,7 +60,7 @@ async function translateText(text: string, from: string, to: string): Promise<st
 }
 
 export async function POST(req: Request) {
-  const session = await getAdmin();
+  const session = await getBackOffice();
   if (!session) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
