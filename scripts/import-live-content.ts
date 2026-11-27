@@ -356,7 +356,7 @@ async function main() {
       gallery: galleryRows.map((g) => g.src.slice(0, 95)),
       vehicles: vehicleRows.map((v) => [v.name, v.className.en, v.passengers, v.luggage, v.image.slice(0, 60)]),
       team: about.team.map((m) => [m.name, m.image.slice(0, 60)]),
-      hotels: (hotelRows as { slug: string; priceCouple: number; stars: number; images?: unknown[] }[]).map((h) => [h.slug, h.priceCouple, h.stars, h.images?.length ?? 0]),
+      hotels: (hotelRows as unknown as { slug: string; priceCouple: number; stars: number; images?: unknown[] }[]).map((h) => [h.slug, h.priceCouple, h.stars, h.images?.length ?? 0]),
     };
     console.log(JSON.stringify(preview, null, 1));
     return;

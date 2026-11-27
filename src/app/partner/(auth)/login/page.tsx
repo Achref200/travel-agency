@@ -25,7 +25,7 @@ export default async function PartnerLoginPage({ searchParams }: { searchParams:
         <Field label="Password" name="password">
           <input name="password" type="password" autoComplete="current-password" required className="input" />
         </Field>
-        <SubmitButton className="h-11 w-full" pendingLabel="Signing in">
+        <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Signing in">
           Sign in
         </SubmitButton>
       </ActionForm>

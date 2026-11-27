@@ -10,7 +10,7 @@ import type { Balance } from "@/server/ledger";
 export function BalanceTicket({ balance, partnerLabel }: { balance: Balance; partnerLabel?: string }) {
   const m = (c: number) => formatMoney(c, balance.currency);
   return (
-    <section aria-label="Balance" className="relative overflow-hidden rounded-xl bg-sea text-canvas">
+    <section aria-label="Balance" className="relative overflow-hidden rounded-md bg-sea text-canvas">
       <div className="grid gap-px sm:grid-cols-[1fr_auto_1fr_auto_1.15fr]">
         <Figure label="Balance" value={m(balance.balanceCents)} note={`${m(balance.depositedCents)} deposited in total`} />
         <Operator symbol="−" />

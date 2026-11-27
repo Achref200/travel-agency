@@ -50,7 +50,7 @@ export function PartnerNav({
     <>
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between bg-sea px-4 md:hidden">
         {brand}
-        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="inline-flex size-10 items-center justify-center rounded-lg text-canvas hover:bg-canvas/10">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="inline-flex size-10 items-center justify-center rounded-sm text-canvas hover:bg-canvas/10">
           <Menu className="size-5" />
         </button>
       </div>
@@ -69,7 +69,7 @@ export function PartnerNav({
           </button>
         </div>
 
-        <div className="mx-4 mb-4 rounded-lg bg-canvas/[0.06] px-3 py-2.5">
+        <div className="mx-4 mb-4 rounded-sm bg-canvas/[0.06] px-3 py-2.5">
           <p className="truncate text-sm font-medium">{company}</p>
           <p className="text-xs text-canvas/55">Partner {code}</p>
         </div>
@@ -81,7 +81,7 @@ export function PartnerNav({
               href={href}
               aria-current={active(href) ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                "flex items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors",
                 active(href) ? "bg-canvas text-sea" : "text-canvas/75 hover:bg-canvas/[0.08] hover:text-canvas",
               )}
             >
@@ -93,7 +93,7 @@ export function PartnerNav({
             href="/partner/notifications"
             aria-current={active("/partner/notifications") ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+              "flex items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors",
               active("/partner/notifications") ? "bg-canvas text-sea" : "text-canvas/75 hover:bg-canvas/[0.08] hover:text-canvas",
             )}
           >
@@ -112,7 +112,7 @@ export function PartnerNav({
             Need help? {siteConfig.contact.phone}
           </p>
           <form action={signOut}>
-            <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-canvas/75 hover:bg-canvas/[0.08] hover:text-canvas">
+            <button type="submit" className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm text-canvas/75 hover:bg-canvas/[0.08] hover:text-canvas">
               <LogOut className="size-4" aria-hidden />
               Sign out
             </button>

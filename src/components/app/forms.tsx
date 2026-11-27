@@ -74,7 +74,7 @@ export function Field({
   const error = useContext(FieldErrors)[name];
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
+      <span className="mb-2 block text-sm font-semibold text-ink">{label}</span>
       {children}
       {error ? (
         <span className="mt-1.5 block text-xs text-danger" role="alert">

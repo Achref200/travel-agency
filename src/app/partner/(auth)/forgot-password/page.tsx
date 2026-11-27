@@ -14,7 +14,7 @@ export default function ForgotPasswordPage() {
         <Field label="Email" name="email">
           <input name="email" type="email" autoComplete="username" required autoFocus className="input" />
         </Field>
-        <SubmitButton className="h-11 w-full" pendingLabel="Sending">
+        <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Sending">
           Email me a reset link
         </SubmitButton>
       </ActionForm>

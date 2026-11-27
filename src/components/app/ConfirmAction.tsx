@@ -44,11 +44,11 @@ export function ConfirmAction({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger className={buttonStyles[triggerVariant]}>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <Dialog.Content
           className={cn(
             "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2",
-            "rounded-xl border border-line bg-surface p-6 shadow-[0_24px_60px_-20px_rgba(11,29,58,0.35)] focus:outline-none",
+            "rounded-md border border-line bg-surface p-6 shadow-card focus:outline-none",
           )}
         >
           <div className="flex items-start justify-between gap-4">

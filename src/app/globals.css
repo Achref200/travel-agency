@@ -1,24 +1,41 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   DESIGN SYSTEM — "Marwen — Navy & Gold"
-   Elegant · luxurious · minimal. Warm ivory canvas, deep charcoal ink,
-   a restrained brass-gold accent and a deep navy blue for immersive sections.
+   DESIGN SYSTEM — Marwen Travel
+   Structure follows the Airbnb system (shadcn.io/design/airbnb): white canvas,
+   one sans family, flat surfaces with hairlines, 8px controls, 14px cards and
+   a single elevation shadow. Colour follows the Marwen logo: its navy
+   (#091022, sampled from public/logo.jpg) is the brand colour; gold is a rare
+   secondary accent (ratings, a highlighted figure), never a fill for CTAs.
    ========================================================================== */
 
 @theme {
-  /* Neutrals */
-  --color-canvas: #f7f4ef; /* page background — warm porcelain */
-  --color-surface: #ffffff; /* cards / raised surfaces */
-  --color-ink: #1a1a17; /* primary text — near black */
-  --color-muted: #6b6862; /* secondary text */
-  --color-faint: #9a968e; /* tertiary text / captions */
-  --color-line: #e7e1d8; /* hairline borders */
+  /* Surfaces */
+  --color-canvas: #ffffff; /* page background */
+  --color-surface: #ffffff; /* cards */
+  --color-soft: #f7f7f7; /* quiet panels, table headers */
+  --color-strong: #f2f2f2; /* pressed / icon buttons */
 
-  /* Brand accent — rich metallic gold (from Marwen logo/poster) */
+  /* Text */
+  --color-ink: #222222; /* headings, primary text */
+  --color-body: #3f3f3f; /* long-form body */
+  --color-muted: #6a6a6a; /* secondary text */
+  --color-faint: #929292; /* captions, placeholders */
+
+  /* Borders */
+  --color-line: #dddddd; /* hairline */
+  --color-line-soft: #ebebeb; /* row separators */
+  --color-line-strong: #c1c1c1; /* control outlines */
+
+  /* Brand — the logo navy */
+  --color-brand: #091022;
+  --color-brand-hover: #1a2440;
+  --color-brand-soft: #e8eaf0; /* tinted backgrounds, selected rows */
+
+  /* Secondary accent — gold, used sparingly */
   --color-gold: #c8a24c;
-  --color-gold-deep: #9a7730;
-  --color-gold-soft: #e6d4a8;
+  --color-gold-deep: #8f6d26;
+  --color-gold-soft: #f3ead4;
 
   /* Earthy editorial accents (blended from the Scapia palette) */
   --color-terracotta: #a2603a;
@@ -27,13 +44,17 @@
   --color-sand: #d8ccbe;
   --color-shell: #efe8dd; /* warm panel background */
 
-  /* Immersive dark — deep navy blue (Marwen brand background) */
-  --color-sea: #0b1d3a;
-  --color-sea-deep: #07152a;
+  /* Immersive dark sections — same navy as the brand */
+  --color-sea: #091022;
+  --color-sea-deep: #050a17;
 
   /* Feedback */
-  --color-success: #3f7d5c;
-  --color-danger: #b3543f;
+  --color-success: #1e7a4d;
+  --color-danger: #c13515;
+  --color-danger-hover: #b32505;
+
+  /* The one elevation: dropdowns, popovers, hovered cards, sticky rails. */
+  --shadow-card: rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0, rgba(0, 0, 0, 0.1) 0 4px 8px 0;
 
   /* Radii */
   --radius-xs: 0.25rem;
@@ -118,10 +139,10 @@
   }
 
   /* Refined focus ring for keyboard users only. */
+  /* Keyboard focus: a 2px ink ring, offset so it never hides the control. */
   :focus-visible {
-    outline: 2px solid var(--color-gold);
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
   }
 
   /* RTL: mirror any explicitly LTR-only helpers if needed. */
@@ -186,26 +207,47 @@
   }
 
   /* Standalone form control (contact / partner forms). */
+  /* Text input: 48px, hairline outline; focus is a 2px ink border (no glow).
+     The second pixel is an inset shadow so focusing never shifts layout. */
   .input {
     width: 100%;
-    height: 2.75rem;
+    height: 3rem;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--color-line);
-    background-color: color-mix(in oklab, var(--color-canvas) 60%, transparent);
-    padding-inline: 0.75rem;
-    font-size: 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-surface);
+    padding-inline: 0.875rem;
+    font-size: 1rem;
     color: var(--color-ink);
     outline: none;
-    transition: border-color 0.2s ease;
   }
-  .input:focus {
+  .input:focus,
+  .input:focus-visible {
     border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+    outline: none;
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1px var(--color-danger);
   }
   .input::placeholder {
     color: var(--color-faint);
   }
+  .input:disabled {
+    background-color: var(--color-soft);
+    color: var(--color-muted);
+  }
   textarea.input {
     height: auto;
+    padding-block: 0.75rem;
+    line-height: 1.5;
+  }
+  select.input {
+    padding-inline-end: 2.25rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
   }
 }
 

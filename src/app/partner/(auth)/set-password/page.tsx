@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
+import { buttonStyles } from "@/components/app/ui";
 import { PASSWORD_MIN_LENGTH } from "@/server/auth/password";
 import { peekUserToken } from "@/server/auth/tokens";
 import { setPasswordAction } from "../../actions";
@@ -20,10 +21,10 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
           Password links work once and expire. If you already chose a password, sign in. Otherwise request a fresh link.
         </p>
         <div className="mt-8 flex flex-col gap-2">
-          <Link href="/partner/forgot-password" className="inline-flex h-11 items-center justify-center rounded-lg bg-ink text-sm font-medium text-canvas hover:bg-sea">
+          <Link href="/partner/forgot-password" className={`${buttonStyles.primaryLg} w-full`}>
             Request a new link
           </Link>
-          <Link href="/partner/login" className="inline-flex h-11 items-center justify-center rounded-lg text-sm text-muted hover:text-ink">
+          <Link href="/partner/login" className={`${buttonStyles.ghost} w-full`}>
             Sign in
           </Link>
         </div>
@@ -47,7 +48,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
         <Field label="Repeat password" name="confirm">
           <input name="confirm" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required className="input" />
         </Field>
-        <SubmitButton className="h-11 w-full" pendingLabel="Saving">
+        <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Saving">
           {firstTime ? "Activate and sign in" : "Save and sign in"}
         </SubmitButton>
       </ActionForm>

@@ -115,7 +115,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
 
 function CountLink({ href, label, value }: { href: string; label: string; value: number }) {
   return (
-    <Link href={href} className="rounded-xl border border-line bg-surface px-4 py-3.5 transition-colors hover:border-ink/25">
+    <Link href={href} className="rounded-md border border-line bg-surface px-4 py-3.5 transition-colors hover:border-ink/25">
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-0.5 text-xl font-semibold tabular-nums">{value}</p>
     </Link>
@@ -126,7 +126,7 @@ function DateBlock({ date }: { date: Date }) {
   const day = date.getUTCDate();
   const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(date);
   return (
-    <span className="flex w-11 shrink-0 flex-col items-center rounded-lg border border-line py-1 leading-none">
+    <span className="flex w-11 shrink-0 flex-col items-center rounded-sm border border-line py-1 leading-none">
       <span className="text-[0.65rem] text-faint">{month}</span>
       <span className="mt-0.5 text-base font-semibold tabular-nums">{day}</span>
     </span>

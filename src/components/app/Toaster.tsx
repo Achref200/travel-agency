@@ -9,7 +9,7 @@ export function Toaster() {
       closeButton
       toastOptions={{
         classNames: {
-          toast: "!rounded-xl !border !border-line !bg-surface !text-ink !shadow-[0_12px_32px_-12px_rgba(11,29,58,0.25)]",
+          toast: "!rounded-md !border !border-line !bg-surface !text-ink !shadow-card",
           description: "!text-muted",
           error: "!border-danger/30",
           success: "!border-success/30",
