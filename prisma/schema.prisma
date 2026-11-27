@@ -12,14 +12,77 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ── Admin ──────────────────────────────────────────────────────────────────
+// ── Identity ───────────────────────────────────────────────────────────────
+// One account table for every role. Add a role here (e.g. HOTEL_MANAGER) and
+// grant it permissions in src/server/auth/permissions.ts.
 
-model AdminUser {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  passwordHash String
-  createdAt    DateTime @default(now())
+enum Role {
+  ADMIN
+  PARTNER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  name              String
+  role              Role
+  status            UserStatus @default(ACTIVE)
+  /// Null until the account owner sets one through a single-use link.
+  passwordHash      String?
+  passwordChangedAt DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  sessions      Session[]
+  tokens        UserToken[]
+  partner       Partner?
+  notifications Notification[]
+
+  @@index([role, status])
+}
+
+/// Server-side session. The cookie holds a random token; only its SHA-256
+/// hash is stored, so a database leak cannot be replayed as a login.
+model Session {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique @db.Char(64)
+  userId     String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  ip         String?   @db.VarChar(64)
+  userAgent  String?   @db.VarChar(255)
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+}
+
+enum TokenPurpose {
+  SET_PASSWORD
+  RESET_PASSWORD
+}
+
+/// Single-use, expiring link token (hash only).
+model UserToken {
+  id        String       @id @default(cuid())
+  tokenHash String       @unique @db.Char(64)
+  userId    String
+  purpose   TokenPurpose
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
 }
 
 // ── Editable content ───────────────────────────────────────────────────────
@@ -36,7 +99,7 @@ model Tour {
   price         Float
   priceType     String   @default("person") // "group" | "person"
   durationHours Int      @default(1)
-  image         String
+  image         String   @db.Text
   bestSeller    Boolean  @default(false)
   published     Boolean  @default(true)
   order         Int      @default(0)
@@ -67,7 +130,7 @@ model Vehicle {
   className  Json
   passengers Int      @default(1)
   luggage    Int      @default(0)
-  image      String
+  image      String   @db.Text
   features   Json // Localized[]
   published  Boolean  @default(true)
   order      Int      @default(0)
@@ -91,7 +154,7 @@ model FaqItem {
 
 model GalleryImage {
   id        String   @id @default(cuid())
-  src       String
+  src       String   @db.Text
   alt       Json
   wide      Boolean  @default(false)
   tall      Boolean  @default(false)
@@ -107,7 +170,7 @@ model TeamMember {
   id        String   @id @default(cuid())
   name      String
   role      Json
-  image     String
+  image     String   @db.Text
   published Boolean  @default(true)
   order     Int      @default(0)
   createdAt DateTime @default(now())
@@ -134,7 +197,7 @@ model Hotel {
   name           Json // Localized
   location       String // city / district (plain text)
   description    Json // Localized
-  image          String // cover photo
+  image          String   @db.Text // cover photo
   images         Json? // string[] — gallery (rooms, reception, pool…)
   address        Json? // { street, city, state, zip, country, lat, lng }
   amenities      Json // Localized[]
@@ -215,4 +278,255 @@ model ContactMessage {
 
   @@index([handled])
   @@index([createdAt])
+}
+
+// ── Partner platform ───────────────────────────────────────────────────────
+// Money is always an integer number of minor units (cents) + ISO currency.
+
+enum ApplicationStatus {
+  EMAIL_UNVERIFIED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+/// "Become a partner" request. Reaches Marwen only after the email is verified.
+model PartnerApplication {
+  id                  String            @id @default(cuid())
+  status              ApplicationStatus @default(EMAIL_UNVERIFIED)
+  fullName            String
+  companyName         String
+  email               String
+  phone               String            @db.VarChar(40)
+  country             String            @db.VarChar(80)
+  city                String            @db.VarChar(80)
+  businessType        String            @db.VarChar(40)
+  website             String?
+  registrationNumber  String?           @db.VarChar(80)
+  monthlyVolume       String?           @db.VarChar(40)
+  message             String?           @db.Text
+  locale              String            @default("en") @db.VarChar(5)
+  emailTokenHash      String?           @unique @db.Char(64)
+  emailTokenExpiresAt DateTime?
+  emailVerifiedAt     DateTime?
+  reviewedAt          DateTime?
+  reviewedById        String?
+  rejectionReason     String?           @db.Text
+  partnerId           String?           @unique
+  ip                  String?           @db.VarChar(64)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  partner Partner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model Partner {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  /// Short public identifier shown on vouchers and statements, e.g. "P-4K7Q".
+  code               String   @unique @db.VarChar(16)
+  companyName        String
+  contactName        String
+  phone              String   @db.VarChar(40)
+  country            String   @db.VarChar(80)
+  city               String   @db.VarChar(80)
+  address            String?
+  businessType       String   @db.VarChar(40)
+  website            String?
+  registrationNumber String?  @db.VarChar(80)
+  /// Private to Marwen staff.
+  internalNotes      String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  application PartnerApplication?
+  ledger      LedgerEntry[]
+  bookings    PartnerBooking[]
+}
+
+enum LedgerType {
+  DEPOSIT
+  BOOKING_CHARGE
+  REFUND
+  ADJUSTMENT
+  WITHDRAWAL
+}
+
+/// Append-only. Never updated or deleted: a correction is a new entry that
+/// references the one it reverses. Balance = SUM(amountCents).
+model LedgerEntry {
+  id          String     @id @default(cuid())
+  partnerId   String
+  type        LedgerType
+  /// Signed: credits are positive, debits negative.
+  amountCents Int
+  currency    String     @db.Char(3)
+  description String     @db.VarChar(255)
+  /// External reference, e.g. a bank transfer number.
+  externalRef String?    @db.VarChar(100)
+  bookingId   String?
+  reversesId  String?    @unique
+  createdById String
+  createdAt   DateTime   @default(now())
+
+  partner  Partner         @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  booking  PartnerBooking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  reverses LedgerEntry?    @relation("Reversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversal LedgerEntry?    @relation("Reversal")
+
+  @@index([partnerId, createdAt])
+  @@index([bookingId])
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ProductType {
+  HOTEL
+  TOUR
+}
+
+model PartnerBooking {
+  id              String        @id @default(cuid())
+  reference       String        @unique @db.VarChar(16)
+  partnerId       String
+  status          BookingStatus @default(PENDING)
+  productType     ProductType
+  productSlug     String
+  /// Snapshot so later catalogue edits never rewrite a past booking.
+  productName     String
+  roomType        String?       @db.VarChar(20)
+  rooms           Int           @default(1)
+  startDate       DateTime      @db.Date
+  endDate         DateTime?     @db.Date
+  nights          Int?
+  adults          Int
+  children        Int           @default(0)
+  leadGuestName   String
+  leadGuestPhone  String?       @db.VarChar(40)
+  guestNames      String?       @db.Text
+  notes           String?       @db.Text
+  unitPriceCents  Int
+  quotedCents     Int
+  finalCents      Int?
+  currency        String        @db.Char(3)
+  decidedAt       DateTime?
+  decidedById     String?
+  rejectionReason String?       @db.Text
+  cancelledAt     DateTime?
+  cancelledById   String?
+  cancelReason    String?       @db.Text
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  partner Partner       @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  voucher Voucher?
+  ledger  LedgerEntry[]
+
+  @@index([partnerId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([startDate])
+}
+
+enum VoucherStatus {
+  ISSUED
+  REDEEMED
+  REVOKED
+}
+
+/// Single-use voucher. The QR embeds an HMAC over (id, nonce): the PDF can be
+/// re-rendered on demand, a forged QR fails verification, and rotating the
+/// nonce invalidates every printed copy.
+model Voucher {
+  id            String        @id @default(cuid())
+  code          String        @unique @db.VarChar(20)
+  bookingId     String        @unique
+  nonce         String        @db.Char(32)
+  status        VoucherStatus @default(ISSUED)
+  issuedAt      DateTime      @default(now())
+  issuedById    String
+  redeemedAt    DateTime?
+  redeemedById  String?
+  revokedAt     DateTime?
+  revokedById   String?
+  revokedReason String?       @db.Text
+
+  booking PartnerBooking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+}
+
+// ── Operations ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      String    @db.VarChar(50)
+  title     String
+  body      String?   @db.Text
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+/// Append-only record of every sensitive action.
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actorRole String?  @db.VarChar(20)
+  action    String   @db.VarChar(80)
+  entity    String   @db.VarChar(40)
+  entityId  String?  @db.VarChar(40)
+  data      Json?
+  ip        String?  @db.VarChar(64)
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
+
+/// Every outgoing email. `previewHtml` is only kept when no provider is
+/// configured (local / pre-prod) so links are never persisted in production.
+model EmailLog {
+  id          String   @id @default(cuid())
+  to          String
+  subject     String
+  template    String   @db.VarChar(60)
+  status      String   @db.VarChar(20)
+  providerId  String?
+  error       String?  @db.Text
+  previewHtml String?  @db.MediumText
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Admin-editable key/value settings (e.g. booking window).
+model Setting {
+  key       String   @id @db.VarChar(60)
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Dates nobody can book. `recurring` repeats the month/day range every year.
+model BlackoutPeriod {
+  id        String   @id @default(cuid())
+  label     String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  recurring Boolean  @default(true)
+  createdAt DateTime @default(now())
 }

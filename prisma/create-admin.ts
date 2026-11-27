@@ -1,52 +1,47 @@
 /**
- * Create or update an admin user.
+ * Create an admin, or reset an existing admin's password:
  *
- *   tsx prisma/create-admin.ts <email> <password> [name]
+ *   npm run db:admin -- <email> <password> ["Full Name"]
  *
- * Credentials are passed as CLI arguments so no secrets are committed to the
- * repository. Passwords are hashed with scrypt in the same `salt:hash` format
- * used by `src/lib/auth.ts` (verifyPassword).
+ * Credentials are CLI arguments so nothing secret is committed. Every open
+ * session of that admin is revoked when the password changes.
  */
 import { PrismaClient } from "@prisma/client";
-import { randomBytes, scryptSync } from "node:crypto";
+import { hashPassword, passwordProblem } from "../src/server/auth/password";
 
 const prisma = new PrismaClient();
 
-function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${hash}`;
-}
-
 async function main() {
-  const [, , emailArg, passwordArg, ...nameParts] = process.argv;
-
-  if (!emailArg || !passwordArg) {
-    console.error(
-      'Usage: tsx prisma/create-admin.ts <email> <password> ["Full Name"]',
-    );
+  const [, , emailArg, password, ...nameParts] = process.argv;
+  if (!emailArg || !password) {
+    console.error('Usage: npm run db:admin -- <email> <password> ["Full Name"]');
+    process.exit(1);
+  }
+  const email = emailArg.trim().toLowerCase();
+  const problem = passwordProblem(password, email);
+  if (problem) {
+    console.error(`Weak password: ${problem}`);
     process.exit(1);
   }
 
-  const email = emailArg.trim().toLowerCase();
-  const name = nameParts.join(" ").trim() || "Administrator";
-  const passwordHash = hashPassword(passwordArg);
-
-  const admin = await prisma.adminUser.upsert({
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing && existing.role !== "ADMIN") {
+    console.error(`${email} is a ${existing.role} account, not an admin.`);
+    process.exit(1);
+  }
+  const name = nameParts.join(" ").trim() || existing?.name || "Administrator";
+  const user = await prisma.user.upsert({
     where: { email },
-    update: { name, passwordHash },
-    create: { email, name, passwordHash },
+    update: { name, passwordHash: hashPassword(password), passwordChangedAt: new Date(), status: "ACTIVE" },
+    create: { email, name, role: "ADMIN", passwordHash: hashPassword(password), passwordChangedAt: new Date() },
   });
-
-  console.log(`✓ admin account ready: ${admin.email}`);
+  const { count } = await prisma.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+  console.log(`✓ admin ready: ${user.email}${count ? ` (${count} old session(s) revoked)` : ""}`);
 }
 
 main()
-  .then(async () => {
-    await prisma.$disconnect();
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
   })
-  .catch(async (e) => {
-    console.error(e);
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+  .finally(() => prisma.$disconnect());

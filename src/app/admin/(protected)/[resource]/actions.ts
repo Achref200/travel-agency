@@ -3,18 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/server/auth/session";
 import { CONTENT_TAG } from "@/lib/content";
 import { cloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
 import { slugify } from "@/lib/utils";
 import { getResource, LOCALES, type AdminResource } from "@/lib/admin/resources";
 
 type FormState = { error?: string } | undefined;
-
-async function requireAdmin() {
-  const session = await getSession();
-  if (!session) redirect("/admin/login");
-}
 
 function lines(formData: FormData, key: string): string[] {
   return String(formData.get(key) ?? "")

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import nextConfig from "../next.config";
+import nextConfig from "../../next.config";
 import { buildAlternates, localizedPath, pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 

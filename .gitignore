@@ -53,3 +53,6 @@ next-env.d.ts
 /.autoclaw/
 /.claude/
 /.clinerules/
+
+# project-local MariaDB data directory (npm run db:local)
+/.localdb/

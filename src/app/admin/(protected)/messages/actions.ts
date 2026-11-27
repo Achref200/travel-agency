@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/server/auth/session";
 import { notifyContactLead } from "@/lib/lead-notifications";
 
 export async function setMessageHandled(
@@ -11,14 +11,14 @@ export async function setMessageHandled(
   handled: boolean,
   _formData?: FormData,
 ) {
-  if (!(await getSession())) redirect("/admin/login");
+  await requireAdmin();
   await prisma.contactMessage.update({ where: { id }, data: { handled } });
   revalidatePath("/admin/messages");
   revalidatePath("/admin");
 }
 
 export async function deleteMessage(id: string, _formData?: FormData) {
-  if (!(await getSession())) redirect("/admin/login");
+  await requireAdmin();
   await prisma.contactMessage.delete({ where: { id } });
   revalidatePath("/admin/messages");
   revalidatePath("/admin");
@@ -26,7 +26,7 @@ export async function deleteMessage(id: string, _formData?: FormData) {
 
 /** Retry delivery for one contact message from the protected admin board. */
 export async function resendMessage(id: string, _formData?: FormData) {
-  if (!(await getSession())) redirect("/admin/login");
+  await requireAdmin();
   const message = await prisma.contactMessage.findUnique({ where: { id } });
   if (!message) return;
 
@@ -40,7 +40,7 @@ export async function resendMessage(id: string, _formData?: FormData) {
 
 /** Retry delivery for every historical contact message currently in the database. */
 export async function resendAllMessages(_formData?: FormData) {
-  if (!(await getSession())) redirect("/admin/login");
+  await requireAdmin();
   const messages = await prisma.contactMessage.findMany({ orderBy: { createdAt: "asc" } });
   let sent = 0;
   let failed = 0;

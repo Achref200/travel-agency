@@ -1,0 +1,459 @@
+import "server-only";
+import type { BookingStatus, Prisma, ProductType } from "@prisma/client";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { audit } from "@/server/audit";
+import { businessToday, checkStay, formatDateOnly, parseDateOnly } from "@/server/availability";
+import { getCatalogHotel, getCatalogTour, ROOM_CAPACITY } from "@/server/catalog";
+import { bookingReference } from "@/server/codes";
+import { DomainError, lockPartner, TX_OPTIONS, withUniqueCode } from "@/server/db";
+import { sendEmail } from "@/server/email/send";
+import {
+  bookingApprovedEmail,
+  bookingCancelledEmail,
+  bookingRejectedEmail,
+  bookingRequestedAdminEmail,
+  bookingRequestedPartnerEmail,
+} from "@/server/email/templates";
+import { getBalance } from "@/server/ledger";
+import { DEFAULT_CURRENCY, formatMoney } from "@/server/money";
+import { notifyAdmins, notifyUser } from "@/server/notifications";
+import { getBookingRules } from "@/server/settings";
+import { assertCan, type Actor } from "@/server/auth/permissions";
+import { issueVoucher, revokeVoucherForBooking } from "@/server/vouchers/vouchers";
+import { renderVoucherPdf } from "@/server/vouchers/pdf";
+import { voucherUrl } from "@/server/vouchers/signature";
+import type { RoomType } from "@/data/hotels";
+
+/** Names as printed on passports (Latin script, accents allowed). */
+const personName = z
+  .string()
+  .trim()
+  .min(2)
+  .max(120)
+  .regex(/^[\p{Script=Latin}\p{M}][\p{Script=Latin}\p{M} .'-]*$/u, "Use the name as written in the passport (Latin letters)");
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || null);
+
+const common = {
+  productSlug: z.string().trim().min(1).max(191),
+  startDate: z.string(),
+  adults: z.coerce.number().int().min(1).max(40),
+  children: z.coerce.number().int().min(0).max(20).default(0),
+  leadGuestName: personName,
+  leadGuestPhone: optionalText(40),
+  guestNames: optionalText(1000),
+  notes: optionalText(1000),
+};
+
+export const bookingRequestSchema = z.discriminatedUnion("productType", [
+  z.object({
+    productType: z.literal("HOTEL"),
+    roomType: z.enum(["single", "couple", "triple", "quadruple"]),
+    rooms: z.coerce.number().int().min(1).max(10),
+    endDate: z.string(),
+    ...common,
+  }),
+  z.object({ productType: z.literal("TOUR"), ...common }),
+]);
+
+export type BookingRequestInput = z.input<typeof bookingRequestSchema>;
+
+export type Quote = {
+  productType: ProductType;
+  productSlug: string;
+  productName: string;
+  roomType: RoomType | null;
+  rooms: number;
+  startDate: Date;
+  endDate: Date | null;
+  nights: number | null;
+  unitPriceCents: number;
+  totalCents: number;
+  currency: string;
+};
+
+/** Price a request from the live catalogue. The client never sends a price. */
+export async function quote(input: BookingRequestInput, today: Date = businessToday()): Promise<Quote> {
+  const data = bookingRequestSchema.parse(input);
+  const startDate = parseDateOnly(data.startDate);
+  const endDate = data.productType === "HOTEL" ? parseDateOnly(data.endDate) : null;
+  if (!startDate || (data.productType === "HOTEL" && !endDate)) {
+    throw new DomainError("invalid_date", "Choose valid dates.");
+  }
+
+  const { windowDays, rules } = await getBookingRules();
+  const stay = checkStay({ start: startDate, end: endDate, today, windowDays, rules });
+  if (!stay.ok) throw new DomainError(stay.code, stay.message);
+
+  if (data.productType === "HOTEL") {
+    const hotel = await getCatalogHotel(data.productSlug);
+    if (!hotel) throw new DomainError("not_found", "This hotel is not available.");
+    const unit = hotel.rates[data.roomType];
+    if (unit <= 0) throw new DomainError("on_request", "This room type is priced on request — contact Marwen Travel.");
+    const capacity = ROOM_CAPACITY[data.roomType] * data.rooms;
+    if (data.adults + data.children > capacity) {
+      throw new DomainError("capacity", `${data.rooms} ${data.roomType} room${data.rooms > 1 ? "s" : ""} sleep${data.rooms > 1 ? "" : "s"} at most ${capacity} guests.`);
+    }
+    const nights = stay.nights!;
+    return {
+      productType: "HOTEL",
+      productSlug: hotel.slug,
+      productName: hotel.name,
+      roomType: data.roomType,
+      rooms: data.rooms,
+      startDate,
+      endDate,
+      nights,
+      unitPriceCents: unit,
+      totalCents: unit * nights * data.rooms,
+      currency: DEFAULT_CURRENCY,
+    };
+  }
+
+  const tour = await getCatalogTour(data.productSlug);
+  if (!tour) throw new DomainError("not_found", "This experience is not available.");
+  if (tour.priceCents <= 0) throw new DomainError("on_request", "This experience is priced on request — contact Marwen Travel.");
+  const people = data.adults + data.children;
+  return {
+    productType: "TOUR",
+    productSlug: tour.slug,
+    productName: tour.name,
+    roomType: null,
+    rooms: 1,
+    startDate,
+    endDate: null,
+    nights: null,
+    unitPriceCents: tour.priceCents,
+    totalCents: tour.priceType === "group" ? tour.priceCents : tour.priceCents * people,
+    currency: DEFAULT_CURRENCY,
+  };
+}
+
+/**
+ * A partner books for a client. The quoted amount is held against the
+ * available balance (checked under a per-partner row lock) until Marwen
+ * decides; nothing is charged yet.
+ */
+export async function requestBooking(actor: Actor, input: BookingRequestInput) {
+  assertCan(actor, "bookings.create");
+  if (!actor.partnerId) throw new DomainError("not_partner", "Only partner accounts can book.");
+  const partnerId = actor.partnerId;
+  const data = bookingRequestSchema.parse(input);
+  const q = await quote(input);
+
+  const booking = await prisma.$transaction(async (tx) => {
+    await lockPartner(tx, partnerId);
+    const { availableCents } = await getBalance(partnerId, tx);
+    if (availableCents < q.totalCents) {
+      throw new DomainError(
+        "insufficient_balance",
+        `This reservation costs ${formatMoney(q.totalCents)} but your available balance is ${formatMoney(availableCents)}. Top up your balance with Marwen Travel first.`,
+      );
+    }
+    const row = await withUniqueCode(() =>
+      tx.partnerBooking.create({
+        data: {
+          reference: bookingReference(),
+          partnerId,
+          productType: q.productType,
+          productSlug: q.productSlug,
+          productName: q.productName,
+          roomType: q.roomType,
+          rooms: q.rooms,
+          startDate: q.startDate,
+          endDate: q.endDate,
+          nights: q.nights,
+          adults: data.adults,
+          children: data.children,
+          leadGuestName: data.leadGuestName,
+          leadGuestPhone: data.leadGuestPhone,
+          guestNames: data.guestNames,
+          notes: data.notes,
+          unitPriceCents: q.unitPriceCents,
+          quotedCents: q.totalCents,
+          currency: q.currency,
+        },
+      }),
+    );
+    await audit({ actor, action: "booking.requested", entity: "PartnerBooking", entityId: row.id, data: { reference: row.reference, quotedCents: row.quotedCents } }, tx);
+    await notifyAdmins(
+      {
+        kind: "booking.requested",
+        title: `${actor.companyName} requests ${row.productName}`,
+        body: `${row.reference} · ${formatDateOnly(row.startDate)} · ${formatMoney(row.quotedCents, row.currency)}`,
+        href: `/admin/reservations/${row.reference}`,
+      },
+      tx,
+    );
+    return row;
+  }, TX_OPTIONS);
+
+  const partner = await prisma.partner.findUniqueOrThrow({ where: { id: partnerId }, include: { user: true } });
+  const { availableCents } = await getBalance(partnerId);
+  await Promise.all([
+    sendEmail(bookingRequestedAdminEmail(booking, { ...partner, email: partner.user.email }, availableCents)),
+    sendEmail(bookingRequestedPartnerEmail(partner.user.email, booking)),
+  ]);
+  return booking;
+}
+
+const bookingWithPartner = { partner: { include: { user: { select: { id: true, email: true } } } }, voucher: true } as const;
+
+async function findForDecision(reference: string) {
+  const booking = await prisma.partnerBooking.findUnique({ where: { reference }, include: bookingWithPartner });
+  if (!booking) throw new DomainError("not_found", "Reservation not found.");
+  return booking;
+}
+
+/**
+ * Confirm a reservation: charge the partner, issue the single-use voucher and
+ * email it. Charge + voucher + status change are one transaction, so there is
+ * never a voucher without a charge or a charge without a voucher.
+ *
+ * `finalCents` lets Marwen confirm at a different price than quoted (e.g. a
+ * negotiated rate); a higher price must still fit the available balance.
+ */
+export async function approveBooking(actor: Actor, reference: string, finalCents?: number | null) {
+  assertCan(actor, "bookings.decide");
+  const found = await findForDecision(reference);
+
+  const { booking, voucher } = await prisma.$transaction(async (tx) => {
+    await lockPartner(tx, found.partnerId);
+    const current = await tx.partnerBooking.findUniqueOrThrow({ where: { id: found.id } });
+    if (current.status !== "PENDING") throw new DomainError("not_pending", `This reservation is already ${current.status.toLowerCase()}.`);
+
+    const amount = finalCents ?? current.quotedCents;
+    if (!Number.isInteger(amount) || amount <= 0) throw new DomainError("invalid_amount", "Enter a valid final price.");
+    if (amount > current.quotedCents) {
+      // The quote is already held; only the difference needs fresh balance.
+      const { availableCents } = await getBalance(current.partnerId, tx);
+      if (availableCents < amount - current.quotedCents) {
+        throw new DomainError("insufficient_balance", `The partner only has ${formatMoney(availableCents)} available beyond this hold.`);
+      }
+    }
+
+    const { count } = await tx.partnerBooking.updateMany({
+      where: { id: current.id, status: "PENDING" },
+      data: { status: "APPROVED", finalCents: amount, decidedAt: new Date(), decidedById: actor.userId },
+    });
+    if (count !== 1) throw new DomainError("not_pending", "This reservation was decided by someone else.");
+
+    await tx.ledgerEntry.create({
+      data: {
+        partnerId: current.partnerId,
+        type: "BOOKING_CHARGE",
+        amountCents: -amount,
+        currency: current.currency,
+        description: `${current.productName} · ${formatDateOnly(current.startDate)} · ${current.leadGuestName}`.slice(0, 255),
+        bookingId: current.id,
+        createdById: actor.userId,
+      },
+    });
+    const voucher = await issueVoucher(tx, current.id, actor);
+    await audit({ actor, action: "booking.approved", entity: "PartnerBooking", entityId: current.id, data: { reference, amount, quoted: current.quotedCents, voucher: voucher.code } }, tx);
+    await notifyUser(
+      found.partner.userId,
+      { kind: "booking.approved", title: `Confirmed: ${current.productName}`, body: `${reference} · voucher ${voucher.code}`, href: `/partner/bookings/${reference}` },
+      tx,
+    );
+    return { booking: { ...current, status: "APPROVED" as const, finalCents: amount }, voucher };
+  }, TX_OPTIONS);
+
+  const pdf = await renderVoucherPdf({
+    code: voucher.code,
+    url: voucherUrl(voucher.code, voucher.id, voucher.nonce),
+    issuedAt: voucher.issuedAt,
+    booking,
+    partner: found.partner,
+  });
+  const mail = await sendEmail(bookingApprovedEmail(found.partner.user.email, booking, voucher.code, pdf));
+  return { booking, voucher, emailSent: mail.ok };
+}
+
+export async function rejectBooking(actor: Actor, reference: string, reason: string | null) {
+  assertCan(actor, "bookings.decide");
+  const found = await findForDecision(reference);
+  const why = reason?.trim().slice(0, 1000) || null;
+
+  const { count } = await prisma.partnerBooking.updateMany({
+    where: { id: found.id, status: "PENDING" },
+    data: { status: "REJECTED", rejectionReason: why, decidedAt: new Date(), decidedById: actor.userId },
+  });
+  if (count !== 1) throw new DomainError("not_pending", "This reservation was already decided.");
+
+  await audit({ actor, action: "booking.rejected", entity: "PartnerBooking", entityId: found.id, data: { reference, reason: why } });
+  await notifyUser(found.partner.userId, {
+    kind: "booking.rejected",
+    title: `Not confirmed: ${found.productName}`,
+    body: why ?? reference,
+    href: `/partner/bookings/${reference}`,
+  });
+  await sendEmail(bookingRejectedEmail(found.partner.user.email, found, why));
+}
+
+/**
+ * Partners may withdraw their own pending request. Marwen may also cancel a
+ * confirmed reservation: the charge is refunded and the voucher revoked in
+ * the same transaction. A voucher that was already used cannot be cancelled.
+ */
+export async function cancelBooking(actor: Actor, reference: string, reason: string | null) {
+  const found = await findForDecision(reference);
+  const isOwner = actor.partnerId !== null && actor.partnerId === found.partnerId;
+  const isAdmin = actor.role === "ADMIN";
+  if (!isAdmin && !(isOwner && found.status === "PENDING")) {
+    throw new DomainError("forbidden", "This reservation can no longer be cancelled from your account. Contact Marwen Travel.");
+  }
+  if (isAdmin) assertCan(actor, "bookings.decide");
+  const why = reason?.trim().slice(0, 1000) || null;
+  if (isAdmin && found.status === "APPROVED" && !why) throw new DomainError("reason_required", "Give a reason for cancelling a confirmed reservation.");
+
+  const refunded = await prisma.$transaction(async (tx) => {
+    await lockPartner(tx, found.partnerId);
+    const current = await tx.partnerBooking.findUniqueOrThrow({ where: { id: found.id }, include: { voucher: true } });
+    if (current.status !== "PENDING" && current.status !== "APPROVED") {
+      throw new DomainError("not_cancellable", `This reservation is already ${current.status.toLowerCase()}.`);
+    }
+    if (current.voucher?.status === "REDEEMED") {
+      throw new DomainError("redeemed", "The voucher was already used; this reservation cannot be cancelled.");
+    }
+
+    const { count } = await tx.partnerBooking.updateMany({
+      where: { id: current.id, status: current.status },
+      data: { status: "CANCELLED", cancelledAt: new Date(), cancelledById: actor.userId, cancelReason: why },
+    });
+    if (count !== 1) throw new DomainError("conflict", "The reservation changed meanwhile — reload and try again.");
+
+    let refundedCents = 0;
+    if (current.status === "APPROVED") {
+      refundedCents = current.finalCents ?? current.quotedCents;
+      await tx.ledgerEntry.create({
+        data: {
+          partnerId: current.partnerId,
+          type: "REFUND",
+          amountCents: refundedCents,
+          currency: current.currency,
+          description: `Cancellation of ${current.reference}${why ? `: ${why}` : ""}`.slice(0, 255),
+          bookingId: current.id,
+          createdById: actor.userId,
+        },
+      });
+      await revokeVoucherForBooking(tx, current.id, actor, why ?? "Reservation cancelled");
+    }
+    await audit({ actor, action: "booking.cancelled", entity: "PartnerBooking", entityId: current.id, data: { reference, from: current.status, refundedCents, reason: why } }, tx);
+    if (isAdmin) {
+      await notifyUser(found.partner.userId, { kind: "booking.cancelled", title: `Cancelled: ${current.productName}`, body: why ?? reference, href: `/partner/bookings/${reference}` }, tx);
+    } else {
+      await notifyAdmins({ kind: "booking.withdrawn", title: `${actor.companyName} withdrew ${reference}`, body: current.productName, href: `/admin/reservations/${reference}` }, tx);
+    }
+    return refundedCents;
+  }, TX_OPTIONS);
+
+  if (isAdmin) await sendEmail(bookingCancelledEmail(found.partner.user.email, found, why, refunded));
+  return { refundedCents: refunded };
+}
+
+// ── Queries ────────────────────────────────────────────────────────────────
+
+export const BOOKING_SORTS = {
+  newest: { createdAt: "desc" },
+  oldest: { createdAt: "asc" },
+  checkin_asc: { startDate: "asc" },
+  checkin_desc: { startDate: "desc" },
+  amount_desc: { quotedCents: "desc" },
+} as const satisfies Record<string, Prisma.PartnerBookingOrderByWithRelationInput>;
+
+export type BookingSort = keyof typeof BOOKING_SORTS;
+
+export type BookingFilter = {
+  partnerId?: string;
+  status?: BookingStatus;
+  productType?: ProductType;
+  q?: string;
+  /** Inclusive range on the check-in / service date. */
+  from?: Date | null;
+  to?: Date | null;
+  sort?: BookingSort;
+  page?: number;
+  pageSize?: number;
+};
+
+export async function listBookings(filter: BookingFilter) {
+  const q = filter.q?.trim();
+  const where: Prisma.PartnerBookingWhereInput = {
+    ...(filter.partnerId ? { partnerId: filter.partnerId } : {}),
+    ...(filter.status ? { status: filter.status } : {}),
+    ...(filter.productType ? { productType: filter.productType } : {}),
+    ...(filter.from || filter.to
+      ? { startDate: { ...(filter.from ? { gte: filter.from } : {}), ...(filter.to ? { lte: filter.to } : {}) } }
+      : {}),
+    ...(q
+      ? {
+          OR: [
+            { reference: { contains: q.toUpperCase() } },
+            { leadGuestName: { contains: q } },
+            { productName: { contains: q } },
+            { partner: { companyName: { contains: q } } },
+          ],
+        }
+      : {}),
+  };
+  const pageSize = Math.min(filter.pageSize ?? 20, 100);
+  const page = Math.max(1, filter.page ?? 1);
+  const [rows, total] = await Promise.all([
+    prisma.partnerBooking.findMany({
+      where,
+      orderBy: [BOOKING_SORTS[filter.sort ?? "newest"], { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: { voucher: { select: { code: true, status: true } }, partner: { select: { companyName: true, code: true } } },
+    }),
+    prisma.partnerBooking.count({ where }),
+  ]);
+  return { rows, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+export async function getBookingForActor(actor: Actor, reference: string) {
+  const booking = await prisma.partnerBooking.findUnique({
+    where: { reference },
+    include: {
+      voucher: true,
+      partner: { include: { user: { select: { email: true } } } },
+      ledger: { orderBy: { createdAt: "asc" } },
+    },
+  });
+  if (!booking) return null;
+  if (actor.role !== "ADMIN" && booking.partnerId !== actor.partnerId) return null;
+  return booking;
+}
+
+export async function bookingCounts(partnerId?: string) {
+  const rows = await prisma.partnerBooking.groupBy({
+    by: ["status"],
+    where: partnerId ? { partnerId } : {},
+    _count: { _all: true },
+  });
+  const count = (s: BookingStatus) => rows.find((r) => r.status === s)?._count._all ?? 0;
+  return { PENDING: count("PENDING"), APPROVED: count("APPROVED"), REJECTED: count("REJECTED"), CANCELLED: count("CANCELLED") };
+}
+
+/** Confirmed stays starting within the next `days` days. */
+export async function upcomingStays(partnerId: string | undefined, days = 14) {
+  const today = businessToday();
+  return prisma.partnerBooking.findMany({
+    where: {
+      ...(partnerId ? { partnerId } : {}),
+      status: "APPROVED",
+      startDate: { gte: today, lte: new Date(today.getTime() + days * 86_400_000) },
+    },
+    orderBy: { startDate: "asc" },
+    take: 10,
+    include: { voucher: { select: { code: true, status: true } }, partner: { select: { companyName: true } } },
+  });
+}

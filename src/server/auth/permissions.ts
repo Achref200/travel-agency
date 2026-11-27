@@ -1,0 +1,50 @@
+import type { Role } from "@prisma/client";
+
+/**
+ * Role → permission map. Adding a role (e.g. HOTEL_MANAGER) means adding it to
+ * the Prisma `Role` enum and listing what it may do here; every module checks
+ * permissions, not role names, so nothing else changes.
+ */
+export const ROLE_PERMISSIONS = {
+  ADMIN: [
+    "content.manage",
+    "partners.read",
+    "partners.manage",
+    "ledger.write",
+    "bookings.decide",
+    "vouchers.redeem",
+    "settings.manage",
+    "audit.read",
+  ],
+  PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own"],
+} as const satisfies Record<Role, readonly string[]>;
+
+export type Permission = (typeof ROLE_PERMISSIONS)[Role][number];
+
+export type Actor = {
+  userId: string;
+  sessionId: string;
+  role: Role;
+  email: string;
+  name: string;
+  /** Set for partner accounts only. */
+  partnerId: string | null;
+  partnerCode: string | null;
+  companyName: string | null;
+};
+
+export function can(actor: Pick<Actor, "role"> | null | undefined, permission: Permission): boolean {
+  if (!actor) return false;
+  return (ROLE_PERMISSIONS[actor.role] as readonly string[]).includes(permission);
+}
+
+export class ForbiddenError extends Error {
+  constructor(public readonly permission: Permission) {
+    super(`Missing permission: ${permission}`);
+    this.name = "ForbiddenError";
+  }
+}
+
+export function assertCan(actor: Actor | null | undefined, permission: Permission): asserts actor is Actor {
+  if (!can(actor, permission)) throw new ForbiddenError(permission);
+}

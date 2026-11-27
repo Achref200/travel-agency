@@ -1,0 +1,303 @@
+import type { PartnerBooking } from "@prisma/client";
+import { absoluteUrl, siteConfig } from "@/config/site";
+import { formatMoney } from "@/server/money";
+import { formatDateOnly } from "@/server/availability";
+import type { OutgoingEmail } from "./send";
+import type { EmailBlock } from "./layout";
+
+const ROOM_LABELS: Record<string, string> = {
+  single: "Single",
+  couple: "Double",
+  triple: "Triple",
+  quadruple: "Quadruple",
+};
+
+type BookingForMail = Pick<
+  PartnerBooking,
+  | "reference"
+  | "productType"
+  | "productName"
+  | "roomType"
+  | "rooms"
+  | "startDate"
+  | "endDate"
+  | "nights"
+  | "adults"
+  | "children"
+  | "leadGuestName"
+  | "leadGuestPhone"
+  | "guestNames"
+  | "notes"
+  | "quotedCents"
+  | "finalCents"
+  | "currency"
+>;
+
+type PartnerForMail = { companyName: string; code: string; contactName: string; email: string; phone: string };
+
+export function bookingRows(b: BookingForMail): EmailBlock {
+  const hotel = b.productType === "HOTEL";
+  return {
+    type: "rows",
+    rows: [
+      ["Reference", b.reference],
+      [hotel ? "Hotel" : "Experience", b.productName],
+      ["Room", hotel && b.roomType ? `${ROOM_LABELS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
+      [hotel ? "Check-in" : "Date", formatDateOnly(b.startDate)],
+      ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
+      ["Nights", b.nights],
+      ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],
+      ["Lead guest", b.leadGuestName],
+      ["Guest phone", b.leadGuestPhone],
+      ["Other guests", b.guestNames],
+      ["Notes", b.notes],
+      [b.finalCents != null ? "Price" : "Quoted price", formatMoney(b.finalCents ?? b.quotedCents, b.currency)],
+    ],
+  };
+}
+
+// ── Partner applications ───────────────────────────────────────────────────
+
+export function applicationVerifyEmail(to: string, name: string, link: string): OutgoingEmail {
+  return {
+    to,
+    subject: `Confirm your email — ${siteConfig.name} partner application`,
+    template: "application.verify",
+    content: {
+      preheader: "One click to send your partner application to our team.",
+      heading: "Confirm your email address",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: `Thank you for applying to become a ${siteConfig.name} partner. Please confirm this is your email address — your application reaches our team only after this step.` },
+        { type: "button", label: "Confirm my email", href: link },
+        { type: "text", text: "The link is valid for 48 hours. If you did not apply, ignore this message and nothing will happen." },
+      ],
+    },
+  };
+}
+
+export function applicationReceivedAdminEmail(app: {
+  id: string;
+  fullName: string;
+  companyName: string;
+  email: string;
+  phone: string;
+  country: string;
+  city: string;
+  businessType: string;
+  website: string | null;
+  registrationNumber: string | null;
+  monthlyVolume: string | null;
+  message: string | null;
+}): OutgoingEmail {
+  return {
+    to: siteConfig.contact.email,
+    subject: `New partner application — ${app.companyName}`,
+    template: "application.admin",
+    replyTo: app.email,
+    content: {
+      preheader: `${app.fullName} (${app.companyName}) verified their email and is waiting for review.`,
+      heading: "New partner application",
+      blocks: [
+        { type: "text", text: "This applicant confirmed their email address. Review the details and approve or reject the request." },
+        {
+          type: "rows",
+          rows: [
+            ["Company", app.companyName],
+            ["Contact", app.fullName],
+            ["Email", app.email],
+            ["Phone", app.phone],
+            ["Location", `${app.city}, ${app.country}`],
+            ["Business type", app.businessType],
+            ["Website", app.website],
+            ["Registration no.", app.registrationNumber],
+            ["Expected volume", app.monthlyVolume],
+            ["Message", app.message],
+          ],
+        },
+        { type: "button", label: "Review application", href: absoluteUrl(`/admin/partners/applications/${app.id}`) },
+      ],
+    },
+  };
+}
+
+export function applicationRejectedEmail(to: string, name: string, reason: string | null): OutgoingEmail {
+  const blocks: EmailBlock[] = [
+    { type: "text", text: `Thank you for your interest in partnering with ${siteConfig.name}. After reviewing your application, we are unable to approve it at this time.` },
+  ];
+  if (reason) blocks.push({ type: "note", text: reason });
+  blocks.push({ type: "text", text: `If you think this is a mistake or your situation changes, reply to this email or write to ${siteConfig.contact.email}.` });
+  return {
+    to,
+    subject: `Your ${siteConfig.name} partner application`,
+    template: "application.rejected",
+    content: { preheader: "An update on your partner application.", heading: "About your application", greeting: `Hello ${name},`, blocks },
+  };
+}
+
+export function partnerWelcomeEmail(to: string, name: string, link: string, hours: number): OutgoingEmail {
+  return {
+    to,
+    subject: `Welcome to ${siteConfig.name} — activate your partner account`,
+    template: "partner.welcome",
+    content: {
+      preheader: "Your partner account is approved. Set your password to sign in.",
+      heading: "Your partner account is ready",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: `Good news: your application has been approved. You can now browse ${siteConfig.name} offers, book for your clients and follow your balance in your partner space.` },
+        { type: "rows", rows: [["Sign-in email", to], ["Partner space", absoluteUrl("/partner")]] },
+        { type: "text", text: "For your security we never send passwords by email. Choose your own password with the link below:" },
+        { type: "button", label: "Set my password", href: link },
+        { type: "note", text: `This link works once and expires in ${hours} hours. If it expires, use "Forgot password" on the sign-in page.` },
+      ],
+    },
+  };
+}
+
+export function passwordResetEmail(to: string, name: string, link: string, hours: number): OutgoingEmail {
+  return {
+    to,
+    subject: `Reset your ${siteConfig.name} password`,
+    template: "auth.reset",
+    content: {
+      preheader: "A password reset was requested for your account.",
+      heading: "Reset your password",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: "Someone — hopefully you — asked to reset the password of your partner account." },
+        { type: "button", label: "Choose a new password", href: link },
+        { type: "note", text: `The link works once and expires in ${hours} hour${hours > 1 ? "s" : ""}. If you did not ask for this, ignore this email: your password stays unchanged.` },
+      ],
+    },
+  };
+}
+
+// ── Partner bookings ───────────────────────────────────────────────────────
+
+export function bookingRequestedAdminEmail(b: BookingForMail & { id: string }, partner: PartnerForMail, available: number): OutgoingEmail {
+  return {
+    to: siteConfig.contact.email,
+    subject: `Reservation request ${b.reference} — ${partner.companyName} · ${b.productName}`,
+    template: "booking.requested.admin",
+    replyTo: partner.email,
+    content: {
+      preheader: `${partner.companyName} wants to book ${b.productName} from ${formatDateOnly(b.startDate)}.`,
+      heading: "New reservation request",
+      blocks: [
+        { type: "text", text: `${partner.companyName} (${partner.code}) requested the reservation below. The amount is held on their balance until you decide.` },
+        bookingRows(b),
+        {
+          type: "rows",
+          rows: [
+            ["Partner", `${partner.companyName} (${partner.code})`],
+            ["Contact", `${partner.contactName} · ${partner.phone}`],
+            ["Available balance after hold", formatMoney(available, b.currency)],
+          ],
+        },
+        { type: "button", label: "Approve or reject", href: absoluteUrl(`/admin/reservations/${b.reference}`) },
+      ],
+    },
+  };
+}
+
+export function bookingRequestedPartnerEmail(to: string, b: BookingForMail): OutgoingEmail {
+  return {
+    to,
+    subject: `Request received — ${b.reference}`,
+    template: "booking.requested.partner",
+    content: {
+      preheader: `We received your request for ${b.productName}.`,
+      heading: "We received your reservation request",
+      blocks: [
+        { type: "text", text: "Our team is checking availability with the provider. The amount is held on your balance and charged only if the reservation is confirmed." },
+        bookingRows(b),
+        { type: "button", label: "Follow this request", href: absoluteUrl(`/partner/bookings/${b.reference}`) },
+      ],
+    },
+  };
+}
+
+export function bookingApprovedEmail(to: string, b: BookingForMail, voucherCode: string, pdf: Buffer): OutgoingEmail {
+  return {
+    to,
+    subject: `Confirmed — ${b.reference} · voucher ${voucherCode}`,
+    template: "booking.approved",
+    attachments: [{ filename: `voucher-${voucherCode}.pdf`, content: pdf }],
+    content: {
+      preheader: `Your reservation for ${b.productName} is confirmed.`,
+      heading: "Reservation confirmed",
+      blocks: [
+        { type: "text", text: "The reservation is confirmed and charged to your balance. The voucher is attached and can also be downloaded from your partner space." },
+        bookingRows(b),
+        { type: "rows", rows: [["Voucher", voucherCode]] },
+        { type: "note", text: "The voucher is valid for a single use. It is checked online when presented — copies and edited files are rejected." },
+        { type: "button", label: "Open reservation", href: absoluteUrl(`/partner/bookings/${b.reference}`) },
+      ],
+    },
+  };
+}
+
+export function bookingRejectedEmail(to: string, b: BookingForMail, reason: string | null): OutgoingEmail {
+  const blocks: EmailBlock[] = [
+    { type: "text", text: "We could not confirm this reservation. Nothing was charged and the held amount is available again on your balance." },
+  ];
+  if (reason) blocks.push({ type: "note", text: `Reason: ${reason}` });
+  blocks.push(bookingRows(b), { type: "button", label: "Open reservation", href: absoluteUrl(`/partner/bookings/${b.reference}`) });
+  return {
+    to,
+    subject: `Not confirmed — ${b.reference}`,
+    template: "booking.rejected",
+    content: { preheader: `Your request for ${b.productName} could not be confirmed.`, heading: "Reservation not confirmed", blocks },
+  };
+}
+
+export function bookingCancelledEmail(to: string, b: BookingForMail, reason: string | null, refundedCents: number): OutgoingEmail {
+  const blocks: EmailBlock[] = [
+    {
+      type: "text",
+      text:
+        refundedCents > 0
+          ? `This reservation was cancelled and ${formatMoney(refundedCents, b.currency)} was credited back to your balance. Its voucher is no longer valid.`
+          : "This reservation request was cancelled. Nothing was charged.",
+    },
+  ];
+  if (reason) blocks.push({ type: "note", text: `Reason: ${reason}` });
+  blocks.push(bookingRows(b));
+  return {
+    to,
+    subject: `Cancelled — ${b.reference}`,
+    template: "booking.cancelled",
+    content: { preheader: `${b.reference} was cancelled.`, heading: "Reservation cancelled", blocks },
+  };
+}
+
+export function ledgerEntryEmail(
+  to: string,
+  entry: { typeLabel: string; amountCents: number; currency: string; description: string; externalRef: string | null },
+  balanceCents: number,
+): OutgoingEmail {
+  return {
+    to,
+    subject: `${entry.typeLabel} recorded — ${formatMoney(entry.amountCents, entry.currency)}`,
+    template: "ledger.entry",
+    content: {
+      preheader: `Your balance is now ${formatMoney(balanceCents, entry.currency)}.`,
+      heading: `${entry.typeLabel} recorded on your account`,
+      blocks: [
+        {
+          type: "rows",
+          rows: [
+            ["Type", entry.typeLabel],
+            ["Amount", formatMoney(entry.amountCents, entry.currency)],
+            ["Description", entry.description],
+            ["Reference", entry.externalRef],
+            ["New balance", formatMoney(balanceCents, entry.currency)],
+          ],
+        },
+        { type: "text", text: "If anything looks wrong, reply to this email — every movement is traceable on both sides." },
+        { type: "button", label: "View statement", href: absoluteUrl("/partner/statement") },
+      ],
+    },
+  };
+}
