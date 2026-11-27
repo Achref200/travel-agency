@@ -1,0 +1,196 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { formText, runAction, type ActionResult } from "@/server/action-result";
+import { requireAdmin } from "@/server/auth/session";
+import { approveBooking, cancelBooking, rejectBooking } from "@/server/bookings";
+import { DomainError } from "@/server/db";
+import { recordManualEntry, reverseEntry } from "@/server/ledger";
+import { formatMoney, parseAmountToCents } from "@/server/money";
+import { markAllRead } from "@/server/notifications";
+import { approveApplication, rejectApplication } from "@/server/partners/applications";
+import { adminUpdatePartner, resendActivation, setPartnerSuspended } from "@/server/partners/partners";
+import { addBlackout, removeBlackout, setWindowDays } from "@/server/settings";
+import { redeemVoucher } from "@/server/vouchers/vouchers";
+
+const refresh = () => revalidatePath("/admin", "layout");
+
+// ── Applications ───────────────────────────────────────────────────────────
+
+export async function approveApplicationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  let partnerId = "";
+  let emailSent = true;
+  const result = await runAction(async () => {
+    ({ partnerId, emailSent } = await approveApplication(actor, formText(form, "id")));
+  });
+  if (!result.ok) return result;
+  refresh();
+  redirect(`/admin/partners/${partnerId}?approved=${emailSent ? "1" : "mail_failed"}`);
+}
+
+export async function rejectApplicationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await rejectApplication(actor, formText(form, "id"), formText(form, "reason") || null);
+    refresh();
+    return "Application rejected. The applicant was notified by email.";
+  });
+}
+
+// ── Partners ───────────────────────────────────────────────────────────────
+
+export async function recordEntryAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    const cents = parseAmountToCents(formText(form, "amount"));
+    if (cents === null || cents <= 0) throw new DomainError("invalid_amount", "Enter a positive amount, e.g. 1500 or 1500.50.");
+    const type = formText(form, "type") as "DEPOSIT" | "ADJUSTMENT" | "WITHDRAWAL";
+    await recordManualEntry(actor, formText(form, "partnerId"), {
+      type,
+      amountCents: cents,
+      direction: formText(form, "direction") === "debit" ? "debit" : "credit",
+      description: formText(form, "description"),
+      externalRef: formText(form, "externalRef"),
+    });
+    refresh();
+    return `${formatMoney(cents)} recorded. The partner was notified.`;
+  });
+}
+
+export async function reverseEntryAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await reverseEntry(actor, formText(form, "entryId"), formText(form, "reason"));
+    refresh();
+    return "Entry reversed. Both lines stay on the statement.";
+  });
+}
+
+export async function updatePartnerAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await adminUpdatePartner(actor, formText(form, "partnerId"), {
+      companyName: formText(form, "companyName"),
+      contactName: formText(form, "contactName"),
+      phone: formText(form, "phone"),
+      country: formText(form, "country"),
+      city: formText(form, "city"),
+      address: formText(form, "address"),
+      website: formText(form, "website"),
+      registrationNumber: formText(form, "registrationNumber"),
+      internalNotes: formText(form, "internalNotes"),
+    });
+    refresh();
+    return "Partner details saved.";
+  });
+}
+
+export async function setSuspendedAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  const suspend = formText(form, "suspend") === "1";
+  return runAction(async () => {
+    await setPartnerSuspended(actor, formText(form, "partnerId"), suspend);
+    refresh();
+    return suspend ? "Partner suspended and signed out everywhere." : "Partner reactivated.";
+  });
+}
+
+export async function resendActivationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    const sent = await resendActivation(actor, formText(form, "partnerId"));
+    if (!sent) throw new DomainError("mail_failed", "The email could not be sent. Check the email provider in the mailbox log.");
+    return "A new activation link was emailed. Older links no longer work.";
+  });
+}
+
+// ── Reservations ───────────────────────────────────────────────────────────
+
+export async function approveBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    const raw = formText(form, "finalPrice").trim();
+    const finalCents = raw ? parseAmountToCents(raw) : null;
+    if (raw && (finalCents === null || finalCents <= 0)) throw new DomainError("invalid_amount", "Enter a valid final price or leave it empty.");
+    const { voucher, emailSent } = await approveBooking(actor, formText(form, "reference"), finalCents);
+    refresh();
+    return emailSent ? `Confirmed. Voucher ${voucher.code} was emailed to the partner.` : `Confirmed with voucher ${voucher.code}, but the email failed — the partner can still download it.`;
+  });
+}
+
+export async function rejectBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await rejectBooking(actor, formText(form, "reference"), formText(form, "reason") || null);
+    refresh();
+    return "Request declined. The held amount was released and the partner notified.";
+  });
+}
+
+export async function cancelBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    const { refundedCents } = await cancelBooking(actor, formText(form, "reference"), formText(form, "reason") || null);
+    refresh();
+    return refundedCents > 0 ? `Cancelled. ${formatMoney(refundedCents)} refunded and the voucher revoked.` : "Cancelled. Nothing had been charged.";
+  });
+}
+
+// ── Vouchers ───────────────────────────────────────────────────────────────
+
+export async function redeemVoucherAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  const code = formText(form, "code");
+  const result = await redeemVoucher(actor, code, formText(form, "s") || null);
+  refresh();
+  if (result.ok) return { ok: true, message: `Voucher ${code.toUpperCase()} marked as used.` };
+  const messages = {
+    not_found: "No voucher has this code.",
+    already_redeemed: "This voucher was already used. Do not accept it.",
+    revoked: "This voucher was revoked. Do not accept it.",
+    forged: "The QR code does not match this voucher. It may be forged — do not accept it.",
+  } as const;
+  return { ok: false, error: messages[result.reason] };
+}
+
+// ── Settings ───────────────────────────────────────────────────────────────
+
+export async function setWindowAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await setWindowDays(actor, Number(formText(form, "days")));
+    refresh();
+    return "Booking window updated.";
+  });
+}
+
+export async function addBlackoutAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await addBlackout(actor, {
+      label: formText(form, "label"),
+      startDate: formText(form, "startDate"),
+      endDate: formText(form, "endDate"),
+      recurring: formText(form, "recurring") === "on",
+    });
+    refresh();
+    return "Closed period added.";
+  });
+}
+
+export async function removeBlackoutAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireAdmin();
+  return runAction(async () => {
+    await removeBlackout(actor, formText(form, "id"));
+    refresh();
+    return "Closed period removed.";
+  });
+}
+
+export async function markAdminNotificationsReadAction(): Promise<void> {
+  const actor = await requireAdmin();
+  await markAllRead(actor.userId);
+  refresh();
+}

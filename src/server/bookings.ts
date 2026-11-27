@@ -400,6 +400,7 @@ export async function listBookings(filter: BookingFilter) {
             { leadGuestName: { contains: q } },
             { productName: { contains: q } },
             { partner: { companyName: { contains: q } } },
+            { partner: { code: { contains: q.toUpperCase() } } },
           ],
         }
       : {}),

@@ -78,6 +78,8 @@ const nextConfig: NextConfig = {
       key: "Cache-Control",
       value: "public, s-maxage=60, stale-while-revalidate=600",
     };
+    /** Private surfaces must never appear in search results, even if linked. */
+    const noIndex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     /** Anything user-specific or mutating must never be stored anywhere. */
     const noStore = {
       key: "Cache-Control",
@@ -91,7 +93,10 @@ const nextConfig: NextConfig = {
       // which is never cached anyway.
       { source: "/api/admin/:path*", headers: [noStore] },
       { source: "/api/health", headers: [noStore] },
-      { source: "/admin/:path*", headers: [noStore] },
+      { source: "/admin/:path*", headers: [noStore, noIndex] },
+      { source: "/partner/:path*", headers: [noStore, noIndex] },
+      { source: "/partner", headers: [noStore, noIndex] },
+      { source: "/v/:path*", headers: [noStore, noIndex] },
       // Preloaded on every page by the header. The name is not content-hashed,
       // so cache for a day rather than `immutable` — a replaced logo still
       // propagates. It previously went out with max-age=0.

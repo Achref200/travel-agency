@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { PartnerOps } from "@/components/admin/PartnerOps";
 import { resources } from "@/lib/admin/resources";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { cn, formatPrice } from "@/lib/utils";
@@ -123,7 +124,7 @@ export default async function AdminDashboard({
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl font-semibold">Dashboard</h1>
-      <p className="mt-1 text-muted">Manage your content and review new leads.</p>
+      <p className="mt-1 text-muted">Partner operations first, then website content and leads.</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         <a
           href={whatsappLink()}
@@ -141,6 +142,8 @@ export default async function AdminDashboard({
       </div>
 
       {/* Performance — date-filtered stats */}
+      <PartnerOps />
+
       <section className="mt-8 rounded-xl border border-line bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">

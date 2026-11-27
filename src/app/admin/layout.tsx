@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Inter } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { Toaster } from "@/components/app/Toaster";
 import "../globals.css";
 
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-body",
   display: "swap",
 });
@@ -31,6 +32,7 @@ export default function AdminRootLayout({
     >
       <body className="min-h-dvh bg-canvas text-ink antialiased">
         {children}
+        <Toaster />
       </body>
     </html>
   );

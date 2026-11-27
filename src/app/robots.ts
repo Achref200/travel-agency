@@ -6,7 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/legal/"],
+      // Private surfaces. Legal pages stay crawlable: they are linked from
+      // every page and "/legal/" no longer matched the locale-prefixed URLs.
+      disallow: ["/api/", "/admin", "/partner", "/v/"],
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
     host: siteConfig.url,

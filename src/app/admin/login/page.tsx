@@ -23,7 +23,10 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) throw new Error("bad");
-      router.replace("/admin");
+      // Return to where sign-in was required (e.g. a scanned voucher), but
+      // only within the back office — never to another site.
+      const next = new URLSearchParams(window.location.search).get("next") ?? "";
+      router.replace(/^\/admin(\/|$|\?)/.test(next) ? next : "/admin");
       router.refresh();
     } catch {
       setError(true);

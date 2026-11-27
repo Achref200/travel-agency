@@ -16,6 +16,14 @@ import {
   Quote,
   CalendarCheck,
   Mail,
+  Bell,
+  BookOpenCheck,
+  Building2,
+  FileClock,
+  Inbox,
+  QrCode,
+  Settings2,
+  UserPlus,
   LogOut,
   ExternalLink,
   Menu,
@@ -37,7 +45,9 @@ const ICONS: Record<string, React.ElementType> = {
   testimonials: Quote,
 };
 
-export function AdminNav({ email }: { email: string }) {
+export type AdminCounts = { applications: number; reservations: number; unread: number };
+
+export function AdminNav({ email, counts }: { email: string; counts: AdminCounts }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -62,8 +72,12 @@ export function AdminNav({ email }: { email: string }) {
     router.refresh();
   }
 
-  const isActive = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+  const isActive = (href: string) => {
+    if (href === "/admin") return pathname === "/admin";
+    // Applications live under /admin/partners but are their own entry.
+    if (href === "/admin/partners") return pathname.startsWith(href) && !pathname.startsWith("/admin/partners/applications");
+    return pathname.startsWith(href);
+  };
 
   const brand = (
     <Link href="/admin" className="text-lg font-semibold">
@@ -83,7 +97,7 @@ export function AdminNav({ email }: { email: string }) {
           onClick={() => setOpen(true)}
           aria-label="Open menu"
           aria-expanded={open}
-          className="inline-flex size-10 items-center justify-center rounded-lg text-ink hover:bg-ink/5"
+          className="inline-flex size-10 items-center justify-center rounded-sm text-ink hover:bg-ink/5"
         >
           <Menu className="size-5" />
         </button>
@@ -113,17 +127,20 @@ export function AdminNav({ email }: { email: string }) {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink md:hidden"
+            className="inline-flex size-9 items-center justify-center rounded-sm text-muted hover:bg-ink/5 hover:text-ink md:hidden"
           >
             <X className="size-5" />
           </button>
         </div>
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
-          <NavLink href="/admin" label="Dashboard" Icon={LayoutDashboard} active={isActive("/admin") && pathname === "/admin"} />
-          <p className="px-3 pb-1 pt-4 text-[0.65rem] font-medium uppercase tracking-wider text-faint">
-            Content
-          </p>
+          <NavLink href="/admin" label="Dashboard" Icon={LayoutDashboard} active={isActive("/admin")} />
+          <NavGroup>Partners</NavGroup>
+          <NavLink href="/admin/reservations" label="Reservations" Icon={BookOpenCheck} active={isActive("/admin/reservations")} count={counts.reservations} />
+          <NavLink href="/admin/partners/applications" label="Applications" Icon={UserPlus} active={isActive("/admin/partners/applications")} count={counts.applications} />
+          <NavLink href="/admin/partners" label="Partners" Icon={Building2} active={isActive("/admin/partners")} />
+          <NavLink href="/admin/vouchers" label="Vouchers" Icon={QrCode} active={isActive("/admin/vouchers")} />
+          <NavGroup>Website content</NavGroup>
           {resources.map((r) => (
             <NavLink
               key={r.key}
@@ -133,11 +150,14 @@ export function AdminNav({ email }: { email: string }) {
               active={isActive(`/admin/${r.key}`)}
             />
           ))}
-          <p className="px-3 pb-1 pt-4 text-[0.65rem] font-medium uppercase tracking-wider text-faint">
-            Operations
-          </p>
-          <NavLink href="/admin/bookings" label="Bookings" Icon={CalendarCheck} active={isActive("/admin/bookings")} />
+          <NavGroup>Website requests</NavGroup>
+          <NavLink href="/admin/bookings" label="Booking requests" Icon={CalendarCheck} active={isActive("/admin/bookings")} />
           <NavLink href="/admin/messages" label="Messages" Icon={Mail} active={isActive("/admin/messages")} />
+          <NavGroup>System</NavGroup>
+          <NavLink href="/admin/notifications" label="Notifications" Icon={Bell} active={isActive("/admin/notifications")} count={counts.unread} />
+          <NavLink href="/admin/settings" label="Booking rules" Icon={Settings2} active={isActive("/admin/settings")} />
+          <NavLink href="/admin/audit" label="Audit log" Icon={FileClock} active={isActive("/admin/audit")} />
+          <NavLink href="/admin/mailbox" label="Sent emails" Icon={Inbox} active={isActive("/admin/mailbox")} />
         </nav>
 
         <div className="space-y-1 border-t border-line p-3">
@@ -145,7 +165,7 @@ export function AdminNav({ email }: { email: string }) {
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-ink/5 hover:text-ink"
+            className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-muted hover:bg-ink/5 hover:text-ink"
           >
             <ExternalLink className="size-4" />
             View site
@@ -153,7 +173,7 @@ export function AdminNav({ email }: { email: string }) {
           <div className="truncate px-3 pt-1 text-xs text-faint">{email}</div>
           <button
             onClick={logout}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-danger/10 hover:text-danger"
+            className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-sm text-muted hover:bg-danger/10 hover:text-danger"
           >
             <LogOut className="size-4" />
             Sign out
@@ -164,27 +184,38 @@ export function AdminNav({ email }: { email: string }) {
   );
 }
 
+function NavGroup({ children }: { children: React.ReactNode }) {
+  return <p className="px-3 pb-1 pt-5 text-xs font-semibold text-muted">{children}</p>;
+}
+
 function NavLink({
   href,
   label,
   Icon,
   active,
+  count = 0,
 }: {
   href: string;
   label: string;
   Icon: React.ElementType;
   active: boolean;
+  count?: number;
 }) {
   return (
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
-        active ? "bg-ink text-canvas" : "text-muted hover:bg-ink/5 hover:text-ink",
+        "flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm transition-colors",
+        active ? "bg-brand text-white" : "text-ink hover:bg-soft",
       )}
     >
       <Icon className="size-4" />
       {label}
+      {count > 0 && (
+        <span className={cn("ms-auto rounded-full px-1.5 text-xs font-semibold tabular-nums", active ? "bg-white text-brand" : "bg-brand text-white")} aria-label={`${count} waiting`}>
+          {count}
+        </span>
+      )}
     </Link>
   );
 }
