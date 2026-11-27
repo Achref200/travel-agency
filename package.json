@@ -18,7 +18,8 @@
     "images:verify": "tsx --env-file-if-exists=.env scripts/verify-images.ts",
     "images:migrate": "tsx --env-file-if-exists=.env scripts/migrate-images.ts",
     "db:migrate:status": "prisma migrate status",
-    "db:import-dump": "tsx --env-file=.env scripts/import-prod-dump.ts"
+    "db:import-dump": "tsx --env-file=.env scripts/import-prod-dump.ts",
+    "db:import-live": "tsx --env-file=.env scripts/import-live-content.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -48,6 +49,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "node-html-parser": "^7.1.0",
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.1",
