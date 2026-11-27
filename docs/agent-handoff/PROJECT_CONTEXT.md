@@ -32,7 +32,7 @@
 
 - Inspect the relevant implementation and `git status` before editing. Preserve unrelated user changes.
 - Prefer small, focused changes and explain operational effects for DB, image, auth, and deploy changes.
-- Do not add or run tests unless the user asks for tests or verification. When asked to verify, use the project's defined commands and report exactly what ran.
+- Every behaviour change ships with tests (`tests/`, Vitest). Before proposing a merge, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` — CI runs the same — and report exactly what ran.
 - Before any push to `main`, review the staged diff and confirm the change is intended for the live production site.
 - Never include `.env`, credentials, local databases, runtime coordination artifacts, `node_modules`, or `.next` in commits.
 

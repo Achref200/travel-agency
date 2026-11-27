@@ -11,14 +11,21 @@ const OG_LOCALE: Record<string, string> = {
 };
 
 /**
- * Build a locale-aware URL path.
- * With `localePrefix: "as-needed"`, the default locale (en) lives at the root
- * while other locales are prefixed (`/tr`, `/ar`).
+ * Default share image: the generated `src/app/opengraph-image.tsx`.
+ *
+ * Next only applies that file convention when a page declares no `openGraph`
+ * of its own. Every page here builds an `openGraph` object, which replaces the
+ * inherited one wholesale, so the default must be referenced explicitly or the
+ * page ships with no `og:image` at all (the home page did).
+ */
+export const DEFAULT_OG_IMAGE = "/opengraph-image";
+
+/**
+ * Build a locale-aware URL path. Every locale is prefixed (see routing.ts), so
+ * canonicals, hreflang and the sitemap all emit /<locale>/…, English included.
  */
 export function localizedPath(locale: string, path = "/"): string {
   const clean = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
-  // Every locale is prefixed (see routing.ts), so canonicals, hreflang and the
-  // sitemap must all emit /<locale>/… — including the default locale.
   return `/${locale}${clean}`;
 }
 
@@ -62,11 +69,9 @@ export function pageMetadata({
   const alternates = buildAlternates(path);
   const url = absoluteUrl(localizedPath(locale, path));
 
-  // When no explicit image is supplied, the app-level `opengraph-image`
-  // file convention provides a branded default for every page.
-  const images = image
-    ? [{ url: image, width: 1200, height: 630, alt: siteConfig.name }]
-    : undefined;
+  const source = image ?? DEFAULT_OG_IMAGE;
+  const shareImage = /^https?:\/\//.test(source) ? source : absoluteUrl(source);
+  const images = [{ url: shareImage, width: 1200, height: 630, alt: siteConfig.name }];
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -83,13 +88,13 @@ export function pageMetadata({
       title,
       description,
       locale: OG_LOCALE[locale] ?? "en_US",
-      ...(images ? { images } : {}),
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(image ? { images: [image] } : {}),
+      images: [shareImage],
     },
     robots: noIndex
       ? { index: false, follow: false }

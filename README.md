@@ -10,9 +10,10 @@ Production website for Marwen Travel: a multilingual Next.js App Router site wit
 
 1. Read [`AGENTS.md`](AGENTS.md) for non-negotiable implementation rules.
 2. Read [`DEPLOY.md`](DEPLOY.md) before changing deployment, database, images, or production settings.
-3. Read [`docs/agent-handoff/PROJECT_CONTEXT.md`](docs/agent-handoff/PROJECT_CONTEXT.md) for architecture and working conventions.
-4. Read [`docs/agent-handoff/RECOVERY_AND_LOCAL_DELETION.md`](docs/agent-handoff/RECOVERY_AND_LOCAL_DELETION.md) before deleting or moving a working copy.
-5. Archived agent-tool instructions are in [`docs/agent-handoff/agent-rules`](docs/agent-handoff/agent-rules/README.md).
+3. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the target structure (showcase, partner space, back office) and its invariants.
+4. Read [`docs/agent-handoff/PROJECT_CONTEXT.md`](docs/agent-handoff/PROJECT_CONTEXT.md) for architecture and working conventions.
+5. Read [`docs/agent-handoff/RECOVERY_AND_LOCAL_DELETION.md`](docs/agent-handoff/RECOVERY_AND_LOCAL_DELETION.md) before deleting or moving a working copy.
+6. Archived agent-tool instructions are in [`docs/agent-handoff/agent-rules`](docs/agent-handoff/agent-rules/README.md).
 
 ## Local setup
 

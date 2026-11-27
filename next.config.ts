@@ -42,11 +42,25 @@ const nextConfig: NextConfig = {
       "meeting-points", "faq", "contact", "booking", "legal",
     ];
 
-    return contentRoutes.map((route) => ({
+    const legacyEnglish = contentRoutes.map((route) => ({
       source: `/${route}/:path*`,
       destination: `/en/${route}/:path*`,
       permanent: true,
     }));
+
+    /**
+     * One canonical host. `www.` used to answer 200 with an apex canonical, so
+     * crawlers indexed two copies of every page. Matching on the host header
+     * keeps this domain-agnostic: pre-prod and localhost never match.
+     */
+    const apexHost = {
+      source: "/:path*",
+      has: [{ type: "host" as const, value: "www\\.(?<apex>.+)" }],
+      destination: "https://:apex/:path*",
+      permanent: true,
+    };
+
+    return [apexHost, ...legacyEnglish];
   },
 
   async headers() {
@@ -78,6 +92,13 @@ const nextConfig: NextConfig = {
       { source: "/api/admin/:path*", headers: [noStore] },
       { source: "/api/health", headers: [noStore] },
       { source: "/admin/:path*", headers: [noStore] },
+      // Preloaded on every page by the header. The name is not content-hashed,
+      // so cache for a day rather than `immutable` — a replaced logo still
+      // propagates. It previously went out with max-age=0.
+      {
+        source: "/logo.jpg",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
       { source: "/:locale(en|tr|ar|fr)", headers: [publicPageCache] },
       { source: "/:locale(en|tr|ar|fr)/:path*", headers: [publicPageCache] },
       {

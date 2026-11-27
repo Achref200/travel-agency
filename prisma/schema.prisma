@@ -1,5 +1,7 @@
 // Prisma schema — content, bookings, contact & admin persistence.
-// Dev uses SQLite; swap `provider` to "postgresql" for production.
+// MySQL in every environment (Hostinger in production). Any change here must
+// ship with a migration under prisma/migrations and be mirrored in
+// src/lib/db/bootstrap-sql.ts — tests/schema-drift.test.ts enforces the latter.
 
 generator client {
   provider = "prisma-client-js"

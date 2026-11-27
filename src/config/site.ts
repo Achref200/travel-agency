@@ -19,12 +19,12 @@ export const SITE_NAME = "Marwen Travel";
 /**
  * Production domain (no trailing slash). Used for canonical URLs & sitemaps.
  *
- * Reads `NEXT_PUBLIC_SITE_URL` (inlined at build time) so the same codebase can
- * be deployed to any domain without editing source. Falls back to a placeholder
- * — set NEXT_PUBLIC_SITE_URL in your environment / Docker build args.
+ * Reads `NEXT_PUBLIC_SITE_URL` (inlined at build time) so pre-prod and local
+ * builds emit their own canonicals. The fallback is the canonical production
+ * host — apex, not www (www redirects to it, see next.config.ts).
  */
 export const SITE_DOMAIN = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.marwentravel.com"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://marwentravel.com"
 ).replace(/\/+$/, "");
 
 export type Locale = "en" | "tr" | "ar" | "fr";
@@ -36,8 +36,6 @@ export const siteConfig = {
   legalName: SITE_NAME,
   /** Canonical production URL. */
   url: SITE_DOMAIN,
-  /** Default social share / OG image (served from /public or Cloudinary). */
-  ogImage: "/og-image.jpg",
   /** ISO founding year — used in the footer copyright. */
   foundedYear: 2024,
   /** Currency used across pricing. */

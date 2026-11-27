@@ -3,10 +3,8 @@ import { defineRouting } from "next-intl/routing";
 /**
  * i18n routing configuration.
  *
- * - `en` (English) is the native/default language and is served at the root
- *   (`/`, `/tours`, ...) for the cleanest primary-market URLs.
- * - `tr` (Turkish) and `ar` (Arabic, RTL) are served under a locale prefix
- *   (`/tr/...`, `/ar/...`).
+ * Every locale is served under its prefix (`/en/...`, `/tr/...`, `/ar/...`,
+ * `/fr/...`); English is the default and the `x-default` hreflang target.
  *
  * To add a language: add its code here, drop a `messages/<code>.json` file,
  * and (if RTL) list it in `RTL_LOCALES` below.
