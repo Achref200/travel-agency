@@ -46,8 +46,11 @@ export function Header() {
       <header data-collapsed={scrolled && !menuOpen ? "" : undefined} className="group/nav sticky top-0 z-50 px-0 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] data-[collapsed]:px-3 data-[collapsed]:pt-3">
       <div
         className={cn(
-          "mx-auto flex items-center justify-between gap-6 border transition-[max-width,height,border-radius,background-color,box-shadow,border-color,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          "h-16 max-w-[1440px] border-transparent bg-canvas/80 px-5 backdrop-blur-xl backdrop-saturate-150 md:h-20 sm:px-8 lg:px-10",
+          // min-w-max: never narrower than its content. When a language needs more
+          // than the collapsed max-width, min-width wins (CSS), so labels can
+          // never be pushed out of the pill whatever their length.
+          "mx-auto flex min-w-max items-center justify-between gap-6 border transition-[max-width,height,border-radius,background-color,box-shadow,border-color,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "h-16 max-w-[1440px] border-transparent bg-canvas/80 px-5 backdrop-blur-xl backdrop-saturate-150 md:h-20 sm:px-8 lg:px-10 xl:px-6 2xl:px-10",
           "group-data-[collapsed]/nav:h-14 group-data-[collapsed]/nav:max-w-6xl group-data-[collapsed]/nav:rounded-full group-data-[collapsed]/nav:border-white/60 group-data-[collapsed]/nav:bg-canvas/70 group-data-[collapsed]/nav:px-4 group-data-[collapsed]/nav:shadow-[0_8px_30px_rgb(9_16_34/0.10)] md:group-data-[collapsed]/nav:h-16 sm:group-data-[collapsed]/nav:px-5",
           menuOpen && "border-b-line bg-canvas",
         )}
@@ -64,7 +67,7 @@ export function Header() {
               key={item.key}
               href={item.href}
               className={cn(
-                "whitespace-nowrap px-3.5 py-2 text-[0.95rem] font-medium rounded-full transition-colors",
+                "whitespace-nowrap px-3 py-2 text-[0.95rem] font-medium rounded-full transition-colors 2xl:px-3.5",
                 isActive(item.href) ? "text-ink bg-strong" : "text-muted hover:text-ink hover:bg-soft",
               )}
             >

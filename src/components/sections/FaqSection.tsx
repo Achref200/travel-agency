@@ -46,13 +46,13 @@ export function FaqSection({
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 py-5 text-start"
                   >
-                    <span className="flex items-baseline gap-4">
+                    <span className="flex min-w-0 flex-1 items-baseline gap-4">
                       <span className="font-bold text-base text-terracotta tabular-nums">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span
                         className={cn(
-                          "text-lg transition-colors",
+                          "min-w-0 text-lg transition-colors",
                           isOpen ? "text-brand" : "text-ink",
                         )}
                       >

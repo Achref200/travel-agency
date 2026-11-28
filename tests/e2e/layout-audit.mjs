@@ -8,6 +8,10 @@
  *   - horizontal page overflow
  *   - controls (buttons, nav links, pills) whose label wrapped to 2+ lines
  *   - elements whose content spills out of their own box
+ *   - children pushed out of their flex/grid row (e.g. a button sticking
+ *     out of the navbar pill)
+ * Each page is checked twice: at the top, and scrolled (the navbar
+ * collapses into a narrower pill once the page scrolls).
  *
  *   node tests/e2e/layout-audit.mjs [base=http://localhost:3000] [pages=/,/hotels,…]
  * Exit code 1 when anything is found.
@@ -34,7 +38,7 @@ for (const width of WIDTHS) {
         findings.push({ url, width, kind: "load", detail: "did not load" });
         continue;
       }
-      const issues = await page.evaluate(() => {
+      const audit = () => page.evaluate(() => {
         const out = [];
         const doc = document.documentElement;
         if (doc.scrollWidth > window.innerWidth + 1) out.push({ kind: "page-overflow", detail: `${doc.scrollWidth - window.innerWidth}px wider than the viewport` });
@@ -97,9 +101,33 @@ for (const width of WIDTHS) {
             out.push({ kind: "spill", detail: `<${el.tagName.toLowerCase()}> "${label(el)}" spills ${el.scrollWidth - el.clientWidth}px (${where(el)})` });
           }
         }
+        // Children pushed out of their row: a flex/grid container that does
+        // not scroll, with a child past its edge. Absolutely positioned
+        // children and intentional negative margins (edge-to-edge rails) are
+        // placed on purpose and skipped.
+        for (const el of document.querySelectorAll("body *")) {
+          if (!visible(el) || el.closest(".rail-track,.marquee,[data-scroll],svg,table")) continue;
+          const s = getComputedStyle(el);
+          if (!/flex|grid/.test(s.display) || /(auto|scroll|hidden|clip)/.test(s.overflowX)) continue;
+          const box = el.getBoundingClientRect();
+          for (const child of el.children) {
+            if (!visible(child)) continue;
+            const cs = getComputedStyle(child);
+            if (/absolute|fixed/.test(cs.position) || parseFloat(cs.marginLeft) < 0 || parseFloat(cs.marginRight) < 0) continue;
+            // Rotated/scaled on purpose (e.g. a plus turned into a close cross): its box grows, the glyph does not.
+            if (cs.rotate !== "none" || cs.scale !== "none" || cs.transform !== "none") continue;
+            const r = child.getBoundingClientRect();
+            const past = Math.max(r.right - box.right, box.left - r.left);
+            if (past > 2) out.push({ kind: "pushed-out", detail: `"${label(child) || child.tagName.toLowerCase()}" sticks out of its row by ${Math.round(past)}px (${where(el)})` });
+          }
+        }
         return out.slice(0, 15);
       });
-      for (const i of issues) findings.push({ url, width, ...i });
+      for (const i of await audit()) findings.push({ url, width, ...i });
+      // Scrolled state: the navbar collapses into the floating pill.
+      await page.evaluate(() => window.scrollTo(0, Math.min(700, document.documentElement.scrollHeight)));
+      await page.waitForTimeout(700);
+      for (const i of await audit()) findings.push({ url, width, ...i, detail: `${i.detail} [scrolled]` });
     }
   }
   await context.close();
