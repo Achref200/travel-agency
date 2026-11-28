@@ -2,7 +2,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Star, Quote } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Reveal } from "@/components/motion/Reveal";
 import type { Testimonial } from "@/data/testimonials";
 import { localize } from "@/lib/utils";
 
@@ -25,8 +24,8 @@ export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) 
         {testimonials.map((item, i) => {
           const stars = Math.max(0, Math.min(5, Math.round(item.rating)));
           return (
-            <Reveal key={`${item.author}-${i}`} delay={(i % 3) * 0.08}>
-              <figure className="flex h-full flex-col rounded-2xl border border-line bg-canvas p-6 sm:p-8">
+            <div key={`${item.author}-${i}`}>
+              <figure className="flex h-full flex-col rounded-md border border-line bg-canvas p-6 sm:p-8">
                 <Quote className="size-7 sm:size-8 text-gold/40" aria-hidden />
                 {stars > 0 && (
                   <div
@@ -48,7 +47,7 @@ export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) 
                   )}
                 </figcaption>
               </figure>
-            </Reveal>
+            </div>
           );
         })}
       </div>

@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/motion/Reveal";
 import { HotelCard } from "@/components/sections/HotelCard";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { getHotels } from "@/lib/content";
@@ -48,9 +47,9 @@ export default async function HotelsPage({
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {hotels.map((hotel, i) => (
-              <Reveal key={hotel.slug} delay={(i % 3) * 0.08}>
+              <div key={hotel.slug}>
                 <HotelCard hotel={hotel} priority={i < 3} />
-              </Reveal>
+              </div>
             ))}
           </div>
         )}

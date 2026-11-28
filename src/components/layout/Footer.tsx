@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { MapPin, Phone, Mail } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { mainNav } from "@/config/nav";
+import { mainNav, PARTNER_SIGN_IN } from "@/config/nav";
 import { siteConfig, whatsappLink, telLink } from "@/config/site";
 import { Logo } from "./Logo";
 import {
@@ -11,13 +11,11 @@ import {
   WhatsappIcon,
 } from "@/components/icons/social";
 
-const discover = [
-  { key: "istTransfer", href: "/booking" },
-  { key: "sawTransfer", href: "/booking" },
-  { key: "antalya", href: "/booking" },
-  { key: "bodrum", href: "/booking" },
-  { key: "izmir", href: "/booking" },
-  { key: "dalaman", href: "/booking" },
+/** Partner entry points and practical pages (labels from the Nav namespace). */
+const partnerLinks = [
+  { key: "becomePartner", href: "/partners" },
+  { key: "faq", href: "/faq" },
+  { key: "meetingPoints", href: "/meeting-points" },
 ] as const;
 
 const legal = [
@@ -99,12 +97,17 @@ export function Footer() {
           </FooterColumn>
 
           {/* Discover */}
-          <FooterColumn title={t("discover")}>
-            {discover.map((item) => (
+          <FooterColumn title={t("partners")}>
+            {partnerLinks.map((item) => (
               <FooterLink key={item.key} href={item.href}>
-                {t(`discoverLinks.${item.key}`)}
+                {tNav(item.key)}
               </FooterLink>
             ))}
+            <li>
+              <a href={PARTNER_SIGN_IN} className="text-sm text-canvas/70 transition-colors hover:text-canvas">
+                {tNav("signIn")}
+              </a>
+            </li>
           </FooterColumn>
 
           {/* Legal */}
@@ -121,11 +124,7 @@ export function Footer() {
           <p>
             © {year} {siteConfig.legalName}. {t("rights")}
           </p>
-          <p className="flex items-center gap-2">
-            <span>{t("securePayment")}</span>
-            <span aria-hidden>·</span>
-            <span>{t("madeWith")}</span>
-          </p>
+          <p>{t("madeWith")}</p>
         </div>
       </div>
     </footer>

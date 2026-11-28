@@ -78,7 +78,7 @@ export default async function ContactPage({
             </ul>
           </aside>
 
-          <div className="rounded-3xl border border-line bg-surface p-6 md:p-8">
+          <div className="rounded-md border border-line bg-surface p-6 md:p-8">
             <h2 className="text-2xl">{t("formTitle")}</h2>
             <div className="mt-6">
               <ContactForm />
@@ -105,7 +105,7 @@ function InfoRow({
 }) {
   const content = (
     <>
-      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-gold/10 text-gold-deep">
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
         {icon}
       </span>
       <span>

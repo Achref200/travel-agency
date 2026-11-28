@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Users, Briefcase, ArrowRight } from "lucide-react";
+import { Users, Briefcase } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { getVehicles } from "@/lib/content";
 import { localize } from "@/lib/utils";
@@ -49,9 +47,9 @@ export default async function VehiclesPage({
 
       <Section tone="canvas">
         <div className="grid gap-6 md:grid-cols-2">
-          {vehicles.map((v, i) => (
-            <Reveal key={v.slug} delay={(i % 2) * 0.08}>
-              <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+          {vehicles.map((v) => (
+            <div key={v.slug}>
+              <div className="flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface">
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={v.image}
@@ -72,11 +70,11 @@ export default async function VehiclesPage({
 
                   <div className="mt-4 flex gap-5 text-sm text-muted">
                     <span className="inline-flex items-center gap-1.5">
-                      <Users className="size-4 text-gold-deep" />
+                      <Users className="size-4 text-brand" />
                       {t("specs.passengers")}: {v.passengers}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Briefcase className="size-4 text-gold-deep" />
+                      <Briefcase className="size-4 text-brand" />
                       {t("specs.luggage")}: {v.luggage}
                     </span>
                   </div>
@@ -87,15 +85,9 @@ export default async function VehiclesPage({
                     ))}
                   </ul>
 
-                  <div className="mt-6 pt-2">
-                    <Button href="/booking" variant="secondary" size="sm">
-                      {t("bookThis")}
-                      <ArrowRight className="size-4 rtl:rotate-180" />
-                    </Button>
-                  </div>
                 </div>
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>

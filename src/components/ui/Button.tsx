@@ -5,24 +5,26 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "ghost" | "onDark" | "outlineDark";
 type Size = "sm" | "md" | "lg";
 
+/**
+ * Public-site button. Mirrors the app kit (components/app/ui.tsx buttonStyles):
+ * 8px radius, navy brand fill for the main action, outlined secondary, and
+ * white-on-navy variants for dark sections. Colour change only on hover.
+ */
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-ink text-canvas hover:bg-gold hover:text-ink shadow-[0_1px_0_rgba(0,0,0,0.04)]",
-  secondary:
-    "bg-transparent text-ink border border-ink/20 hover:border-ink hover:bg-ink hover:text-canvas",
-  ghost: "bg-transparent text-ink hover:bg-ink/[0.06]",
-  onDark: "bg-gold text-ink hover:bg-gold-soft",
-  outlineDark:
-    "bg-transparent text-canvas border border-canvas/30 hover:bg-canvas hover:text-ink",
+  primary: "bg-brand text-white hover:bg-brand-hover",
+  secondary: "border border-ink bg-surface text-ink hover:bg-soft",
+  ghost: "text-ink underline-offset-4 hover:underline",
+  onDark: "bg-white text-brand hover:bg-strong",
+  outlineDark: "border border-white/60 text-white hover:bg-white/10",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "text-sm px-4 h-9",
-  md: "text-sm px-6 h-11",
-  lg: "text-base px-8 h-[3.25rem]",
+  sm: "h-10 px-4 text-sm",
+  md: "h-11 px-5 text-sm",
+  lg: "h-12 px-6 text-base",
 };
 
 type CommonProps = {

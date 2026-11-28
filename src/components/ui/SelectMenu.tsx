@@ -125,7 +125,7 @@ export function SelectMenu({
         )}
       >
         {icon && (
-          <span className="shrink-0 text-gold-deep" aria-hidden>
+          <span className="shrink-0 text-brand" aria-hidden>
             {icon}
           </span>
         )}
@@ -174,7 +174,7 @@ export function SelectMenu({
                     )}
                   >
                     {o.label}
-                    {active && <Check className="size-4 text-gold-deep" />}
+                    {active && <Check className="size-4 text-brand" />}
                   </button>
                 </li>
               );

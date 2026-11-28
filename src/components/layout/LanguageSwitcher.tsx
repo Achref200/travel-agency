@@ -71,7 +71,7 @@ export function LanguageSwitcher({
                 className={cn(
                   "inline-flex h-11 items-center gap-2 rounded-xl border px-3 text-sm transition-colors",
                   active
-                    ? "border-gold bg-gold/10 font-medium text-ink"
+                    ? "border-gold bg-brand-soft font-medium text-ink"
                     : "border-line text-muted hover:border-ink/30 hover:text-ink",
                 )}
               >

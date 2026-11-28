@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
 import { buildAlternates, localizedPath, pageMetadata } from "@/lib/seo";
@@ -61,5 +62,38 @@ describe("redirects", () => {
   it("never redirects admin or API paths to a locale", async () => {
     const rules = await nextConfig.redirects!();
     expect(rules.some((r) => /^\/(admin|api)/.test(r.source))).toBe(false);
+  });
+});
+
+describe("retired public pages", () => {
+  it.each([
+    ["/:locale(en|tr|ar|fr)/booking", "/:locale/partners"],
+    ["/:locale(en|tr|ar|fr)/business", "/:locale/partners"],
+    ["/booking", "/en/partners"],
+    ["/business", "/en/partners"],
+  ])("%s → %s permanently", async (source, destination) => {
+    const rules = await nextConfig.redirects!();
+    expect(rules.find((r) => r.source === source)).toMatchObject({ destination, permanent: true });
+  });
+});
+
+describe("locale proxy matcher", () => {
+  // Next reads `config.matcher` statically, so it must stay a literal in
+  // src/proxy.ts; importing that file would pull in next-intl's runtime.
+  const source = readFileSync("src/proxy.ts", "utf8");
+  const literal = /matcher:\s*"((?:[^"\\]|\\.)*)"/.exec(source)![1];
+  const matcher = new RegExp("^" + (JSON.parse('"' + literal + '"') as string) + "$");
+
+  it.each(["/", "/en", "/fr/hotels", "/vehicles", "/en/vehicles", "/fr/partners"])("localizes %s", (path) => {
+    expect(matcher.test(path)).toBe(true);
+  });
+
+  it("bare /partners skips the proxy (it starts with 'partner') but is redirected by next.config", async () => {
+    expect(matcher.test("/partners")).toBe(false);
+    const rules = await nextConfig.redirects!();
+    expect(rules.find((r) => r.source === "/partners/:path*")).toMatchObject({ destination: "/en/partners/:path*", permanent: true });
+  });
+  it.each(["/partner", "/partner/login", "/admin", "/admin/vouchers", "/v/MV-AAAA-BBBB", "/api/health", "/logo.jpg"])("leaves %s alone", (path) => {
+    expect(matcher.test(path)).toBe(false);
   });
 });

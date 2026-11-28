@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
-import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
+/**
+ * Inner-page header (design system): bold title, muted lead, no eyebrow label
+ * and no entrance animation. `eyebrow` is accepted for existing call sites
+ * and intentionally not rendered.
+ */
 export function PageHeader({
-  eyebrow,
   title,
   subtitle,
   children,
@@ -16,20 +19,11 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <section className={cn("border-b border-line bg-canvas", className)}>
-      <div className="shell pt-14 md:pt-20 pb-14 md:pb-16">
-        <Reveal>
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="mt-3 max-w-3xl font-display text-4xl md:text-6xl text-balance">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted text-pretty">
-              {subtitle}
-            </p>
-          )}
-          {children}
-        </Reveal>
+    <section className={cn("border-b border-line-soft bg-canvas", className)}>
+      <div className="shell py-12 md:py-16">
+        <h1 className="max-w-3xl text-[2.25rem] font-bold leading-[1.1] tracking-tight md:text-5xl">{title}</h1>
+        {subtitle && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-body">{subtitle}</p>}
+        {children}
       </div>
     </section>
   );

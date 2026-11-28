@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Menu, X, MessageCircle } from "lucide-react";
+import { Menu, X, MessageCircle, LogIn } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { mainNav } from "@/config/nav";
+import { mainNav, PARTNER_SIGN_IN } from "@/config/nav";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -40,9 +40,7 @@ export function Header() {
       <header
         className={cn(
           "sticky top-0 z-50 transition-all duration-300",
-          scrolled || menuOpen
-            ? "bg-canvas/85 backdrop-blur-md border-b border-line shadow-[0_1px_20px_rgba(26,26,23,0.04)]"
-            : "bg-canvas/40 backdrop-blur-sm border-b border-transparent",
+          scrolled || menuOpen ? "bg-canvas border-b border-line" : "bg-canvas border-b border-transparent",
         )}
       >
       <div className="shell flex h-16 md:h-20 items-center justify-between gap-6">
@@ -58,10 +56,8 @@ export function Header() {
               key={item.key}
               href={item.href}
               className={cn(
-                "px-3.5 py-2 text-[0.9rem] rounded-full transition-colors",
-                isActive(item.href)
-                  ? "text-ink"
-                  : "text-muted hover:text-ink hover:bg-ink/[0.04]",
+                "px-3.5 py-2 text-[0.95rem] font-medium rounded-full transition-colors",
+                isActive(item.href) ? "text-ink bg-strong" : "text-muted hover:text-ink hover:bg-soft",
               )}
             >
               {t(item.key)}
@@ -72,8 +68,12 @@ export function Header() {
         {/* Desktop actions */}
         <div className="hidden lg:flex items-center gap-2">
           <LanguageSwitcher />
-          <Button href="/booking" size="sm">
-            {t("bookNow")}
+          <a href={PARTNER_SIGN_IN} className="inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[0.95rem] font-medium text-ink hover:bg-soft">
+            <LogIn className="size-4" aria-hidden />
+            {t("signIn")}
+          </a>
+          <Button href="/partners" size="sm">
+            {t("becomePartner")}
           </Button>
         </div>
 
@@ -109,26 +109,29 @@ export function Header() {
             onSelect={() => setMenuOpen(false)}
           />
           <nav className="flex flex-col gap-1" aria-label="Mobile">
-            {mainNav.map((item, i) => (
+            {mainNav.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
-                  "font-display text-2xl py-3 border-b border-line/70 transition-colors",
-                  isActive(item.href) ? "text-gold" : "text-ink",
+                  "text-xl font-semibold py-3 border-b border-line-soft",
+                  isActive(item.href) ? "text-brand" : "text-ink",
                 )}
-                style={{ transitionDelay: `${i * 20}ms` }}
-              >
+                              >
                 {t(item.key)}
               </Link>
             ))}
           </nav>
 
           <div className="mt-auto flex flex-col gap-4 pt-8">
-            <Button href="/booking" size="lg" onClick={() => setMenuOpen(false)}>
-              {t("bookNow")}
+            <Button href="/partners" size="lg" onClick={() => setMenuOpen(false)}>
+              {t("becomePartner")}
             </Button>
+            <a href={PARTNER_SIGN_IN} className="inline-flex h-12 items-center justify-center gap-2 rounded-sm border border-ink text-base font-medium text-ink">
+              <LogIn className="size-4" aria-hidden />
+              {t("signIn")}
+            </a>
             <a
               href={whatsappLink()}
               target="_blank"

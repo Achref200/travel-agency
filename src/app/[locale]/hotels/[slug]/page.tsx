@@ -8,10 +8,8 @@ import { pageMetadata } from "@/lib/seo";
 import { localize } from "@/lib/utils";
 import { BLUR_DATA_URL } from "@/lib/images";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/motion/Reveal";
-import { Parallax } from "@/components/motion/Parallax";
-import { HotelBookingForm } from "@/components/sections/HotelBookingForm";
-import { JsonLd, breadcrumbSchema } from "@/components/seo/JsonLd";
+import { PartnerBox } from "@/components/sections/PartnerBox";
+import { JsonLd, breadcrumbSchema, hotelSchema } from "@/components/seo/JsonLd";
 import { getHotel } from "@/lib/content";
 import { formatAddress, mapsUrl } from "@/data/hotels";
 import { HotelGallery } from "@/components/sections/HotelGallery";
@@ -55,7 +53,7 @@ export default async function HotelDetailPage({
     <article>
       {/* Banner */}
       <section className="relative isolate flex min-h-[380px] items-end overflow-hidden bg-sea md:h-[54vh]">
-        <Parallax className="absolute inset-0 -z-10" distance={48}>
+        <div className="absolute inset-0 -z-10">
           <Image
             src={hotel.image}
             alt=""
@@ -66,7 +64,7 @@ export default async function HotelDetailPage({
             blurDataURL={BLUR_DATA_URL}
             className="object-cover"
           />
-        </Parallax>
+        </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-sea via-sea/60 to-sea/20" />
 
         <div className="shell pb-12 pt-24 text-canvas">
@@ -93,7 +91,7 @@ export default async function HotelDetailPage({
               ))}
             </span>
           )}
-          <h1 className="mt-4 max-w-3xl font-display text-4xl md:text-6xl text-balance">
+          <h1 className="mt-4 max-w-3xl font-bold text-4xl md:text-6xl text-balance">
             {localize(hotel.name, locale)}
           </h1>
           <p className="mt-4 inline-flex items-center gap-2 text-canvas/85">
@@ -117,7 +115,7 @@ export default async function HotelDetailPage({
       <Section tone="canvas">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <Reveal>
+            <div>
               <p className="text-xl leading-relaxed text-ink text-pretty">
                 {localize(hotel.description, locale)}
               </p>
@@ -128,7 +126,7 @@ export default async function HotelDetailPage({
                   <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                     {hotel.amenities.map((a, i) => (
                       <li key={i} className="flex items-start gap-3">
-                        <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold-deep">
+                        <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                           <Check className="size-3.5" />
                         </span>
                         <span className="text-ink">{localize(a, locale)}</span>
@@ -155,7 +153,7 @@ export default async function HotelDetailPage({
                       href={mapLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold-deep underline-offset-4 hover:underline"
+                      className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-brand underline-offset-4 hover:underline"
                     >
                       <MapPin className="size-4" />
                       {t("viewOnMap")}
@@ -163,29 +161,21 @@ export default async function HotelDetailPage({
                   )}
                 </>
               )}
-            </Reveal>
+            </div>
           </div>
 
-          {/* Booking card */}
-          <aside className="lg:col-span-2">
-            <div className="sticky top-24 rounded-2xl border border-line bg-surface p-6 shadow-[0_20px_60px_-40px_rgba(26,26,23,0.5)] md:p-8">
-              <HotelBookingForm
-                slug={hotel.slug}
-                hotelName={localize(hotel.name, locale)}
-                prices={{
-                  single: hotel.priceSingle,
-                  couple: hotel.priceCouple,
-                  triple: hotel.priceTriple,
-                  quadruple: hotel.priceQuadruple,
-                }}
-              />
+          {/* Booking happens in the partner space, not on the public site. */}
+          <div className="lg:col-span-2">
+            <div className="lg:sticky lg:top-24">
+              <PartnerBox partnerHref={`/partner/catalog/hotels/${hotel.slug}`} />
             </div>
-          </aside>
+          </div>
         </div>
       </Section>
 
       <JsonLd
         data={[
+          hotelSchema(hotel, locale),
           breadcrumbSchema([
             { name: tNav("home"), path: "/" },
             { name: tNav("hotels"), path: "/hotels" },

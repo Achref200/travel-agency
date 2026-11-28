@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
-import {
-  getTours,
-  getHotels,
-  getRoutes,
-  getFaqItems,
-  getGalleryImages,
-  getTestimonials,
-} from "@/lib/content";
+import { getTours, getHotels, getFaqItems, getGalleryImages, getTestimonials } from "@/lib/content";
+import { localize } from "@/lib/utils";
 import { Hero } from "@/components/sections/Hero";
-import { TrustBar } from "@/components/sections/TrustBar";
-import { ToursSection } from "@/components/sections/ToursSection";
+import { OfferSection } from "@/components/sections/OfferSection";
 import { HotelsSection } from "@/components/sections/HotelsSection";
-import { PopularLocations } from "@/components/sections/PopularLocations";
-import { VipServices } from "@/components/sections/VipServices";
+import { ToursSection } from "@/components/sections/ToursSection";
+import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Testimonials } from "@/components/sections/Testimonials";
-import { GallerySection } from "@/components/sections/GallerySection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd, faqSchema } from "@/components/seo/JsonLd";
@@ -47,26 +39,30 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [tours, hotels, routes, faqItems, gallery, testimonials] =
-    await Promise.all([
-      getTours(),
-      getHotels(),
-      getRoutes(),
-      getFaqItems(),
-      getGalleryImages(),
-      getTestimonials(),
-    ]);
+  const [tours, hotels, faqItems, gallery, testimonials] = await Promise.all([
+    getTours(),
+    getHotels(),
+    getFaqItems(),
+    getGalleryImages(),
+    getTestimonials(),
+  ]);
+  // Marwen's own photography leads the page; fall back to a hotel photo.
+  const heroImage = gallery[0]?.src ?? hotels[0]?.image ?? null;
+  const heroAlt = gallery[0] ? localize(gallery[0].alt, locale) : "";
 
+  /*
+   * One job: turn a visiting agency into a partner (or sign one in). Each
+   * section answers a question that agency has — what can I book, what does
+   * it look like, how does it work, who vouches for it — in that order.
+   */
   return (
     <>
-      <Hero />
-      <TrustBar />
-      <ToursSection tours={tours} limit={6} />
-      <HotelsSection hotels={hotels} limit={3} />
-      <PopularLocations routes={routes} />
-      <VipServices />
+      <Hero image={heroImage} imageAlt={heroAlt} />
+      <OfferSection hotelCount={hotels.length} />
+      <HotelsSection hotels={hotels} limit={6} />
+      <ToursSection tours={tours} limit={3} />
+      <HowItWorks />
       <Testimonials testimonials={testimonials} />
-      <GallerySection images={gallery} />
       <FaqSection items={faqItems} />
       <CtaBand />
       <JsonLd data={faqSchema(faqItems, locale)} />

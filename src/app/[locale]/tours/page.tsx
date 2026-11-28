@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/motion/Reveal";
 import { TourCard } from "@/components/sections/TourCard";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { getTours } from "@/lib/content";
@@ -45,9 +44,9 @@ export default async function ToursPage({
       <Section tone="canvas">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tours.map((tour, i) => (
-            <Reveal key={tour.slug} delay={(i % 3) * 0.08}>
+            <div key={tour.slug}>
               <TourCard tour={tour} priority={i < 3} />
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>

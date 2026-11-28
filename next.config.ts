@@ -14,8 +14,6 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "picsum.photos" },
     ],
   },
 
@@ -27,7 +25,7 @@ const nextConfig: NextConfig = {
 
   experimental: {
     // Only ship the icons that are actually imported.
-    optimizePackageImports: ["lucide-react", "motion"],
+    optimizePackageImports: ["lucide-react"],
   },
 
   async redirects() {
@@ -38,8 +36,8 @@ const nextConfig: NextConfig = {
      * and the metadata routes must never be rewritten.
      */
     const contentRoutes = [
-      "tours", "hotels", "vehicles", "about", "business",
-      "meeting-points", "faq", "contact", "booking", "legal",
+      "tours", "hotels", "vehicles", "about", "partners",
+      "meeting-points", "faq", "contact", "legal",
     ];
 
     const legacyEnglish = contentRoutes.map((route) => ({
@@ -60,7 +58,17 @@ const nextConfig: NextConfig = {
       permanent: true,
     };
 
-    return [apexHost, ...legacyEnglish];
+    /**
+     * The site no longer takes bookings from the public, and "For business"
+     * became the partner programme. Old URLs (indexed, bookmarked, in emails)
+     * go to the partner page permanently.
+     */
+    const retired = ["booking", "business"].flatMap((page) => [
+      { source: `/:locale(en|tr|ar|fr)/${page}`, destination: "/:locale/partners", permanent: true },
+      { source: `/${page}`, destination: "/en/partners", permanent: true },
+    ]);
+
+    return [apexHost, ...retired, ...legacyEnglish];
   },
 
   async headers() {

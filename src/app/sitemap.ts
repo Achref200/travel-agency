@@ -9,12 +9,11 @@ const staticPaths = [
   "/tours",
   "/hotels",
   "/about",
-  "/business",
   "/vehicles",
   "/meeting-points",
   "/faq",
   "/contact",
-  "/booking",
+  "/partners",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

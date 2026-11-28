@@ -47,13 +47,13 @@ export function FaqSection({
                     className="flex w-full items-center justify-between gap-4 py-5 text-start"
                   >
                     <span className="flex items-baseline gap-4">
-                      <span className="font-display text-base text-terracotta tabular-nums">
+                      <span className="font-bold text-base text-terracotta tabular-nums">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span
                         className={cn(
                           "text-lg transition-colors",
-                          isOpen ? "text-gold-deep" : "text-ink",
+                          isOpen ? "text-brand" : "text-ink",
                         )}
                       >
                         {localize(item.question, locale)}
@@ -61,7 +61,7 @@ export function FaqSection({
                     </span>
                     <Plus
                       className={cn(
-                        "size-5 shrink-0 text-gold-deep transition-transform duration-300",
+                        "size-5 shrink-0 text-brand transition-transform duration-300",
                         isOpen && "rotate-45",
                       )}
                     />

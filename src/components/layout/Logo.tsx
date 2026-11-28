@@ -86,7 +86,7 @@ export function Logo({
       <LogoMark className={cn("size-9 md:size-10 shrink-0", markClassName)} />
       <span
         className={cn(
-          "font-display leading-none tracking-tight",
+          "font-bold leading-none tracking-tight",
           tone === "light" ? "text-canvas" : "text-ink",
         )}
       >

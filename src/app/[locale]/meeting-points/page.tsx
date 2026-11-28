@@ -4,7 +4,6 @@ import { PlaneLanding, UserCheck, Sofa, Plane } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/motion/Reveal";
 import { CtaBand } from "@/components/sections/CtaBand";
 
 const steps = [
@@ -55,17 +54,17 @@ export default async function MeetingPointsPage({
       />
 
       <Section tone="canvas">
-        <h2 className="text-center font-display text-3xl md:text-4xl">
+        <h2 className="text-center font-bold text-3xl md:text-4xl">
           {t("steps.title")}
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {steps.map((s, i) => (
-            <Reveal key={s.key} delay={i * 0.1}>
-              <div className="relative h-full rounded-2xl border border-line bg-surface p-8">
-                <span className="absolute end-6 top-6 font-display text-5xl text-line">
+            <div key={s.key}>
+              <div className="relative h-full rounded-md border border-line bg-surface p-8">
+                <span className="absolute end-6 top-6 font-bold text-5xl text-line">
                   {i + 1}
                 </span>
-                <span className="inline-flex size-12 items-center justify-center rounded-full bg-gold/10 text-gold-deep">
+                <span className="inline-flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand">
                   <s.Icon className="size-6" />
                 </span>
                 <h3 className="mt-5 text-xl">{t(`steps.${s.key}.title`)}</h3>
@@ -73,17 +72,17 @@ export default async function MeetingPointsPage({
                   {t(`steps.${s.key}.desc`)}
                 </p>
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>
 
       <Section tone="surface">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {airports.map((a, i) => (
-            <Reveal key={a.code} delay={(i % 3) * 0.06}>
+          {airports.map((a) => (
+            <div key={a.code}>
               <div className="flex items-center gap-4 rounded-xl border border-line bg-canvas p-5">
-                <span className="inline-flex size-11 items-center justify-center rounded-full bg-gold/10 text-gold-deep">
+                <span className="inline-flex size-11 items-center justify-center rounded-full bg-brand-soft text-brand">
                   <Plane className="size-5" />
                 </span>
                 <span>
@@ -93,7 +92,7 @@ export default async function MeetingPointsPage({
                   </span>
                 </span>
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>

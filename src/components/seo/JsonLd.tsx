@@ -2,6 +2,7 @@ import { siteConfig, absoluteUrl } from "@/config/site";
 import { localize } from "@/lib/utils";
 import type { FaqItem } from "@/data/faq";
 import type { Tour } from "@/data/tours";
+import type { Hotel } from "@/data/hotels";
 
 /**
  * Renders a JSON-LD <script>. Data comes only from our own config/content
@@ -79,14 +80,6 @@ export function websiteSchema(locale: string) {
     name: siteConfig.name,
     inLanguage: locale,
     publisher: { "@id": ORG_ID },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${siteConfig.url}/booking?from={from}`,
-      },
-      "query-input": "required name=from",
-    },
   };
 }
 
@@ -105,22 +98,41 @@ export function faqSchema(items: FaqItem[], locale: string) {
   };
 }
 
+/**
+ * Experiences are sold to partner agencies only, so no public price/Offer is
+ * published (an Offer without a public price would be invalid markup).
+ */
 export function tourSchema(tour: Tour, locale: string) {
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: localize(tour.title, locale),
+    "@type": "TouristTrip",
+    name: localize(tour.title, locale).trim(),
     description: localize(tour.summary, locale),
     image: tour.image,
-    brand: { "@type": "Brand", name: siteConfig.name },
-    category: localize(tour.category, locale),
-    offers: {
-      "@type": "Offer",
-      price: tour.price,
-      priceCurrency: siteConfig.currency,
-      availability: "https://schema.org/InStock",
-      url: absoluteUrl(`/tours/${tour.slug}`),
+    url: absoluteUrl(`/${locale}/tours/${tour.slug}`),
+    touristType: localize(tour.category, locale),
+    provider: { "@id": ORG_ID },
+  };
+}
+
+export function hotelSchema(hotel: Hotel, locale: string) {
+  const a = hotel.address;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Hotel",
+    name: localize(hotel.name, locale).trim(),
+    description: localize(hotel.description, locale),
+    image: [hotel.image, ...hotel.images].slice(0, 6),
+    url: absoluteUrl(`/${locale}/hotels/${hotel.slug}`),
+    ...(hotel.stars > 0 ? { starRating: { "@type": "Rating", ratingValue: hotel.stars } } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: a?.street || undefined,
+      addressLocality: a?.city || hotel.location,
+      postalCode: a?.zip || undefined,
+      addressCountry: a?.country || "TR",
     },
+    ...(a?.lat && a?.lng ? { geo: { "@type": "GeoCoordinates", latitude: Number(a.lat), longitude: Number(a.lng) } } : {}),
   };
 }
 

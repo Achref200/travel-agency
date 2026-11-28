@@ -7,7 +7,7 @@ const tones: Record<Tone, string> = {
   canvas: "bg-canvas text-ink",
   surface: "bg-surface text-ink",
   sea: "bg-sea text-canvas",
-  shell: "bg-shell text-ink",
+  shell: "bg-soft text-ink",
 };
 
 export function Section({
@@ -26,7 +26,7 @@ export function Section({
   as?: "section" | "div";
 }) {
   return (
-    <Tag id={id} className={cn("py-20 md:py-28", tones[tone], className)}>
+    <Tag id={id} className={cn("py-16 md:py-20", tones[tone], className)}>
       {container ? <div className="shell">{children}</div> : children}
     </Tag>
   );

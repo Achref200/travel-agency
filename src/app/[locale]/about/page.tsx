@@ -5,15 +5,12 @@ import { HeartHandshake, BadgeEuro, MapPin, ShieldCheck, Mail } from "lucide-rea
 import { pageMetadata } from "@/lib/seo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Reveal } from "@/components/motion/Reveal";
-import { Parallax } from "@/components/motion/Parallax";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { InstagramIcon } from "@/components/icons/social";
 import { siteConfig } from "@/config/site";
 import { localize } from "@/lib/utils";
-import { stockImage, BLUR_DATA_URL } from "@/lib/images";
-import { getTeam, getMilestones } from "@/lib/content";
-import { partners } from "@/data/about";
+import { BLUR_DATA_URL } from "@/lib/images";
+import { getTeam, getMilestones, getGalleryImages } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +21,6 @@ const values = [
   { key: "safety", Icon: ShieldCheck },
 ] as const;
 
-const stats = [
-  { key: "years", value: "10+" },
-  { key: "guests", value: "120k+" },
-  { key: "fleet", value: "60+" },
-  { key: "guides", value: "25+" },
-] as const;
 
 export async function generateMetadata({
   params,
@@ -54,7 +45,9 @@ export default async function AboutPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "About" });
-  const [team, milestones] = await Promise.all([getTeam(), getMilestones()]);
+  const [team, milestones, gallery] = await Promise.all([getTeam(), getMilestones(), getGalleryImages()]);
+  // Marwen's own photography (Cloudinary), never stock: rule 1 in AGENTS.md.
+  const photo = (i: number) => (gallery.length ? gallery[i % gallery.length].src : "/logo.jpg");
 
   return (
     <>
@@ -62,24 +55,24 @@ export default async function AboutPage({
       <section className="border-b border-line bg-canvas">
         <div className="shell pt-14 md:pt-20 pb-14 md:pb-16">
           <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
-            <Reveal>
+            <div>
               <p className="eyebrow">{t("eyebrow")}</p>
-              <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.03] text-balance">
+              <h1 className="mt-4 font-bold text-5xl md:text-7xl leading-[1.03] text-balance">
                 {t("title")}
               </h1>
-            </Reveal>
-            <Reveal>
+            </div>
+            <div>
               <p className="text-lg leading-relaxed text-muted text-pretty lg:pb-2">
                 {t("lead", { siteName: siteConfig.name })}
               </p>
-            </Reveal>
+            </div>
           </div>
 
-          <Reveal className="mt-10">
+          <div className="mt-10">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:auto-rows-[340px]">
-              <div className="relative col-span-2 h-[240px] overflow-hidden rounded-3xl md:h-auto">
+              <div className="relative col-span-2 h-[240px] overflow-hidden rounded-md md:h-auto">
                 <Image
-                  src={stockImage("about-hero-mountains", 1400, 1000)}
+                  src={photo(1)}
                   alt=""
                   fill
                   priority
@@ -89,9 +82,9 @@ export default async function AboutPage({
                   className="object-cover"
                 />
               </div>
-              <div className="relative h-[240px] overflow-hidden rounded-3xl md:h-auto">
+              <div className="relative h-[240px] overflow-hidden rounded-md md:h-auto">
                 <Image
-                  src={stockImage("about-valley", 700, 900)}
+                  src={photo(2)}
                   alt=""
                   fill
                   sizes="(min-width:768px) 25vw, 50vw"
@@ -100,9 +93,9 @@ export default async function AboutPage({
                   className="object-cover"
                 />
               </div>
-              <div className="relative h-[240px] overflow-hidden rounded-3xl md:h-auto">
+              <div className="relative h-[240px] overflow-hidden rounded-md md:h-auto">
                 <Image
-                  src={stockImage("about-forest-path", 700, 900)}
+                  src={photo(3)}
                   alt=""
                   fill
                   sizes="(min-width:768px) 25vw, 50vw"
@@ -112,38 +105,22 @@ export default async function AboutPage({
                 />
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Collective block */}
       <Section tone="canvas">
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
-          <Reveal>
+          <div>
             <h2 className="text-3xl md:text-4xl text-balance">
               {t("collective.title")}
             </h2>
-          </Reveal>
-          <Reveal>
+          </div>
+          <div>
             <p className="leading-relaxed text-muted">{t("collective.body")}</p>
             <p className="mt-4 leading-relaxed text-muted">{t("body")}</p>
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* Stats band */}
-      <Section tone="sea" className="py-16 md:py-20">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-          {stats.map((s, i) => (
-            <Reveal key={s.key} delay={i * 0.08} className="text-center">
-              <div className="font-display text-5xl md:text-6xl text-gold">
-                {s.value}
-              </div>
-              <div className="mt-2 text-sm text-canvas/70">
-                {t(`stats.${s.key}`)}
-              </div>
-            </Reveal>
-          ))}
+          </div>
         </div>
       </Section>
 
@@ -157,10 +134,10 @@ export default async function AboutPage({
               title={t("story.title")}
               subtitle={t("story.subtitle")}
             />
-            <Reveal className="mt-8">
-              <Parallax className="aspect-[4/3] rounded-3xl" distance={36}>
+            <div className="mt-8">
+              <div className="aspect-[4/3] rounded-md">
                 <Image
-                  src={stockImage("about-story-summit", 1000, 750)}
+                  src={photo(4)}
                   alt=""
                   fill
                   sizes="(min-width:1024px) 34rem, 90vw"
@@ -168,16 +145,16 @@ export default async function AboutPage({
                   blurDataURL={BLUR_DATA_URL}
                   className="object-cover"
                 />
-              </Parallax>
-            </Reveal>
+              </div>
+            </div>
           </div>
 
-          <Reveal>
+          <div>
             <ol className="relative ms-3 space-y-9 border-s border-line ps-8">
               {milestones.map((m) => (
                 <li key={m.year} className="relative">
                   <span className="absolute -start-[2.15rem] top-1.5 size-3 rounded-full bg-terracotta ring-4 ring-shell" />
-                  <div className="font-display text-2xl text-terracotta">
+                  <div className="font-bold text-2xl text-terracotta">
                     {m.year}
                   </div>
                   <h3 className="mt-1 text-xl">{localize(m.title, locale)}</h3>
@@ -187,39 +164,20 @@ export default async function AboutPage({
                 </li>
               ))}
             </ol>
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* Partners strip */}
-      <Section tone="canvas" className="py-12 md:py-14">
-        <Reveal>
-          <p className="text-center text-xs uppercase tracking-[0.18em] text-faint">
-            {t("partners")}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
-            {partners.map((p) => (
-              <span
-                key={p}
-                className="font-display text-2xl md:text-3xl text-ink/25"
-              >
-                {p}
-              </span>
-            ))}
           </div>
-        </Reveal>
+        </div>
       </Section>
 
       {/* Values */}
       <Section tone="surface">
-        <h2 className="text-center font-display text-3xl md:text-4xl">
+        <h2 className="text-center font-bold text-3xl md:text-4xl">
           {t("values.title")}
         </h2>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {values.map((v, i) => (
-            <Reveal key={v.key} delay={i * 0.08}>
-              <div className="h-full rounded-3xl border border-line bg-canvas p-7">
-                <span className="inline-flex size-12 items-center justify-center rounded-full bg-gold/10 text-gold-deep">
+          {values.map((v) => (
+            <div key={v.key}>
+              <div className="h-full rounded-md border border-line bg-canvas p-7">
+                <span className="inline-flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand">
                   <v.Icon className="size-[1.375rem]" />
                 </span>
                 <h3 className="mt-5 text-lg">{t(`values.${v.key}.title`)}</h3>
@@ -227,7 +185,7 @@ export default async function AboutPage({
                   {t(`values.${v.key}.desc`)}
                 </p>
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>
@@ -241,10 +199,10 @@ export default async function AboutPage({
           subtitle={t("team.subtitle")}
         />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {team.map((m, i) => (
-            <Reveal key={m.name} delay={(i % 4) * 0.08}>
+          {team.map((m) => (
+            <div key={m.name}>
               <figure>
-                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-md">
                   <Image
                     src={m.image}
                     alt={m.name}
@@ -269,7 +227,7 @@ export default async function AboutPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${m.name} on Instagram`}
-                        className="inline-flex size-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold-deep"
+                        className="inline-flex size-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-brand"
                       >
                         <InstagramIcon className="size-4" />
                       </a>
@@ -277,14 +235,14 @@ export default async function AboutPage({
                     <a
                       href={`mailto:${siteConfig.contact.email}`}
                       aria-label={`Email ${m.name}`}
-                      className="inline-flex size-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-gold-deep"
+                      className="inline-flex size-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold hover:text-brand"
                     >
                       <Mail className="size-4" />
                     </a>
                   </div>
                 </figcaption>
               </figure>
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>

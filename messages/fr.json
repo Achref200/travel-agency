@@ -1,18 +1,19 @@
 {
   "Nav": {
     "home": "Accueil",
-    "tours": "Excursions",
+    "tours": "Expériences",
     "about": "À propos",
-    "business": "Entreprises",
-    "vehicles": "Notre flotte",
+    "vehicles": "Transferts",
     "hotels": "Hôtels",
     "meetingPoints": "Points de rencontre",
     "faq": "FAQ",
     "contact": "Contact",
-    "bookNow": "Réserver un transfert",
     "menu": "Menu",
     "close": "Fermer",
-    "language": "Langue"
+    "language": "Langue",
+    "partners": "Partenaires",
+    "signIn": "Espace partenaire",
+    "becomePartner": "Devenir partenaire"
   },
   "Common": {
     "readMore": "Lire la suite",
@@ -35,112 +36,21 @@
     "currency": "EUR"
   },
   "Hero": {
-    "eyebrow": "Istanbul · Transferts aéroport privés, excursions & hôtels",
-    "title": "Arrivez dans un confort absolu",
-    "subtitle": "Transferts aéroport privés, voyages avec chauffeur et excursions soignées à travers la Türkiye — un prix fixe, un accueil chaleureux et un chauffeur qui vous attend dès l'atterrissage.",
-    "ratingLabel": "noté par les voyageurs",
-    "stats": {
-      "transfers": "Transferts réalisés",
-      "rating": "Note moyenne des clients",
-      "airports": "Aéroports desservis",
-      "support": "Assistance conciergerie"
-    }
-  },
-  "Booking": {
-    "tabTransfer": "Transfert",
-    "tabHourly": "À l'heure",
-    "tabTours": "Excursions",
-    "from": "Départ",
-    "fromPlaceholder": "Aéroport, hôtel, adresse…",
-    "to": "Arrivée",
-    "toPlaceholder": "Aéroport, hôtel, adresse…",
-    "when": "Date et heure",
-    "passengers": "Passagers",
-    "passenger": "{count, plural, one {# passager} other {# passagers}}",
-    "roundTrip": "Aller-retour",
-    "roundTripHint": "Économisez 10 %",
-    "hours": "Durée",
-    "hoursValue": "{count, plural, one {# heure} other {# heures}}",
-    "search": "Rechercher une disponibilité",
-    "hourlyNote": "Gardez votre chauffeur et votre véhicule aussi longtemps que nécessaire.",
-    "toursNote": "Découvrez nos expériences les plus appréciées avec un guide privé.",
-    "swap": "Inverser les lieux",
-    "priceGuarantee": "Prix fixe · sans frais cachés"
-  },
-  "Trust": {
-    "eyebrow": "Pourquoi les voyageurs choisissent {siteName}",
-    "title": "Un voyage qui prend soin des détails",
-    "subtitle": "Du tarmac à votre porte, chaque trajet est privé, ponctuel et au tarif annoncé à l'avance.",
-    "items": {
-      "fixedPrice": {
-        "title": "Garantie de prix fixe",
-        "desc": "Le tarif affiché est le tarif payé — aucune majoration, aucun détour, aucune surprise."
-      },
-      "meetGreet": {
-        "title": "Accueil personnalisé",
-        "desc": "Votre chauffeur vous attend aux arrivées avec une pancarte à votre nom et suit votre vol en cas de retard."
-      },
-      "freeCancellation": {
-        "title": "Annulation gratuite",
-        "desc": "Les plans changent. Annulez jusqu'à 6 heures avant la prise en charge pour un remboursement intégral."
-      },
-      "support": {
-        "title": "Conciergerie 24/7",
-        "desc": "De vraies personnes sur WhatsApp, jour et nuit, dans votre langue."
-      }
-    }
+    "title": "Istanbul, prise en charge pour vos voyageurs",
+    "subtitle": "Marwen Travel est le partenaire terrain des agences de voyages à Istanbul : hôtels, expériences et transferts privés à tarifs partenaires, confirmés par notre équipe et remis avec un voucher vérifié.",
+    "primary": "Devenir partenaire",
+    "secondary": "Espace partenaire",
+    "note": "Nous travaillons avec les agences de voyages et les tour-opérateurs. Vous voyagez vous-même ? Adressez-vous à votre agence ou écrivez-nous."
   },
   "Tours": {
     "eyebrow": "Expériences soignées",
     "title": "Et si vous partiez en excursion ?",
-    "subtitle": "Des itinéraires inoubliables et des aventures sur mesure, guidés par des locaux qui aiment cette ville.",
+    "subtitle": "Visites privées et excursions à Istanbul et dans ses environs, proposées à nos agences partenaires.",
     "viewAll": "Explorer toutes les excursions",
     "duration": "Durée",
     "guide": "Guide privé",
     "bestSeller": "Meilleure vente",
     "book": "Voir l'excursion"
-  },
-  "Locations": {
-    "eyebrow": "Trajets populaires",
-    "title": "Destinations populaires",
-    "subtitle": "Les trajets que nos clients réservent le plus à Istanbul et en Türkiye. Touchez une catégorie pour voir les tarifs indicatifs.",
-    "tabs": {
-      "airport": "Aéroport",
-      "hotel": "Hôtel",
-      "hospital": "Hôpital",
-      "district": "Quartier",
-      "mall": "Centre commercial"
-    },
-    "transfer": "Transfert",
-    "note": "Les prix sont des tarifs indicatifs aller simple pour une berline standard et peuvent varier selon la date et la classe de véhicule."
-  },
-  "Vip": {
-    "eyebrow": "Service signature",
-    "title": "Des moments privilégiés, une hospitalité chaleureuse",
-    "subtitle": "Au-delà du transfert — une gamme de services VIP pensés autour de votre façon de voyager.",
-    "items": {
-      "meetGreet": {
-        "title": "Accueil VIP & assistance",
-        "desc": "Accueil coupe-file, aide au portage et un trajet fluide jusqu'à votre véhicule."
-      },
-      "fleet": {
-        "title": "Flotte de luxe",
-        "desc": "Véhicules Mercedes Classe E, Classe V et Sprinter, impeccablement entretenus."
-      },
-      "chauffeur": {
-        "title": "Chauffeur privé",
-        "desc": "Des chauffeurs discrets, professionnels et anglophones à votre disposition."
-      },
-      "security": {
-        "title": "Hélicoptère, jet & sécurité",
-        "desc": "Transferts en hélicoptère et jet privé, ainsi qu'une protection rapprochée sur demande."
-      }
-    }
-  },
-  "Gallery": {
-    "eyebrow": "Instants",
-    "title": "Des moments privilégiés, une belle compagnie",
-    "subtitle": "Un aperçu des voyages que nous concevons pour des clients du monde entier."
   },
   "Testimonials": {
     "eyebrow": "Récits de clients",
@@ -155,21 +65,19 @@
     "contactCta": "Parler à notre équipe"
   },
   "Cta": {
-    "title": "Prêts dès votre atterrissage",
-    "subtitle": "Réservez votre transfert privé en moins de deux minutes — prix fixe, annulation gratuite et un chauffeur toujours à l'heure.",
-    "primary": "Réserver un transfert",
-    "secondary": "Écrivez-nous sur WhatsApp"
+    "title": "Vendez Istanbul avec un partenaire sur place",
+    "subtitle": "Candidature en cinq minutes. Notre équipe examine chaque demande personnellement.",
+    "primary": "Devenir partenaire",
+    "secondary": "Espace partenaire"
   },
   "Footer": {
-    "tagline": "Transferts aéroport privés, voyages avec chauffeur et excursions soignées à travers la Türkiye.",
+    "tagline": "Partenaire terrain des agences de voyages à Istanbul : hôtels, expériences et transferts privés.",
     "company": "Société",
-    "discover": "Découvrir",
     "legal": "Mentions légales",
     "contact": "Contact",
     "followUs": "Suivez-nous",
     "rights": "Tous droits réservés.",
     "madeWith": "Conçu à Istanbul.",
-    "securePayment": "Paiement sécurisé",
     "links": {
       "privacy": "Confidentialité & sécurité",
       "passengerContract": "Contrat de transport de passagers",
@@ -177,14 +85,7 @@
       "terms": "Conditions d'utilisation",
       "dataProtection": "Protection des données"
     },
-    "discoverLinks": {
-      "istTransfer": "Transfert aéroport d'Istanbul",
-      "sawTransfer": "Transfert Sabiha Gökçen",
-      "antalya": "Transfert aéroport d'Antalya",
-      "bodrum": "Transfert aéroport de Bodrum",
-      "izmir": "Transfert aéroport d'Izmir",
-      "dalaman": "Transfert aéroport de Dalaman"
-    }
+    "partners": "Partenaires"
   },
   "About": {
     "eyebrow": "Notre histoire",
@@ -232,31 +133,6 @@
       "title": "Rencontrez les experts derrière vos aventures",
       "subtitle": "Une équipe unie par l'amour du voyage et l'exigence de l'excellence."
     }
-  },
-  "Business": {
-    "eyebrow": "Pour les entreprises",
-    "title": "Voyages d'affaires et partenaires, simplifiés",
-    "subtitle": "Un transport terrestre fiable pour les équipes, les événements et les agences — avec une facturation consolidée et un gestionnaire de compte dédié.",
-    "benefits": {
-      "billing": {
-        "title": "Facturation consolidée",
-        "desc": "Une seule facture mensuelle pour chaque trajet, avec des centres de coûts par déplacement."
-      },
-      "manager": {
-        "title": "Gestionnaire dédié",
-        "desc": "Un interlocuteur unique pour les réservations, les modifications et le reporting."
-      },
-      "priority": {
-        "title": "Répartition prioritaire",
-        "desc": "Des véhicules garantis pour les événements, les roadshows et les délégations VIP."
-      },
-      "api": {
-        "title": "Tarifs agences & API",
-        "desc": "Tarifs nets pour les agences de voyages et une API pour une intégration fluide."
-      }
-    },
-    "formTitle": "Devenir partenaire",
-    "formSubtitle": "Parlez-nous de vos besoins de transport et nous vous répondrons sous un jour ouvré."
   },
   "Vehicles": {
     "eyebrow": "Notre flotte",
@@ -310,42 +186,6 @@
     "infoTitle": "Joignez-nous directement",
     "hoursLabel": "Horaires",
     "hoursValue": "24 h/24, 7 j/7"
-  },
-  "BookingPage": {
-    "eyebrow": "Réservez votre voyage",
-    "title": "Réservez votre transfert",
-    "subtitle": "Quelques informations rapides et votre chauffeur privé est confirmé. Prix fixe, annulation gratuite jusqu'à 6 heures avant la prise en charge.",
-    "steps": {
-      "trip": "Détails du trajet",
-      "contact": "Vos coordonnées",
-      "confirm": "Confirmer"
-    },
-    "fields": {
-      "from": "Lieu de prise en charge",
-      "to": "Lieu de dépose",
-      "date": "Date et heure de prise en charge",
-      "return": "Date et heure de retour",
-      "passengers": "Passagers",
-      "luggage": "Bagages",
-      "flight": "Numéro de vol (optionnel)",
-      "name": "Nom complet",
-      "email": "E-mail",
-      "phone": "Téléphone / WhatsApp",
-      "notes": "Demandes particulières (optionnel)"
-    },
-    "roundTrip": "Ajouter un retour (économisez 10 %)",
-    "tourLabel": "Votre excursion",
-    "summaryTitle": "Résumé du trajet",
-    "estTotal": "Total estimé",
-    "estNote": "Le prix final est confirmé par e-mail avant tout paiement.",
-    "submit": "Demander la réservation",
-    "submitting": "Envoi…",
-    "success": {
-      "title": "Demande reçue",
-      "body": "Merci, {name}. Nous avons bien reçu votre demande de transfert et vous confirmerons par e-mail sous quelques minutes.",
-      "reference": "Votre référence"
-    },
-    "error": "Nous n'avons pas pu envoyer votre demande. Réessayez ou contactez-nous sur WhatsApp."
   },
   "Meta": {
     "defaultTitle": "{siteName} · Transferts aéroport privés à Istanbul & excursions",
@@ -401,7 +241,7 @@
   "Hotels": {
     "eyebrow": "Séjours",
     "title": "Hôtels sélectionnés",
-    "subtitle": "Des séjours confortables et bien situés à Istanbul — choisissez votre type de chambre et vos dates et réservez en quelques minutes.",
+    "subtitle": "Des hôtels bien situés à Istanbul, réservés par nos agences partenaires pour leurs voyageurs.",
     "from": "à partir de",
     "perNight": "/ nuit",
     "viewHotel": "Voir l'hôtel",
@@ -442,43 +282,146 @@
     },
     "error": "Nous n'avons pas pu envoyer votre demande. Réessayez ou contactez-nous sur WhatsApp.",
     "meta": {
-      "title": "Hôtels & séjours à Istanbul",
-      "description": "Des hôtels confortables et bien situés à Istanbul. Choisissez votre type de chambre et vos dates et réservez en quelques minutes."
-    }
-  },
-  "Voucher": {
-    "title": "Bon de réservation",
-    "thanks": "Merci, {name} !",
-    "received": "Votre demande a été reçue. Voici votre récapitulatif — gardez-le à portée de main.",
-    "reference": "Référence",
-    "service": "Service",
-    "experience": "Excursion",
-    "from": "Départ",
-    "to": "Arrivée",
-    "date": "Date et heure",
-    "return": "Retour",
-    "guests": "Voyageurs",
-    "luggage": "Bagages",
-    "flight": "Vol",
-    "hotel": "Hôtel",
-    "room": "Chambre",
-    "checkIn": "Arrivée",
-    "checkOut": "Départ",
-    "nights": "Nuits",
-    "notes": "Notes",
-    "total": "Total estimé",
-    "totalNote": "Le prix final est confirmé avant tout paiement.",
-    "sendWhatsapp": "Envoyer sur WhatsApp",
-    "services": {
-      "transfer": "Transfert privé",
-      "hourly": "Chauffeur à l'heure",
-      "tour": "Excursion guidée",
-      "hotel": "Réservation d'hôtel"
+      "title": "Hôtels à Istanbul",
+      "description": "Hôtels à Istanbul disponibles pour les agences partenaires de Marwen Travel, à tarifs partenaires."
     }
   },
   "Error": {
     "title": "Une erreur est survenue",
     "body": "Nous n'avons pas pu charger cette page. Réessayez — si le problème persiste, contactez-nous et nous vous aiderons immédiatement.",
     "retry": "Réessayer"
+  },
+  "Home": {
+    "offer": {
+      "title": "Ce que nos partenaires réservent",
+      "hotels": {
+        "title": "Hôtels",
+        "body": "{count} hôtels à Istanbul, de Laleli et Fatih jusqu’à Taksim, à tarifs nets partenaires."
+      },
+      "experiences": {
+        "title": "Expériences",
+        "body": "Visites privées, croisières sur le Bosphore et excursions à la journée, guidées et confirmées par notre équipe."
+      },
+      "transfers": {
+        "title": "Transferts",
+        "body": "Transferts aéroport et ville avec chauffeurs professionnels, de la berline au minibus de 19 places."
+      }
+    },
+    "how": {
+      "title": "Comment fonctionne le partenariat",
+      "steps": {
+        "apply": {
+          "title": "Candidatez",
+          "body": "Présentez votre agence. Nous confirmons votre e-mail, vérifions vos informations et ouvrons votre espace partenaire."
+        },
+        "fund": {
+          "title": "Alimentez votre solde",
+          "body": "Envoyez un acompte par virement. Chaque mouvement figure sur un relevé visible des deux côtés."
+        },
+        "book": {
+          "title": "Réservez et recevez les vouchers",
+          "body": "Demandez un hôtel ou une expérience pour votre client. Dès notre confirmation, un voucher à usage unique est émis."
+        }
+      }
+    }
+  },
+  "PartnerBox": {
+    "title": "Réservé aux agences partenaires",
+    "body": "Les tarifs partenaires, les disponibilités et la réservation se trouvent dans l’espace partenaire. Chaque réservation confirmée est accompagnée d’un voucher à usage unique.",
+    "signIn": "Espace partenaire",
+    "apply": "Devenir partenaire",
+    "contact": "Vous voyagez vous-même ? Contactez-nous"
+  },
+  "Partners": {
+    "meta": {
+      "title": "Devenir partenaire",
+      "description": "Agences de voyages et tour-opérateurs : réservez hôtels, expériences et transferts à Istanbul à tarifs partenaires avec Marwen Travel."
+    },
+    "title": "Devenez partenaire de Marwen Travel",
+    "subtitle": "Pour les agences de voyages, tour-opérateurs et services voyages d’entreprise qui envoient des clients à Istanbul.",
+    "benefits": {
+      "title": "Pourquoi les agences travaillent avec nous",
+      "rates": {
+        "title": "Tarifs partenaires en direct",
+        "body": "Des tarifs nets pour chaque hôtel et expérience, calculés par le système pour un total toujours juste."
+      },
+      "balance": {
+        "title": "Un solde transparent",
+        "body": "Alimentez une fois, réservez plusieurs fois. Acomptes, débits et remboursements figurent sur un relevé partagé."
+      },
+      "vouchers": {
+        "title": "Des vouchers infalsifiables",
+        "body": "Chaque voucher porte un QR code signé, vérifié une seule fois en ligne. Les copies sont refusées."
+      },
+      "team": {
+        "title": "Une équipe à Istanbul",
+        "body": "Notre équipe confirme chaque réservation auprès du prestataire et reste joignable à toute heure."
+      }
+    },
+    "form": {
+      "title": "Candidature",
+      "intro": "Nous répondons sous deux jours ouvrés. Les champs facultatifs peuvent être laissés vides.",
+      "fullName": "Nom complet",
+      "companyName": "Nom de la société",
+      "email": "E-mail professionnel",
+      "emailHint": "Nous enverrons un lien de confirmation à cette adresse.",
+      "phone": "Téléphone",
+      "country": "Pays",
+      "city": "Ville",
+      "businessType": "Type d’activité",
+      "businessTypes": {
+        "travel_agency": "Agence de voyages",
+        "tour_operator": "Tour-opérateur",
+        "hotel": "Hôtel",
+        "corporate": "Voyages d’entreprise",
+        "freelance": "Conseiller voyage indépendant",
+        "other": "Autre"
+      },
+      "website": "Site web ou page sociale",
+      "registrationNumber": "Numéro d’immatriculation",
+      "monthlyVolume": "Volume mensuel prévu",
+      "volumes": {
+        "lt_5k": "Moins de 5 000 €",
+        "5k_20k": "5 000 € – 20 000 €",
+        "20k_50k": "20 000 € – 50 000 €",
+        "gt_50k": "Plus de 50 000 €"
+      },
+      "message": "Informations complémentaires",
+      "optional": "facultatif",
+      "terms": "Je confirme l’exactitude de ces informations et j’accepte que Marwen Travel me contacte au sujet de cette candidature.",
+      "submit": "Envoyer la candidature",
+      "submitting": "Envoi…"
+    },
+    "success": {
+      "title": "Consultez votre boîte mail",
+      "body": "Nous avons envoyé un lien de confirmation à {email}. Votre candidature parvient à notre équipe dès que vous cliquez dessus."
+    },
+    "errors": {
+      "generic": "La candidature n’a pas pu être envoyée. Vérifiez les champs et réessayez.",
+      "rateLimited": "Trop de tentatives. Patientez quelques minutes.",
+      "field": "Vérifiez ce champ.",
+      "emailDomain": "Ce domaine ne peut pas recevoir d’e-mails. Vérifiez l’adresse."
+    },
+    "already": "Déjà partenaire ?"
+  },
+  "Verify": {
+    "verified": {
+      "title": "E-mail confirmé",
+      "body": "Votre candidature est entre les mains de notre équipe. Nous vous écrirons après son examen."
+    },
+    "already": {
+      "title": "Déjà confirmé",
+      "body": "Cette candidature a déjà été confirmée. Notre équipe vous écrira après son examen."
+    },
+    "invalid": {
+      "title": "Ce lien ne fonctionne pas",
+      "body": "Les liens de confirmation expirent après 48 heures. Envoyez de nouveau la candidature pour recevoir un nouveau lien."
+    },
+    "back": "Retour à la page partenaires",
+    "confirm": {
+      "title": "Confirmez votre e-mail",
+      "body": "Dernière étape : confirmez qu’il s’agit bien de votre adresse et votre candidature sera transmise à notre équipe.",
+      "button": "Confirmer mon e-mail"
+    }
   }
 }

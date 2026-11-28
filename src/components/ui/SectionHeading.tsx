@@ -1,11 +1,14 @@
-import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
+/**
+ * Section title and optional one-line description. Design system: 28px bold
+ * title, muted subtitle, no eyebrow labels, no entrance animation. `eyebrow`
+ * is accepted for older call sites and intentionally not rendered.
+ */
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
-  align = "center",
+  align = "start",
   tone = "light",
   className,
 }: {
@@ -18,36 +21,9 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <Reveal
-      className={cn(
-        "max-w-2xl",
-        align === "center" ? "mx-auto text-center" : "text-start",
-        className,
-      )}
-    >
-      {eyebrow && (
-        <p className={cn("eyebrow", tone === "dark" && "text-gold-soft")}>
-          {eyebrow}
-        </p>
-      )}
-      <h2
-        className={cn(
-          "mt-3 text-4xl md:text-5xl",
-          tone === "dark" ? "text-canvas" : "text-ink",
-        )}
-      >
-        {title}
-      </h2>
-      {subtitle && (
-        <p
-          className={cn(
-            "mt-4 text-lg leading-relaxed text-pretty",
-            tone === "dark" ? "text-canvas/70" : "text-muted",
-          )}
-        >
-          {subtitle}
-        </p>
-      )}
-    </Reveal>
+    <div className={cn("max-w-2xl", align === "center" ? "mx-auto text-center" : "text-start", className)}>
+      <h2 className={cn("text-[1.75rem] font-bold leading-tight md:text-[2rem]", tone === "dark" ? "text-white" : "text-ink")}>{title}</h2>
+      {subtitle && <p className={cn("mt-3 text-base leading-relaxed md:text-lg", tone === "dark" ? "text-white/75" : "text-muted")}>{subtitle}</p>}
+    </div>
   );
 }

@@ -53,7 +53,7 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
 
   if (status === "success") {
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-line bg-surface p-8 text-center">
+      <div className="flex flex-col items-center rounded-md border border-line bg-surface p-8 text-center">
         <CheckCircle2 className="size-12 text-success" />
         <p className="mt-4 text-lg text-ink">{t("success")}</p>
         {whatsappUrl && (

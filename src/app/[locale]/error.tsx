@@ -22,7 +22,7 @@ export default function LocaleError({
 
   return (
     <main className="shell flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
-      <h1 className="font-display text-4xl text-ink md:text-5xl">{t("title")}</h1>
+      <h1 className="font-bold text-4xl text-ink md:text-5xl">{t("title")}</h1>
       <p className="mt-4 max-w-md text-muted">{t("body")}</p>
       <button
         type="button"

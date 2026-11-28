@@ -1,49 +1,27 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Reveal } from "@/components/motion/Reveal";
-import { Parallax } from "@/components/motion/Parallax";
-import { stockImage, BLUR_DATA_URL } from "@/lib/images";
-import { whatsappLink } from "@/config/site";
+import { PARTNER_SIGN_IN } from "@/config/nav";
 
+/** Closing call to action: the two partner entry points, on the brand navy. */
 export function CtaBand() {
   const t = useTranslations("Cta");
-
   return (
-    <section className="relative isolate overflow-hidden bg-sea-deep">
-      <Parallax className="absolute inset-0 -z-10" distance={60}>
-        <Image
-          src={stockImage("bosphorus-evening-cta", 2000, 1100)}
-          alt=""
-          fill
-          sizes="100vw"
-          placeholder="blur"
-          blurDataURL={BLUR_DATA_URL}
-          className="object-cover opacity-40"
-        />
-      </Parallax>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-sea-deep via-sea-deep/80 to-sea-deep/60" />
-
-      <div className="shell py-24 md:py-32">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-4xl md:text-6xl text-canvas text-balance">
-            {t("title")}
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-canvas/75 text-pretty">
-            {t("subtitle")}
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button href="/booking" size="lg" variant="onDark">
-              {t("primary")}
-              <ArrowRight className="size-4 rtl:rotate-180" />
-            </Button>
-            <Button href={whatsappLink()} external size="lg" variant="outlineDark">
-              <MessageCircle className="size-4" />
-              {t("secondary")}
-            </Button>
-          </div>
-        </Reveal>
+    <section className="bg-brand">
+      <div className="shell flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
+        <div className="max-w-xl">
+          <h2 className="text-[1.75rem] font-bold leading-tight text-white">{t("title")}</h2>
+          <p className="mt-2 text-base text-white/75">{t("subtitle")}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button href="/partners" size="lg" variant="onDark">
+            {t("primary")}
+          </Button>
+          <a href={PARTNER_SIGN_IN} className="inline-flex h-12 items-center gap-2 rounded-sm border border-white/60 px-6 text-base font-medium text-white hover:bg-white/10">
+            <LogIn className="size-4" aria-hidden />
+            {t("secondary")}
+          </a>
+        </div>
       </div>
     </section>
   );
