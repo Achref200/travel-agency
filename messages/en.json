@@ -320,7 +320,9 @@
     "meta": {
       "title": "Hotels in Istanbul",
       "description": "Hotels across Istanbul available to Marwen Travel partner agencies at partner rates."
-    }
+    },
+    "allAreas": "All neighbourhoods",
+    "areaLabel": "Neighbourhood"
   },
   "Error": {
     "title": "Something went wrong",
@@ -512,5 +514,11 @@
       "body": "One last step: confirm that this is your address and your application goes to our team.",
       "button": "Confirm my email"
     }
+  },
+  "Credentials": {
+    "label": "Licensed travel agency",
+    "tursab": "TÜRSAB licence {number}",
+    "ministry": "Ministry of Culture and Tourism registration {number}",
+    "iata": "IATA {number}"
   }
 }

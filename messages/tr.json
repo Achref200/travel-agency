@@ -320,7 +320,9 @@
     "meta": {
       "title": "İstanbul'daki oteller",
       "description": "Marwen Travel iş ortağı acentelerine iş ortağı fiyatlarıyla sunulan İstanbul otelleri."
-    }
+    },
+    "allAreas": "Tüm semtler",
+    "areaLabel": "Semt"
   },
   "Error": {
     "title": "Bir sorun oluştu",
@@ -512,5 +514,11 @@
       "body": "Son adım: bu adresin size ait olduğunu doğrulayın, başvurunuz ekibimize iletilsin.",
       "button": "E-postamı doğrula"
     }
+  },
+  "Credentials": {
+    "label": "Lisanslı seyahat acentesi",
+    "tursab": "TÜRSAB belge no {number}",
+    "ministry": "Kültür ve Turizm Bakanlığı kaydı {number}",
+    "iata": "IATA {number}"
   }
 }

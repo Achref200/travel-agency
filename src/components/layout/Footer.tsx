@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { mainNav, PARTNER_SIGN_IN } from "@/config/nav";
 import { siteConfig, whatsappLink, telLink } from "@/config/site";
 import { Logo } from "./Logo";
+import { Credentials } from "@/components/sections/Credentials";
 import {
   InstagramIcon,
   FacebookIcon,
@@ -119,6 +120,8 @@ export function Footer() {
             ))}
           </FooterColumn>
         </div>
+
+        <Credentials tone="dark" className="mt-12" />
 
         <div className="mt-14 pt-8 border-t border-canvas/15 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-canvas/60">
           <p>

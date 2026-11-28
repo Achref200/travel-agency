@@ -45,6 +45,19 @@ export const siteConfig = {
   url: SITE_DOMAIN,
   /** ISO founding year — used in the footer copyright. */
   foundedYear: 2024,
+  /**
+   * Official registrations agencies check before working with a DMC. Shown
+   * (footer, partner page) only once filled — never invent a number here.
+   * Fill with the exact values from Marwen's certificates.
+   */
+  credentials: {
+    /** TÜRSAB licence, e.g. "A-12345". */
+    tursab: null as string | null,
+    /** Ministry of Culture and Tourism registration number. */
+    ministry: null as string | null,
+    /** IATA code, if accredited. */
+    iata: null as string | null,
+  },
   /** Currency used across pricing. */
   currency: "EUR",
   currencySymbol: "€",

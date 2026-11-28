@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PARTNER_SIGN_IN } from "@/config/nav";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { ApplyForm } from "./ApplyForm";
+import { Credentials } from "@/components/sections/Credentials";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -68,6 +69,7 @@ export default async function PartnersPage({ params }: { params: Promise<{ local
 
       <section className="shell py-14 md:py-16">
         <h2 className="text-[1.75rem] font-bold">{t("benefits.title")}</h2>
+        <Credentials className="mt-3" />
         <ul className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {BENEFITS.map(({ key, Icon }) => (
             <li key={key} className="reveal flex gap-4">

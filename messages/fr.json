@@ -320,7 +320,9 @@
     "meta": {
       "title": "Hôtels à Istanbul",
       "description": "Hôtels à Istanbul disponibles pour les agences partenaires de Marwen Travel, à tarifs partenaires."
-    }
+    },
+    "allAreas": "Tous les quartiers",
+    "areaLabel": "Quartier"
   },
   "Error": {
     "title": "Une erreur est survenue",
@@ -512,5 +514,11 @@
       "body": "Dernière étape : confirmez qu’il s’agit bien de votre adresse et votre candidature sera transmise à notre équipe.",
       "button": "Confirmer mon e-mail"
     }
+  },
+  "Credentials": {
+    "label": "Agence de voyages agréée",
+    "tursab": "Licence TÜRSAB {number}",
+    "ministry": "Enregistrement au ministère de la Culture et du Tourisme {number}",
+    "iata": "IATA {number}"
   }
 }
