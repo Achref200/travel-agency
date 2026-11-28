@@ -13,7 +13,7 @@ import { approveApplication, rejectApplication } from "@/server/partners/applica
 import { adminUpdatePartner, resendActivation, setPartnerSuspended } from "@/server/partners/partners";
 import { addBlackout, removeBlackout, setWindowDays } from "@/server/settings";
 import { redeemVoucher } from "@/server/vouchers/vouchers";
-import { inviteMember, resendInvite, setMemberSuspended } from "@/server/team";
+import { inviteMember, resendInvite, setMemberRole, setMemberSuspended } from "@/server/team";
 
 const refresh = () => revalidatePath("/admin", "layout");
 
@@ -227,5 +227,15 @@ export async function setMemberSuspendedAction(_: ActionResult | null, form: For
     await setMemberSuspended(actor, formText(form, "userId"), suspend);
     revalidatePath("/admin/team");
     return suspend ? "Suspended and signed out everywhere." : "Reactivated.";
+  });
+}
+
+export async function setMemberRoleAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice("team.manage");
+  const role = formText(form, "role") === "ADMIN" ? "ADMIN" : "STAFF";
+  return runAction(async () => {
+    await setMemberRole(actor, formText(form, "userId"), role);
+    revalidatePath("/admin/team");
+    return role === "ADMIN" ? "Now an administrator. They were signed out to apply the change." : "Now staff. They were signed out to apply the change.";
   });
 }

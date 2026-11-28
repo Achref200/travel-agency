@@ -1,19 +1,15 @@
-import { PartnerNav } from "@/components/app/PartnerNav";
+import { prisma } from "@/lib/prisma";
+import { PartnerShell } from "@/components/app/PartnerShell";
 import { requirePartner } from "@/server/auth/session";
-import { unreadCount } from "@/server/notifications";
-import { signOutAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function PartnerAppLayout({ children }: { children: React.ReactNode }) {
   const actor = await requirePartner();
-  const unread = await unreadCount(actor.userId);
+  const pending = await prisma.partnerBooking.count({ where: { partnerId: actor.partnerId!, status: "PENDING" } });
   return (
-    <div className="min-h-dvh md:flex">
-      <PartnerNav company={actor.companyName ?? actor.name} code={actor.partnerCode ?? ""} unread={unread} signOut={signOutAction} />
-      <main className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-6xl">{children}</div>
-      </main>
-    </div>
+    <PartnerShell user={{ name: actor.name, email: actor.email }} company={actor.companyName ?? actor.name} code={actor.partnerCode ?? ""} pending={pending}>
+      <div className="mx-auto max-w-6xl">{children}</div>
+    </PartnerShell>
   );
 }

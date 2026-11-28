@@ -1,0 +1,82 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { BedDouble, BookOpenCheck, CarFront, Compass, LayoutDashboard, Phone, ReceiptText, UserRound } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { AppShell } from "@/components/app/shell/AppShell";
+import type { NavSection } from "@/components/app/shell/Sidebar";
+
+/** Partner space frame: book first, then the partner's own records. */
+export function PartnerShell({
+  user,
+  company,
+  code,
+  pending,
+  children,
+}: {
+  user: { name: string; email: string };
+  company: string;
+  code: string;
+  pending: number;
+  children: ReactNode;
+}) {
+  const sections: NavSection[] = [
+    { id: "overview", items: [{ href: "/partner", label: "Overview", icon: LayoutDashboard, exact: true }] },
+    {
+      id: "book",
+      label: "Book",
+      items: [
+        { href: "/partner/catalog/hotels", label: "Hotels", icon: BedDouble },
+        { href: "/partner/catalog/experiences", label: "Experiences", icon: Compass },
+        { href: "/partner/catalog/transfers", label: "Transfers", icon: CarFront },
+      ],
+    },
+    {
+      id: "account",
+      label: "My account",
+      items: [
+        { href: "/partner/bookings", label: "Reservations", icon: BookOpenCheck, count: pending },
+        { href: "/partner/statement", label: "Statement", icon: ReceiptText },
+        { href: "/partner/profile", label: "Profile", icon: UserRound },
+      ],
+    },
+  ];
+
+  return (
+    <AppShell
+      tone="navy"
+      storageKey="partner-nav"
+      brand={
+        <Link href="/partner" className="block leading-tight">
+          <span className="text-[1.05rem] font-bold text-white" dir="ltr">
+            {siteConfig.name}
+            <span className="text-gold">.</span>
+          </span>
+          <span className="block text-xs text-white/55">Partner space</span>
+        </Link>
+      }
+      sections={sections}
+      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}` }}
+      profileLinks={[
+        { href: "/partner/profile", label: "Profile and security" },
+        { href: "/partner/statement", label: "Statement" },
+        { href: "/partner/notifications", label: "All notifications" },
+      ]}
+      notificationsHref="/partner/notifications"
+      loginPath="/partner/login"
+      searchPlaceholder="Search hotels, experiences, your reservations…"
+      sidebarFooter={
+        <div className="rounded-sm bg-white/[0.06] px-3 py-2.5">
+          <p className="truncate text-sm font-semibold text-white">{company}</p>
+          <p className="text-xs text-white/55">Partner {code}</p>
+          <a href={`tel:${siteConfig.contact.phone}`} className="mt-2 flex items-center gap-1.5 text-xs text-white/75 hover:text-white">
+            <Phone className="size-3.5" aria-hidden /> {siteConfig.contact.phone}
+          </a>
+        </div>
+      }
+    >
+      {children}
+    </AppShell>
+  );
+}

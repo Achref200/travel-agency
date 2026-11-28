@@ -366,3 +366,24 @@
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* --------------------------------------------------------------------------
+   Overlay motion (app): side sheets, menus, popovers. Radix keeps the element
+   mounted until the closing animation ends, so both directions animate.
+   -------------------------------------------------------------------------- */
+.sheet-overlay[data-state="open"] { animation: fade-in 200ms ease-out; }
+.sheet-overlay[data-state="closed"] { animation: fade-out 160ms ease-in; }
+.sheet-panel[data-state="open"] { animation: sheet-in 320ms var(--ease-luxe); }
+.sheet-panel[data-state="closed"] { animation: sheet-out 200ms ease-in; }
+[dir="rtl"] .sheet-panel[data-state="open"] { animation-name: sheet-in-rtl; }
+[dir="rtl"] .sheet-panel[data-state="closed"] { animation-name: sheet-out-rtl; }
+.menu-pop[data-state="open"] { animation: pop-in 160ms var(--ease-luxe); transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-popover-content-transform-origin, top)); }
+.menu-pop[data-state="closed"] { animation: fade-out 120ms ease-in; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateX(100%); } }
+@keyframes sheet-out { to { transform: translateX(100%); } }
+@keyframes sheet-in-rtl { from { transform: translateX(-100%); } }
+@keyframes sheet-out-rtl { to { transform: translateX(-100%); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }

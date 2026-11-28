@@ -382,6 +382,12 @@ export type BookingFilter = {
   /** Inclusive range on the check-in / service date. */
   from?: Date | null;
   to?: Date | null;
+  /** Range on when the request was made. */
+  requestedFrom?: Date | null;
+  requestedTo?: Date | null;
+  /** Range on the amount (final if confirmed, else quoted), in cents. */
+  minCents?: number | null;
+  maxCents?: number | null;
   sort?: BookingSort;
   page?: number;
   pageSize?: number;
@@ -395,6 +401,18 @@ export async function listBookings(filter: BookingFilter) {
     ...(filter.productType ? { productType: filter.productType } : {}),
     ...(filter.from || filter.to
       ? { startDate: { ...(filter.from ? { gte: filter.from } : {}), ...(filter.to ? { lte: filter.to } : {}) } }
+      : {}),
+    ...(filter.requestedFrom || filter.requestedTo
+      ? {
+          createdAt: {
+            ...(filter.requestedFrom ? { gte: filter.requestedFrom } : {}),
+            // Inclusive end day.
+            ...(filter.requestedTo ? { lt: new Date(filter.requestedTo.getTime() + 86_400_000) } : {}),
+          },
+        }
+      : {}),
+    ...(filter.minCents != null || filter.maxCents != null
+      ? { quotedCents: { ...(filter.minCents != null ? { gte: filter.minCents } : {}), ...(filter.maxCents != null ? { lte: filter.maxCents } : {}) } }
       : {}),
     ...(q
       ? {

@@ -71,3 +71,23 @@ export async function setMemberSuspended(actor: Actor, userId: string, suspended
   if (suspended) await revokeAllSessions(userId);
   await audit({ actor, action: suspended ? "team.suspended" : "team.reactivated", entity: "User", entityId: userId });
 }
+
+/**
+ * Promote staff to administrator or the reverse. Not on yourself (no
+ * accidental self-demotion), and the last active administrator stays one.
+ * Open sessions are revoked so the new permissions apply immediately.
+ */
+export async function setMemberRole(actor: Actor, userId: string, role: BackOfficeRole) {
+  assertCan(actor, "team.manage");
+  if (userId === actor.userId) throw new DomainError("self", "You cannot change your own role.");
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (user.role === "PARTNER") throw new DomainError("not_team", "Partners do not have a back-office role.");
+  if (user.role === role) return;
+  if (user.role === "ADMIN" && user.status === "ACTIVE") {
+    const activeAdmins = await prisma.user.count({ where: { role: "ADMIN", status: "ACTIVE" } });
+    if (activeAdmins <= 1) throw new DomainError("last_admin", "This is the last active administrator.");
+  }
+  await prisma.user.update({ where: { id: userId }, data: { role } });
+  await revokeAllSessions(userId);
+  await audit({ actor, action: "team.role_changed", entity: "User", entityId: userId, data: { from: user.role, to: role } });
+}

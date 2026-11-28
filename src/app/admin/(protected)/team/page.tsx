@@ -4,7 +4,7 @@ import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { Badge, PageHeader, Panel, Table, Td, Th } from "@/components/app/ui";
 import { requireBackOffice } from "@/server/auth/session";
 import { listTeam } from "@/server/team";
-import { inviteMemberAction, resendInviteAction, setMemberSuspendedAction } from "../platform-actions";
+import { inviteMemberAction, resendInviteAction, setMemberRoleAction, setMemberSuspendedAction } from "../platform-actions";
 
 export const metadata: Metadata = { title: "Team" };
 
@@ -59,6 +59,21 @@ export default async function TeamPage() {
                             confirmLabel="Send invitation"
                             action={resendInviteAction}
                             hidden={{ userId: u.id }}
+                          />
+                        )}
+                        {u.id !== actor.userId && !suspended && (
+                          <ConfirmAction
+                            trigger={u.role === "ADMIN" ? "Make staff" : "Make admin"}
+                            triggerVariant="ghost"
+                            title={u.role === "ADMIN" ? `Make ${u.name} staff?` : `Make ${u.name} an administrator?`}
+                            description={
+                              u.role === "ADMIN"
+                                ? "They keep the desk (reservations, vouchers, content) but lose money, approvals, booking rules and team management."
+                                : "They get full access: money, partner approvals, booking rules, audit and team management."
+                            }
+                            confirmLabel={u.role === "ADMIN" ? "Make staff" : "Make administrator"}
+                            action={setMemberRoleAction}
+                            hidden={{ userId: u.id, role: u.role === "ADMIN" ? "STAFF" : "ADMIN" }}
                           />
                         )}
                         {u.id !== actor.userId && (

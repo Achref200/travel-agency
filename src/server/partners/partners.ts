@@ -8,9 +8,20 @@ import { assertCan, type Actor } from "@/server/auth/permissions";
 import { revokeAllSessions } from "@/server/auth/session";
 import { sendActivationEmail } from "./applications";
 
-export async function listPartners(actor: Actor, q?: string) {
+export type PartnerListOptions = {
+  q?: string;
+  /** active = signed in at least once; invited = never set a password; suspended. */
+  status?: "active" | "invited" | "suspended";
+  /** low = under €200 available; empty = nothing available; funded = €200 or more. */
+  balance?: "low" | "empty" | "funded";
+  sort?: "name" | "balance" | "available" | "last_seen" | "newest";
+};
+
+export const LOW_BALANCE_CENTS = 20_000;
+
+export async function listPartners(actor: Actor, options: PartnerListOptions = {}) {
   assertCan(actor, "partners.read");
-  const term = q?.trim();
+  const term = options.q?.trim();
   const partners = await prisma.partner.findMany({
     where: term
       ? {
@@ -18,6 +29,7 @@ export async function listPartners(actor: Actor, q?: string) {
             { companyName: { contains: term } },
             { contactName: { contains: term } },
             { code: { contains: term.toUpperCase() } },
+            { city: { contains: term } },
             { user: { email: { contains: term } } },
           ],
         }
@@ -29,11 +41,28 @@ export async function listPartners(actor: Actor, q?: string) {
     orderBy: { createdAt: "desc" },
   });
   const balances = await getBalances(partners.map((p) => p.id));
-  return partners.map(({ user: { passwordHash, ...user }, ...p }) => ({
-    ...p,
-    user: { ...user, activated: Boolean(passwordHash) },
-    balance: balances.get(p.id)!,
-  }));
+  const rows = partners.map(({ user: { passwordHash, ...user }, ...p }) => {
+    const state: "active" | "invited" | "suspended" = user.status === "SUSPENDED" ? "suspended" : passwordHash ? "active" : "invited";
+    return { ...p, user: { ...user, activated: Boolean(passwordHash) }, state, balance: balances.get(p.id)! };
+  });
+
+  // Balances are computed, not stored, so these filters and sorts run on the (small) partner list in memory.
+  const filtered = rows.filter((r) => {
+    if (options.status && r.state !== options.status) return false;
+    const available = r.balance.availableCents;
+    if (options.balance === "empty" && available > 0) return false;
+    if (options.balance === "low" && !(available > 0 && available < LOW_BALANCE_CENTS)) return false;
+    if (options.balance === "funded" && available < LOW_BALANCE_CENTS) return false;
+    return true;
+  });
+  const sorters: Record<NonNullable<PartnerListOptions["sort"]>, (a: (typeof rows)[number], b: (typeof rows)[number]) => number> = {
+    name: (a, b) => a.companyName.localeCompare(b.companyName),
+    balance: (a, b) => b.balance.balanceCents - a.balance.balanceCents,
+    available: (a, b) => b.balance.availableCents - a.balance.availableCents,
+    last_seen: (a, b) => (b.user.lastLoginAt?.getTime() ?? 0) - (a.user.lastLoginAt?.getTime() ?? 0),
+    newest: (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+  };
+  return filtered.sort(sorters[options.sort ?? "newest"]);
 }
 
 export async function getPartnerForAdmin(actor: Actor, partnerId: string) {

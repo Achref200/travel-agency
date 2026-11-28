@@ -3,7 +3,7 @@ import { endSession } from "@/server/auth/session";
 
 export const runtime = "nodejs";
 
-/** Revokes the session server-side; clearing the cookie alone would leave a copied token valid. */
+/** Sign out from any surface: revokes the session server-side and clears the cookie. */
 export async function POST() {
   await endSession();
   return NextResponse.json({ ok: true });

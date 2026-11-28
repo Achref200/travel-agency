@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { rateLimit } from "@/lib/rate-limit";
 import { formText, runAction, type ActionResult } from "@/server/action-result";
 import { changePassword, requestPasswordReset, setPasswordWithToken, verifyLogin } from "@/server/auth/accounts";
-import { endSession, HOME_PATH, requirePartner, startSession } from "@/server/auth/session";
+import { HOME_PATH, requirePartner, startSession } from "@/server/auth/session";
 import { cancelBooking, quote, requestBooking } from "@/server/bookings";
 import { DomainError } from "@/server/db";
 import { formatMoney } from "@/server/money";
@@ -44,11 +44,6 @@ export async function signInAction(_: ActionResult | null, form: FormData): Prom
   }
   await startSession(result.user);
   redirect(safeNext(formText(form, "next")));
-}
-
-export async function signOutAction(): Promise<void> {
-  await endSession();
-  redirect("/partner/login");
 }
 
 export async function forgotPasswordAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
