@@ -71,7 +71,7 @@ export function PartnerShell({
           <p className="truncate text-sm font-semibold text-white">{company}</p>
           <p className="text-xs text-white/55">Partner {code}</p>
           <a href={`tel:${siteConfig.contact.phone}`} className="mt-2 flex items-center gap-1.5 text-xs text-white/75 hover:text-white">
-            <Phone className="size-3.5" aria-hidden /> {siteConfig.contact.phone}
+            <Phone className="size-3.5" aria-hidden /> {siteConfig.contact.phoneDisplay}
           </a>
         </div>
       }

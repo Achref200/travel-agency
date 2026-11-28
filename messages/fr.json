@@ -209,13 +209,18 @@
     "desk": {
       "title": "Parlez à l'équipe d'Istanbul",
       "subtitle": "Une réservation, un groupe, un partenariat : l'équipe répond tous les jours, à toute heure.",
-      "localTime": "À Istanbul, il est",
-      "open": "L'équipe est disponible",
-      "fastest": "Réponse la plus rapide",
+      "localTime": "heure locale à Istanbul",
       "formTitle": "Écrivez-nous",
       "formNote": "Nous répondons par e-mail, généralement dans l'heure.",
       "messagePlaceholder": "Dates, nombre de voyageurs, l'hôtel ou l'excursion envisagés",
-      "visit": "Nous trouver"
+      "visit": "Nous trouver",
+      "includeTitle": "Pour vous répondre en un seul message, indiquez",
+      "include": [
+        "les dates",
+        "le nombre de voyageurs",
+        "l'hôtel, l'excursion ou le trajet envisagé",
+        "le nom de votre agence"
+      ]
     }
   },
   "Meta": {

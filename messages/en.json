@@ -209,13 +209,18 @@
     "desk": {
       "title": "Talk to the Istanbul desk",
       "subtitle": "A reservation, a group, a partnership: the desk answers every day, at any hour.",
-      "localTime": "In Istanbul it is",
-      "open": "The desk is open",
-      "fastest": "Fastest reply",
+      "localTime": "local time in Istanbul",
       "formTitle": "Write to us",
       "formNote": "We reply by email, usually within the hour.",
       "messagePlaceholder": "Dates, number of travellers, the hotel or tour you have in mind",
-      "visit": "Find us"
+      "visit": "Find us",
+      "includeTitle": "To answer in one message, tell us",
+      "include": [
+        "the dates",
+        "how many travellers",
+        "the hotel, tour or route you have in mind",
+        "your agency's name"
+      ]
     }
   },
   "Meta": {

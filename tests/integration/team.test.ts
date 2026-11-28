@@ -34,7 +34,7 @@ describe("team accounts", () => {
     // The partner portal does not accept a staff account.
     expect(await verifyLogin("elif@marwen.test", "Desk shift 2027 ok", "PARTNER", null)).toEqual({ ok: false, error: "invalid" });
 
-    staff = { userId: user.id, sessionId: "t", role: "STAFF", email: user.email, name: user.name, partnerId: null, partnerCode: null, companyName: null };
+    staff = { userId: user.id, sessionId: "t", role: "STAFF", email: user.email, name: user.name, partnerId: null, partnerCode: null, companyName: null, theme: "SYSTEM", locale: "en" };
   });
 
   it("refuses a duplicate email and partner-only actions for staff", async () => {

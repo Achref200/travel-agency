@@ -34,7 +34,7 @@ async function main() {
 
   const adminUser = await prisma.user.findFirst({ where: { role: "ADMIN", status: "ACTIVE" } });
   if (!adminUser) throw new Error("Create the admin first (npm run db:seed).");
-  const admin: Actor = { userId: adminUser.id, sessionId: "demo-seed", role: "ADMIN", email: adminUser.email, name: adminUser.name, partnerId: null, partnerCode: null, companyName: null };
+  const admin: Actor = { userId: adminUser.id, sessionId: "demo-seed", role: "ADMIN", email: adminUser.email, name: adminUser.name, partnerId: null, partnerCode: null, companyName: null, theme: "SYSTEM", locale: "en" };
 
   const [hotel, tour] = await Promise.all([
     prisma.hotel.findFirst({ where: { published: true, priceCouple: { gt: 0 } }, orderBy: { order: "asc" } }),
@@ -48,7 +48,7 @@ async function main() {
   const partner = await prisma.partner.create({
     data: { userId: user.id, code: partnerCode(), companyName: "Achref Voyages", contactName: "Achref Ben Ali", phone: "+216 20 000 000", country: "Tunisia", city: "Sousse", businessType: "travel_agency" },
   });
-  const achref: Actor = { userId: user.id, sessionId: "demo-seed", role: "PARTNER", email: DEMO_EMAIL, name: user.name, partnerId: partner.id, partnerCode: partner.code, companyName: partner.companyName };
+  const achref: Actor = { userId: user.id, sessionId: "demo-seed", role: "PARTNER", email: DEMO_EMAIL, name: user.name, partnerId: partner.id, partnerCode: partner.code, companyName: partner.companyName, theme: "SYSTEM", locale: "en" };
 
   await recordManualEntry(admin, partner.id, { type: "DEPOSIT", amountCents: 500_000, description: "Bank transfer received", externalRef: "TRF-2026-0001" });
 

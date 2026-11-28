@@ -209,13 +209,18 @@
     "desk": {
       "title": "İstanbul masasıyla konuşun",
       "subtitle": "Bir rezervasyon, bir grup, bir iş ortaklığı: masa her gün, her saat yanıt verir.",
-      "localTime": "İstanbul'da saat",
-      "open": "Masa açık",
-      "fastest": "En hızlı yanıt",
+      "localTime": "İstanbul yerel saati",
       "formTitle": "Bize yazın",
       "formNote": "E-postayla, genellikle bir saat içinde yanıt veririz.",
       "messagePlaceholder": "Tarihler, misafir sayısı, düşündüğünüz otel veya tur",
-      "visit": "Bizi bulun"
+      "visit": "Bizi bulun",
+      "includeTitle": "Tek mesajda yanıtlayabilmemiz için yazın",
+      "include": [
+        "tarihleri",
+        "misafir sayısını",
+        "düşündüğünüz otel, tur veya güzergâhı",
+        "acentenizin adını"
+      ]
     }
   },
   "Meta": {

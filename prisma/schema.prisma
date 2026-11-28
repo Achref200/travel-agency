@@ -30,18 +30,28 @@ enum UserStatus {
   SUSPENDED
 }
 
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
 model User {
-  id                String     @id @default(cuid())
-  email             String     @unique
+  id                String          @id @default(cuid())
+  email             String          @unique
   name              String
   role              Role
-  status            UserStatus @default(ACTIVE)
+  status            UserStatus      @default(ACTIVE)
   /// Null until the account owner sets one through a single-use link.
   passwordHash      String?
   passwordChangedAt DateTime?
   lastLoginAt       DateTime?
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  /// Panel appearance (admin and partner spaces only).
+  theme             ThemePreference @default(SYSTEM)
+  /// Preferred interface language for the panels. Stored now; translations follow.
+  locale            String          @default("en") @db.VarChar(5)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   sessions      Session[]
   tokens        UserToken[]

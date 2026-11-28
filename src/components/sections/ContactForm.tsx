@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, Send, CheckCircle2, MessageCircle } from "lucide-react";
+import { Loader2, CheckCircle2, MessageCircle } from "lucide-react";
 import { useFormValidity } from "@/components/app/use-form-validity";
 
 export function ContactForm({ presetSubject }: { presetSubject?: string }) {
@@ -141,11 +141,7 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
         aria-busy={status === "submitting"}
         className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-8 text-base font-medium text-white transition-colors hover:bg-brand-hover disabled:pointer-events-none disabled:opacity-40 sm:w-auto"
       >
-        {status === "submitting" ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          <Send className="size-4" />
-        )}
+        {status === "submitting" && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {t("send")}
       </button>
 

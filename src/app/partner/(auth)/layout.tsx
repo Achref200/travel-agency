@@ -16,7 +16,7 @@ export default function PartnerAuthLayout({ children }: { children: React.ReactN
           </p>
         </div>
         <p className="text-xs text-canvas/50">
-          Partner support: {siteConfig.contact.phone} or {siteConfig.contact.email}
+          Partner support: {siteConfig.contact.phoneDisplay} or {siteConfig.contact.email}
         </p>
       </aside>
       <main className="flex items-center justify-center px-6 py-16">

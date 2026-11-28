@@ -47,7 +47,7 @@ export default async function BookingsPage({
           <div>
             <h2 className="font-semibold">Lead delivery</h2>
             <p className="mt-1 text-sm text-muted">
-              New bookings are sent automatically to {siteConfig.contact.phone} and {siteConfig.contact.email}.
+              New bookings are sent automatically to {siteConfig.contact.phoneDisplay} and {siteConfig.contact.email}.
             </p>
             <p className="mt-2 text-xs text-faint">
               WhatsApp: {setup.whatsapp ? "configured" : "needs API credentials"} · Email: {setup.email ? "configured" : "needs RESEND_API_KEY"}

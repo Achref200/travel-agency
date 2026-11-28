@@ -45,6 +45,8 @@ export const siteConfig = {
   /** Contact details — used in header CTA, footer, contact page & JSON-LD. */
   contact: {
     phone: "+905013476409",
+    /** The same number grouped the way it is read aloud (display only; links use `phone`). */
+    phoneDisplay: "+90 501 347 64 09",
     /** Digits only, international format — used to build wa.me links. */
     whatsapp: "+905013476409",
     email: "contact@marwentravel.com",

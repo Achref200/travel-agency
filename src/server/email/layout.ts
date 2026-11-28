@@ -100,7 +100,7 @@ ${greeting}${parts.map((p) => p.html).join("\n")}
     content.greeting,
     ...parts.map((p) => p.text),
     "",
-    `— ${siteConfig.name} · ${siteConfig.contact.email} · ${siteConfig.contact.phone}`,
+    `— ${siteConfig.name} · ${siteConfig.contact.email} · ${siteConfig.contact.phoneDisplay}`,
   ]
     .filter((line) => line !== undefined)
     .join("\n\n")

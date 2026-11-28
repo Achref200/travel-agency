@@ -159,7 +159,7 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
 
   // Footer
   page.drawLine({ start: { x: M, y: 70 }, end: { x: width - M, y: 70 }, thickness: 0.6, color: LINE });
-  page.drawText(t(`${siteConfig.legalName} · ${siteConfig.contact.email} · ${siteConfig.contact.phone} · ${siteConfig.hours}`), {
+  page.drawText(t(`${siteConfig.legalName} · ${siteConfig.contact.email} · ${siteConfig.contact.phoneDisplay} · ${siteConfig.hours}`), {
     x: M,
     y: 52,
     size: 9,

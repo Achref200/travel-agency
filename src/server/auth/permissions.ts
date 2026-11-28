@@ -1,4 +1,4 @@
-import type { Role } from "@prisma/client";
+import type { Role, ThemePreference } from "@prisma/client";
 
 /**
  * Role → permission map. Every module checks permissions, never role names,
@@ -9,12 +9,12 @@ import type { Role } from "@prisma/client";
  * partner accounts. Anything that moves money, admits a partner, changes the
  * booking rules or manages accounts stays with ADMIN.
  */
-const STAFF = ["content.manage", "partners.read", "bookings.decide", "vouchers.redeem"] as const;
+const STAFF = ["content.manage", "partners.read", "bookings.decide", "vouchers.redeem", "preferences.own"] as const;
 
 export const ROLE_PERMISSIONS = {
   ADMIN: [...STAFF, "partners.manage", "ledger.write", "settings.manage", "audit.read", "team.manage"],
   STAFF,
-  PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own"],
+  PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own", "preferences.own"],
 } as const satisfies Record<Role, readonly string[]>;
 
 export type Permission = (typeof ROLE_PERMISSIONS)[Role][number];
@@ -37,6 +37,9 @@ export type Actor = {
   partnerId: string | null;
   partnerCode: string | null;
   companyName: string | null;
+  /** Panel preferences (see server/preferences). */
+  theme: ThemePreference;
+  locale: string;
 };
 
 export function can(actor: Pick<Actor, "role"> | null | undefined, permission: Permission): boolean {

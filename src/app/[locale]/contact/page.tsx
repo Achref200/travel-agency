@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
-import { Section } from "@/components/ui/Section";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { IstanbulClock } from "@/components/motion/IstanbulClock";
 import { siteConfig, whatsappLink, telLink } from "@/config/site";
+import { getGalleryImages } from "@/lib/content";
+import { localize } from "@/lib/utils";
+import { BLUR_DATA_URL } from "@/lib/images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -18,92 +20,91 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
+/** Which of Marwen's gallery photographs stands for the city here (Galata). */
+const PHOTO_INDEX = 3;
+
 /**
- * Contact as the Istanbul desk: the live local time (the first thing a
- * foreign agency wonders about), the fastest channel first, then a short
- * form. The navy desk card is the one rich element; the rest stays quiet.
+ * Contact, set like a letterhead: the three ways to reach the desk as plain,
+ * large, tappable lines; the city in one photograph; the form on the page
+ * beside what to include so a single reply can settle the request.
  */
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Contact" });
   const tc = await getTranslations({ locale, namespace: "Common" });
+  const gallery = await getGalleryImages();
+  const photo = gallery[PHOTO_INDEX] ?? gallery[0];
   const { contact } = siteConfig;
 
-  const channels = [
-    { href: whatsappLink(), external: true, Icon: MessageCircle, label: tc("whatsapp"), value: contact.phone, note: t("desk.fastest") },
-    { href: telLink(), external: false, Icon: Phone, label: tc("callUs"), value: contact.phone },
-    { href: `mailto:${contact.email}`, external: false, Icon: Mail, label: tc("email"), value: contact.email },
+  const lines = [
+    { label: tc("whatsapp"), value: contact.phoneDisplay, href: whatsappLink(), external: true },
+    { label: tc("callUs"), value: contact.phoneDisplay, href: telLink(), external: false },
+    { label: tc("email"), value: contact.email, href: `mailto:${contact.email}`, external: false },
   ];
 
   return (
-    <Section className="pt-10 md:pt-16">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-        <div>
-          <h1 className="hero-rise text-balance text-[2.5rem] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[3.25rem] rtl:leading-[1.35] rtl:tracking-normal">{t("desk.title")}</h1>
-          <p className="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-body">{t("desk.subtitle")}</p>
+    <>
+      <section className="shell grid gap-12 pb-16 pt-12 md:pb-24 md:pt-16 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-7">
+          <h1 className="hero-rise text-balance text-[2.5rem] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[3.5rem] rtl:leading-[1.35] rtl:tracking-normal">{t("desk.title")}</h1>
+          <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-body">{t("desk.subtitle")}</p>
 
-          {/* The desk: live Istanbul time and the ways to reach it. */}
-          <div className="mt-10 overflow-hidden rounded-xl bg-brand text-white shadow-[0_30px_60px_-30px_rgb(9_16_34/0.55)]">
-            <div className="flex items-end justify-between gap-6 px-6 pb-6 pt-7 sm:px-8">
-              <div>
-                <p className="text-sm text-white/60">{t("desk.localTime")}</p>
-                <IstanbulClock locale={locale} className="mt-1 block text-[3.25rem] font-bold leading-none tabular-nums tracking-tight" />
-              </div>
-              <p className="flex items-center gap-2 pb-1.5 text-sm font-medium text-white/85">
-                <span aria-hidden className="relative flex size-2.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#3ccf8e] opacity-60 motion-reduce:animate-none" />
-                  <span className="relative inline-flex size-2.5 rounded-full bg-[#3ccf8e]" />
-                </span>
-                {t("desk.open")}
-              </p>
-            </div>
-            <ul className="divide-y divide-white/10 border-t border-white/10">
-              {channels.map(({ href, external, Icon, label, value, note }) => (
-                <li key={label}>
+          <dl className="mt-12">
+            {lines.map(({ label, value, href, external }) => (
+              <div key={label} className="grid gap-1 border-t border-line py-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-baseline sm:gap-6">
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className="min-w-0">
                   <a
                     href={href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex items-center gap-4 px-6 py-4 transition-colors hover:bg-white/[0.06] sm:px-8"
+                    dir="ltr"
+                    className="inline-block max-w-full break-words text-[1.5rem] font-medium tracking-tight text-ink underline decoration-transparent underline-offset-[6px] transition-colors hover:decoration-ink sm:text-[1.75rem]"
                   >
-                    <Icon className="size-5 shrink-0 text-gold" strokeWidth={1.6} aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm text-white/60">
-                        {label}
-                        {note && <span className="ms-2 rounded-full bg-gold/15 px-2 py-0.5 text-xs font-medium text-gold">{note}</span>}
-                      </span>
-                      <span className="block truncate text-base font-medium" dir="ltr">
-                        {value}
-                      </span>
-                    </span>
-                    <ArrowUpRight className="size-4 shrink-0 text-white/40 transition-[color,transform] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white rtl:-scale-x-100" aria-hidden />
+                    {value}
                   </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="border-t border-line pt-5 text-sm text-body">
+            <IstanbulClock locale={locale} className="font-semibold tabular-nums text-ink" /> {t("desk.localTime")} ·{" "}
+            <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink">
+              {contact.address.line1}, {contact.address.district}
+            </a>
+          </p>
+        </div>
+
+        {photo && (
+          <figure className="lg:col-span-5 lg:pt-2">
+            <div className="hero-photo relative aspect-[4/5] overflow-hidden rounded-lg bg-soft">
+              <Image src={photo.src} alt={localize(photo.alt, locale)} fill priority sizes="(min-width:1024px) 34rem, 100vw" placeholder="blur" blurDataURL={BLUR_DATA_URL} className="object-cover" />
+            </div>
+          </figure>
+        )}
+      </section>
+
+      <section className="border-t border-line bg-soft">
+        <div className="shell grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <h2 className="text-[1.75rem] font-bold leading-tight text-ink">{t("desk.formTitle")}</h2>
+            <p className="mt-2 text-body">{t("desk.formNote")}</p>
+            <p className="mt-8 text-sm font-semibold text-ink">{t("desk.includeTitle")}</p>
+            <ul className="mt-3 space-y-2 text-sm text-body">
+              {(t.raw("desk.include") as string[]).map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span aria-hidden className="mt-[0.55rem] h-px w-3 shrink-0 bg-ink/40" />
+                  {item}
                 </li>
               ))}
             </ul>
           </div>
-
-          <a
-            href={contact.mapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 flex items-start gap-3 text-sm text-body transition-colors hover:text-ink"
-          >
-            <MapPin className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
-            <span>
-              <span className="font-medium text-ink">{t("desk.visit")}</span> · {contact.address.line1}, {contact.address.district}, {contact.address.city}
-            </span>
-          </a>
-        </div>
-
-        <div className="rounded-xl border border-line bg-surface p-6 shadow-card sm:p-8 lg:mt-2">
-          <h2 className="text-2xl font-semibold text-ink">{t("desk.formTitle")}</h2>
-          <p className="mt-1.5 text-sm text-muted">{t("desk.formNote")}</p>
-          <div className="mt-7">
+          <div className="lg:col-span-8">
             <ContactForm />
           </div>
         </div>
-      </div>
-    </Section>
+      </section>
+    </>
   );
 }

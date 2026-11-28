@@ -147,7 +147,7 @@ export function Header() {
               className="inline-flex items-center justify-center gap-2 text-muted hover:text-ink"
             >
               <MessageCircle className="size-4" />
-              {siteConfig.contact.phone}
+              {siteConfig.contact.phoneDisplay}
             </a>
           </div>
         </div>

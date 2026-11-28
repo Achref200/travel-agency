@@ -39,7 +39,7 @@ describe("passwords", () => {
 
 describe("permissions", () => {
   const actor = (role: Actor["role"]): Actor => ({
-    userId: "u", sessionId: "s", role, email: "x@y.z", name: "X", partnerId: role === "PARTNER" ? "p" : null, partnerCode: null, companyName: null,
+    userId: "u", sessionId: "s", role, email: "x@y.z", name: "X", partnerId: role === "PARTNER" ? "p" : null, partnerCode: null, companyName: null, theme: "SYSTEM", locale: "en",
   });
 
   it("partners can book but never decide, write the ledger or redeem", () => {

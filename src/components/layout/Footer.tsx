@@ -48,7 +48,7 @@ export function Footer() {
               <li>
                 <a href={telLink()} className="inline-flex items-center gap-3 hover:text-canvas transition-colors">
                   <Phone className="size-4 text-gold" aria-hidden />
-                  {siteConfig.contact.phone}
+                  {siteConfig.contact.phoneDisplay}
                 </a>
               </li>
               <li>
