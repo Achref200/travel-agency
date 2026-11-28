@@ -1,5 +1,12 @@
 import createNextIntlPlugin from "next-intl/plugin";
 
+// Hostinger's builder caps threads per account: native tools that size their
+// pools from the CPU count abort with "OS can't spawn worker thread" (os error
+// 11). Workers inherit these, so set them before the build forks anything.
+process.env.TOKIO_WORKER_THREADS ??= "1";
+process.env.RAYON_NUM_THREADS ??= "1";
+process.env.UV_THREADPOOL_SIZE ??= "2";
+
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
@@ -104,6 +111,14 @@ const nextConfig = {
       },
     ];
   },
+};
+
+// Build in one process with one worker, for the same thread cap.
+nextConfig.experimental = {
+  ...nextConfig.experimental,
+  cpus: 1,
+  workerThreads: false,
+  webpackBuildWorker: false,
 };
 
 export default withNextIntl(nextConfig);
