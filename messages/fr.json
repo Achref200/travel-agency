@@ -143,6 +143,15 @@
       "eyebrow": "Les personnes",
       "title": "Rencontrez les experts derrière vos aventures",
       "subtitle": "Une équipe unie par l'amour du voyage et l'exigence de l'excellence."
+    },
+    "b2b": {
+      "lead": "{siteName} est l'équipe sur place des agences de voyage à Istanbul. Nous confirmons les hôtels, accueillons les vols et restons joignables jusqu'au retour de vos voyageurs.",
+      "promiseTitle": "Ce sur quoi une agence peut compter",
+      "storyTitle": "Notre parcours",
+      "teamTitle": "Les personnes derrière vos réservations",
+      "teamSubtitle": "Opérations, guides et l'équipe qui répond à vos messages.",
+      "closing": "Vous envoyez des voyageurs à Istanbul ?",
+      "closingLink": "Devenir partenaire"
     }
   },
   "Vehicles": {
@@ -196,7 +205,18 @@
     "formTitle": "Commençons votre voyage",
     "infoTitle": "Joignez-nous directement",
     "hoursLabel": "Horaires",
-    "hoursValue": "24 h/24, 7 j/7"
+    "hoursValue": "24 h/24, 7 j/7",
+    "desk": {
+      "title": "Parlez à l'équipe d'Istanbul",
+      "subtitle": "Une réservation, un groupe, un partenariat : l'équipe répond tous les jours, à toute heure.",
+      "localTime": "À Istanbul, il est",
+      "open": "L'équipe est disponible",
+      "fastest": "Réponse la plus rapide",
+      "formTitle": "Écrivez-nous",
+      "formNote": "Nous répondons par e-mail, généralement dans l'heure.",
+      "messagePlaceholder": "Dates, nombre de voyageurs, l'hôtel ou l'excursion envisagés",
+      "visit": "Nous trouver"
+    }
   },
   "Meta": {
     "defaultTitle": "{siteName} · Transferts aéroport privés à Istanbul & excursions",

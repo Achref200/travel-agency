@@ -143,6 +143,15 @@
       "eyebrow": "Ekip",
       "title": "Maceralarınızın arkasındaki uzmanlarla tanışın",
       "subtitle": "Seyahat sevgisi ve mükemmellik tutkusuyla birleşmiş bir ekip."
+    },
+    "b2b": {
+      "lead": "{siteName}, İstanbul'da seyahat acentelerinin sahadaki ekibidir. Otelleri onaylar, uçuşları karşılar ve misafirleriniz dönene kadar ulaşılabilir kalırız.",
+      "promiseTitle": "Bir acentenin güvenebileceği şeyler",
+      "storyTitle": "Buraya nasıl geldik",
+      "teamTitle": "Rezervasyonlarınızın arkasındaki ekip",
+      "teamSubtitle": "Operasyon, rehberler ve mesajlarınızı yanıtlayan masa.",
+      "closing": "İstanbul'a misafir mi gönderiyorsunuz?",
+      "closingLink": "Partner olun"
     }
   },
   "Vehicles": {
@@ -196,7 +205,18 @@
     "formTitle": "Yolculuğunuza başlayalım",
     "infoTitle": "Doğrudan bize ulaşın",
     "hoursLabel": "Çalışma saatleri",
-    "hoursValue": "Her gün 7 / 24"
+    "hoursValue": "Her gün 7 / 24",
+    "desk": {
+      "title": "İstanbul masasıyla konuşun",
+      "subtitle": "Bir rezervasyon, bir grup, bir iş ortaklığı: masa her gün, her saat yanıt verir.",
+      "localTime": "İstanbul'da saat",
+      "open": "Masa açık",
+      "fastest": "En hızlı yanıt",
+      "formTitle": "Bize yazın",
+      "formNote": "E-postayla, genellikle bir saat içinde yanıt veririz.",
+      "messagePlaceholder": "Tarihler, misafir sayısı, düşündüğünüz otel veya tur",
+      "visit": "Bizi bulun"
+    }
   },
   "Meta": {
     "defaultTitle": "{siteName} · Özel İstanbul Havalimanı Transferleri ve Turlar",

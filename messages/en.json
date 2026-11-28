@@ -143,6 +143,15 @@
       "eyebrow": "The people",
       "title": "Meet the experts behind your adventures",
       "subtitle": "A team united by a love for travel and a commitment to excellence."
+    },
+    "b2b": {
+      "lead": "{siteName} is the team on the ground behind travel agencies in Istanbul. We confirm the hotels, meet the flights and stay reachable until your travellers fly home.",
+      "promiseTitle": "What an agency can count on",
+      "storyTitle": "How we got here",
+      "teamTitle": "The people behind your reservations",
+      "teamSubtitle": "Operations, guides and the desk that answers your messages.",
+      "closing": "Sending travellers to Istanbul?",
+      "closingLink": "Become a partner"
     }
   },
   "Vehicles": {
@@ -196,7 +205,18 @@
     "formTitle": "Let's start your journey",
     "infoTitle": "Reach us directly",
     "hoursLabel": "Hours",
-    "hoursValue": "24 / 7, every day"
+    "hoursValue": "24 / 7, every day",
+    "desk": {
+      "title": "Talk to the Istanbul desk",
+      "subtitle": "A reservation, a group, a partnership: the desk answers every day, at any hour.",
+      "localTime": "In Istanbul it is",
+      "open": "The desk is open",
+      "fastest": "Fastest reply",
+      "formTitle": "Write to us",
+      "formNote": "We reply by email, usually within the hour.",
+      "messagePlaceholder": "Dates, number of travellers, the hotel or tour you have in mind",
+      "visit": "Find us"
+    }
   },
   "Meta": {
     "defaultTitle": "{siteName} · Private Istanbul Airport Transfers & Tours",

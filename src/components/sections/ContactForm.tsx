@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Send, CheckCircle2, MessageCircle } from "lucide-react";
+import { useFormValidity } from "@/components/app/use-form-validity";
 
 export function ContactForm({ presetSubject }: { presetSubject?: string }) {
   const t = useTranslations("Contact.form");
+  const desk = useTranslations("Contact.desk");
+  const formRef = useRef<HTMLFormElement>(null);
+  const valid = useFormValidity(formRef);
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const [form, setForm] = useState({
@@ -72,7 +76,7 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("name")}>
           <input
@@ -113,7 +117,7 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
       <Field label={t("message")}>
         <textarea
           className="input min-h-32 py-2.5"
-          placeholder={t("messagePlaceholder")}
+          placeholder={desk("messagePlaceholder")}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}
           required
@@ -133,8 +137,9 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
 
       <button
         type="submit"
-        disabled={status === "submitting"}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-sm font-medium text-canvas transition-colors hover:bg-gold hover:text-ink disabled:opacity-60"
+        disabled={status === "submitting" || !valid}
+        aria-busy={status === "submitting"}
+        className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-8 text-base font-medium text-white transition-colors hover:bg-brand-hover disabled:pointer-events-none disabled:opacity-40 sm:w-auto"
       >
         {status === "submitting" ? (
           <Loader2 className="size-4 animate-spin" />
@@ -162,7 +167,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[0.7rem] uppercase tracking-wide text-faint">
+      <span className="mb-1.5 block text-sm font-medium text-ink">
         {label}
       </span>
       {children}
