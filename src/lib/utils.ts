@@ -20,6 +20,21 @@ export function localize(value: Localized, locale: string): string {
   return value[locale as keyof Localized] ?? value.en;
 }
 
+/**
+ * Editorial text as the interface shows it: emoji and pictographs pasted into
+ * content (✅ 🌳 👇) are dropped and the spacing they leave is collapsed. The
+ * stored content is untouched; this only governs display, so the site stays
+ * consistent whatever is typed in the admin.
+ */
+export function plainText(value: string): string {
+  return value
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}‍️⃣]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ +([,.;:!?])/g, "$1")
+    .replace(/^[ \t]+|[ \t]+$/gm, "")
+    .trim();
+}
+
 /** Format a price using the visitor's locale and the configured currency. */
 export function formatPrice(
   amount: number,

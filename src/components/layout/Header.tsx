@@ -58,13 +58,13 @@ export function Header() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
+        <nav className="hidden xl:flex items-center gap-1" aria-label="Primary">
           {mainNav.map((item) => (
             <Link
               key={item.key}
               href={item.href}
               className={cn(
-                "px-3.5 py-2 text-[0.95rem] font-medium rounded-full transition-colors",
+                "whitespace-nowrap px-3.5 py-2 text-[0.95rem] font-medium rounded-full transition-colors",
                 isActive(item.href) ? "text-ink bg-strong" : "text-muted hover:text-ink hover:bg-soft",
               )}
             >
@@ -74,7 +74,7 @@ export function Header() {
         </nav>
 
         {/* Desktop actions */}
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden xl:flex shrink-0 items-center gap-2">
           <LanguageSwitcher />
           <a href={PARTNER_SIGN_IN} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[0.95rem] font-medium text-ink hover:bg-soft">
             <LogIn className="size-4" aria-hidden />
@@ -88,7 +88,7 @@ export function Header() {
         {/* Mobile toggle */}
         <button
           type="button"
-          className="lg:hidden inline-flex items-center justify-center size-10 -me-2 text-ink"
+          className="xl:hidden inline-flex items-center justify-center size-10 -me-2 text-ink"
           aria-label={menuOpen ? t("close") : t("menu")}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
@@ -104,7 +104,7 @@ export function Header() {
           strip its background. Keeping it outside anchors it to the viewport. */}
       <div
         className={cn(
-          "lg:hidden fixed inset-x-0 top-16 md:top-20 bottom-0 z-40 bg-canvas transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "xl:hidden fixed inset-x-0 top-16 md:top-20 bottom-0 z-40 bg-canvas transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           menuOpen
             ? "opacity-100 translate-y-0"
             : "pointer-events-none opacity-0 -translate-y-2",

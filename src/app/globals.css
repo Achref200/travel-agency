@@ -131,6 +131,17 @@
     line-height: 1.15;
     text-wrap: balance;
   }
+  /* Translations vary in length: long words hyphenate (by the page's lang)
+     or break, never push the page wider than the screen. */
+  h1, h2, h3, h4, p, li, dd, figcaption, blockquote {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  /* Arabic script is not hyphenated and needs room for its marks. */
+  :lang(ar) :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
   h3,
   h4 {
     font-family: var(--font-display);
@@ -400,7 +411,7 @@
 
 /* Service panels: on wide screens the hovered/focused panel widens and shows
    its detail; the first panel is open while none is. */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .offer-panel {
     flex: 1 1 0%;
     transition: flex-grow 700ms var(--ease-luxe);

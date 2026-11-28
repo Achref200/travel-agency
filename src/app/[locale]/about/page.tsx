@@ -56,7 +56,7 @@ export default async function AboutPage({
           <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
             <div>
               <p className="eyebrow">{t("eyebrow")}</p>
-              <h1 className="mt-4 font-bold text-5xl md:text-7xl leading-[1.03] text-balance">
+              <h1 className="mt-4 font-bold text-4xl sm:text-5xl md:text-7xl leading-[1.05] text-balance">
                 {t("title")}
               </h1>
             </div>

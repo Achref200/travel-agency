@@ -25,9 +25,9 @@ export function OfferSection({ hotelCount, images }: { hotelCount: number; image
   return (
     <Section>
       <SectionHeading title={t("title")} />
-      <ul className="offer-panels mt-10 flex flex-col gap-4 md:h-[32rem] md:flex-row">
+      <ul className="offer-panels mt-10 flex flex-col gap-4 lg:h-[32rem] lg:flex-row">
         {panels.map((p) => (
-          <li key={p.href} className="offer-panel relative min-h-[22rem] overflow-hidden rounded-lg bg-brand md:min-h-0">
+          <li key={p.href} className="offer-panel relative min-h-[22rem] overflow-hidden rounded-lg bg-brand lg:min-h-0">
             <Link href={p.href} className="group absolute inset-0 block focus-visible:outline-offset-[-4px]">
               {p.image && (
                 <Image

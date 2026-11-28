@@ -15,6 +15,9 @@ import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd, faqSchema } from "@/components/seo/JsonLd";
 
+/** The hotel whose photograph represents "Hotels" on the home page (falls back to the first hotel). */
+const HOME_HOTELS_PANEL = "my-assos-hotel-istanbul";
+
 // Always render at request time — requires live DB access.
 export const dynamic = "force-dynamic";
 
@@ -68,7 +71,7 @@ export default async function HomePage({
       <PlacesMarquee />
       <OfferSection
         hotelCount={hotels.length}
-        images={{ hotels: (hotels[2] ?? hotels[0])?.image, experiences: tours[0]?.image, transfers: vehicles[0]?.image }}
+        images={{ hotels: (hotels.find((h) => h.slug === HOME_HOTELS_PANEL) ?? hotels[0])?.image, experiences: tours[0]?.image, transfers: vehicles[0]?.image }}
       />
       <ScrollStatement />
       <HotelsSection hotels={hotels} />

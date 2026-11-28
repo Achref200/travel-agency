@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Clock } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Tour } from "@/data/tours";
-import { localize } from "@/lib/utils";
+import { localize, plainText } from "@/lib/utils";
 import { BLUR_DATA_URL } from "@/lib/images";
 
 function durationLabel(hours: number): string {
@@ -38,7 +38,7 @@ export function TourCard({ tour, priority }: { tour: Tour; priority?: boolean })
         <Clock className="size-3.5" aria-hidden />
         {durationLabel(tour.durationHours)} · {localize(tour.category, locale)}
       </p>
-      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{localize(tour.summary, locale)}</p>
+      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{plainText(localize(tour.summary, locale))}</p>
     </Link>
   );
 }

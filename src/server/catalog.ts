@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { localize, type Localized } from "@/lib/utils";
+import { localize, plainText, type Localized } from "@/lib/utils";
 import { roomPrice, ROOM_TYPES, type RoomType } from "@/data/hotels";
 import { toCents } from "@/server/money";
 
@@ -48,7 +48,7 @@ export async function listCatalogHotels(locale = "en"): Promise<CatalogHotel[]> 
     slug: h.slug,
     name: loc(h.name, locale).trim(),
     location: h.location,
-    description: loc(h.description, locale),
+    description: plainText(loc(h.description, locale)),
     image: h.image,
     images: imageList(h.images),
     stars: h.stars,
@@ -66,8 +66,8 @@ export async function listCatalogTours(locale = "en"): Promise<CatalogTour[]> {
   return rows.map((t) => ({
     slug: t.slug,
     name: loc(t.title, locale).trim(),
-    summary: loc(t.summary, locale),
-    description: loc(t.description, locale),
+    summary: plainText(loc(t.summary, locale)),
+    description: plainText(loc(t.description, locale)),
     category: loc(t.category, locale),
     image: t.image,
     durationHours: t.durationHours,

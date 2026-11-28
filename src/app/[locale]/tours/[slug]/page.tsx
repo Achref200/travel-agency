@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Clock, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
-import { localize } from "@/lib/utils";
+import { localize, plainText } from "@/lib/utils";
 import { BLUR_DATA_URL } from "@/lib/images";
 import { Section } from "@/components/ui/Section";
 import { PartnerBox } from "@/components/sections/PartnerBox";
@@ -31,7 +31,7 @@ export async function generateMetadata({
     locale,
     path: `/tours/${slug}`,
     title: localize(tour.title, locale),
-    description: localize(tour.summary, locale),
+    description: plainText(localize(tour.summary, locale)),
     image: tour.image,
   });
 }
@@ -111,10 +111,10 @@ export default async function TourDetailPage({
           <div className="lg:col-span-2">
             <div>
               <p className="text-xl leading-relaxed text-ink text-pretty">
-                {localize(tour.summary, locale)}
+                {plainText(localize(tour.summary, locale))}
               </p>
               <p className="mt-5 leading-relaxed text-muted">
-                {localize(tour.description, locale)}
+                {plainText(localize(tour.description, locale))}
               </p>
 
               <h2 className="mt-10 text-2xl">{t("guide")}</h2>

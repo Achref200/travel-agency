@@ -1,5 +1,5 @@
 import { siteConfig, absoluteUrl } from "@/config/site";
-import { localize } from "@/lib/utils";
+import { localize, plainText } from "@/lib/utils";
 import type { FaqItem } from "@/data/faq";
 import type { Tour } from "@/data/tours";
 import type { Hotel } from "@/data/hotels";
@@ -107,7 +107,7 @@ export function tourSchema(tour: Tour, locale: string) {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: localize(tour.title, locale).trim(),
-    description: localize(tour.summary, locale),
+    description: plainText(localize(tour.summary, locale)),
     image: tour.image,
     url: absoluteUrl(`/${locale}/tours/${tour.slug}`),
     touristType: localize(tour.category, locale),
