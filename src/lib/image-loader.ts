@@ -6,9 +6,12 @@
  *
  * Behaviour:
  *  - Local assets (`/foo.jpg`) are returned untouched.
- *  - When `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` is set, remote URLs are proxied
- *    through Cloudinary's `fetch` delivery and bare public IDs through
- *    `upload` delivery — both with `f_auto` (AVIF/WebP) + `q_auto`.
+ *  - Cloudinary URLs get a width-bound transformation (f_auto, q_auto).
+ *  - Bare public IDs are delivered through `upload` delivery.
+ *  - Any other remote URL is returned unchanged. The `fetch` delivery type
+ *    is deliberately never used: it would let the account proxy arbitrary
+ *    images. Content images must be Cloudinary uploads (AGENTS.md rule 1,
+ *    checked by `npm run images:verify`).
  *  - Without a cloud name, the original URL is returned so the site still
  *    works in local dev / before Cloudinary is provisioned.
  */
@@ -48,9 +51,9 @@ export default function cloudinaryLoader({
     return src;
   }
 
-  // Remote http(s) asset → fetch delivery.
+  // Any other remote asset: served as-is, never proxied (see above).
   if (/^https?:\/\//.test(src)) {
-    return `${base}/fetch/${transforms}/${encodeURIComponent(src)}`;
+    return src;
   }
 
   // Otherwise treat it as an uploaded public ID.

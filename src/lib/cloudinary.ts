@@ -6,13 +6,11 @@ import { createHash } from "node:crypto";
  * component, and the credentials below are never NEXT_PUBLIC_ prefixed. It is
  * deliberately not marked `server-only` so the migration script can reuse it.
  *
- * Preferred: SIGNED uploads via CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET.
- * These stay server-side and need no upload preset, so nothing about the
- * account is exposed to the browser.
- *
- * Fallback: an unsigned preset via NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET, kept
- * only for accounts already set up that way. Anyone who learns the cloud name
- * can upload against an unsigned preset, so prefer signed credentials.
+ * Uploads are always SIGNED with CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET,
+ * which stay server-side. Unsigned presets are not supported: anyone who
+ * learns the cloud name could upload against one. In the Cloudinary console,
+ * delete any unsigned upload preset and restrict the "Fetched URL" delivery
+ * type (Settings → Security), so the account cannot be used as an image proxy.
  */
 
 /**
@@ -31,14 +29,13 @@ export const CLOUD_NAME = (
 
 const API_KEY = process.env.CLOUDINARY_API_KEY ?? "";
 const API_SECRET = process.env.CLOUDINARY_API_SECRET ?? "";
-const UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ?? "";
 
 /** Folder every uploaded asset lands in, so the media library stays tidy. */
 export const UPLOAD_FOLDER = "marwen-travel";
 
 export function cloudinaryConfigured(): boolean {
   if (!CLOUD_NAME) return false;
-  return Boolean((API_KEY && API_SECRET) || UPLOAD_PRESET);
+  return Boolean(API_KEY && API_SECRET);
 }
 
 /** Insert f_auto,q_auto into a Cloudinary delivery URL for optimised delivery. */
@@ -71,17 +68,13 @@ export async function uploadToCloudinary(
   const form = new FormData();
   form.append("file", file);
 
-  if (API_KEY && API_SECRET) {
-    const signed = {
-      folder: UPLOAD_FOLDER,
-      timestamp: String(Math.floor(Date.now() / 1000)),
-    };
-    for (const [key, value] of Object.entries(signed)) form.append(key, value);
-    form.append("api_key", API_KEY);
-    form.append("signature", sign(signed));
-  } else {
-    form.append("upload_preset", UPLOAD_PRESET);
-  }
+  const signed = {
+    folder: UPLOAD_FOLDER,
+    timestamp: String(Math.floor(Date.now() / 1000)),
+  };
+  for (const [key, value] of Object.entries(signed)) form.append(key, value);
+  form.append("api_key", API_KEY);
+  form.append("signature", sign(signed));
 
   const res = await fetch(
     `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,

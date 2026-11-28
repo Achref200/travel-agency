@@ -1,6 +1,7 @@
 import "server-only";
 
 import { siteConfig, whatsappDigits } from "@/config/site";
+import { activeTransport, transmit } from "@/server/email/transport";
 import type { VoucherData } from "@/lib/voucher";
 
 export type ContactLead = {
@@ -152,38 +153,11 @@ async function sendEmailText(
   subject: string,
   text: string,
 ): Promise<NotificationChannelResult> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    return skipped("Email is not configured. Set RESEND_API_KEY.");
+  if (activeTransport() === "none") {
+    return skipped("Email is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASSWORD.");
   }
-
-  const from =
-    process.env.NOTIFICATION_EMAIL_FROM ??
-    `${siteConfig.name} <${siteConfig.contact.email}>`;
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [siteConfig.contact.email],
-        subject,
-        text,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Email API returned HTTP ${response.status}`);
-    }
-    return { status: "sent" };
-  } catch (error) {
-    return failed(error);
-  }
+  const sent = await transmit({ to: siteConfig.contact.email, subject, text });
+  return sent.ok ? { status: "sent" } : failed(new Error(sent.error));
 }
 
 async function deliver(
