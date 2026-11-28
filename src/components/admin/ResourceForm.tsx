@@ -1,13 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { Loader2, Languages } from "lucide-react";
 import type { AdminResource, AdminField } from "@/lib/admin/resources";
 import { LOCALES } from "@/lib/admin/resources";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { ImageListField } from "@/components/admin/ImageListField";
+import { submitKeepingValues } from "@/components/app/forms";
 import { cn } from "@/lib/utils";
 
 type FormState = { error?: string } | undefined;
@@ -30,10 +30,10 @@ export function ResourceForm({
   record: Record;
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
 }) {
-  const [state, formAction] = useActionState(action, undefined);
+  const [state, formAction, saving] = useActionState(action, undefined);
 
   return (
-    <form action={formAction} className="max-w-2xl space-y-7">
+    <form action={formAction} onSubmit={(e) => submitKeepingValues(e, formAction)} className="max-w-2xl space-y-7">
       {resource.fields.map((field) => (
         <FieldInput key={field.name} field={field} value={record[field.name]} />
       ))}
@@ -45,7 +45,7 @@ export function ResourceForm({
       )}
 
       <div className="flex items-center gap-3 border-t border-line pt-6">
-        <SubmitButton />
+        <SubmitButton pending={saving} />
         <Link
           href={`/admin/${resource.key}`}
           className="inline-flex h-11 items-center rounded-full px-5 text-sm text-muted hover:text-ink"
@@ -57,8 +57,7 @@ export function ResourceForm({
   );
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ pending }: { pending: boolean }) {
   return (
     <button
       type="submit"

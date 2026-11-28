@@ -396,6 +396,7 @@ enum BookingStatus {
 enum ProductType {
   HOTEL
   TOUR
+  TRANSFER
 }
 
 model PartnerBooking {
@@ -418,6 +419,13 @@ model PartnerBooking {
   leadGuestPhone  String?       @db.VarChar(40)
   guestNames      String?       @db.Text
   notes           String?       @db.Text
+  /// Transfers: pick-up time (HH:MM, Istanbul), flight, luggage, vehicle, optional return.
+  pickupTime      String?       @db.VarChar(5)
+  flightNumber    String?       @db.VarChar(20)
+  luggage         Int           @default(0)
+  vehicleName     String?
+  returnDate      DateTime?     @db.Date
+  returnTime      String?       @db.VarChar(5)
   unitPriceCents  Int
   quotedCents     Int
   finalCents      Int?

@@ -80,3 +80,40 @@ export async function listCatalogTours(locale = "en"): Promise<CatalogTour[]> {
 export async function getCatalogTour(slug: string, locale = "en"): Promise<CatalogTour | null> {
   return (await listCatalogTours(locale)).find((t) => t.slug === slug) ?? null;
 }
+
+// ── Transfers ──────────────────────────────────────────────────────────────
+
+export type CatalogRoute = { id: string; from: string; to: string; category: string; priceCents: number };
+export type CatalogVehicle = { slug: string; name: string; className: string; passengers: number; luggage: number; image: string; features: string[] };
+
+export const ROUTE_CATEGORIES: Record<string, string> = {
+  airport: "Airports",
+  hotel: "Hotels",
+  hospital: "Hospitals",
+  district: "Districts",
+  mall: "Shopping",
+};
+
+export async function listCatalogRoutes(): Promise<CatalogRoute[]> {
+  const rows = await prisma.route.findMany({ where: { published: true }, orderBy: [{ category: "asc" }, { order: "asc" }] });
+  return rows.map((r) => ({ id: r.id, from: r.fromLabel, to: r.toLabel, category: r.category, priceCents: toCents(r.price) }));
+}
+
+export async function getCatalogRoute(id: string): Promise<CatalogRoute | null> {
+  const r = await prisma.route.findFirst({ where: { id, published: true } });
+  return r ? { id: r.id, from: r.fromLabel, to: r.toLabel, category: r.category, priceCents: toCents(r.price) } : null;
+}
+
+/** Fleet, smallest vehicle first (the default choice should be the cheapest that fits). */
+export async function listCatalogVehicles(locale = "en"): Promise<CatalogVehicle[]> {
+  const rows = await prisma.vehicle.findMany({ where: { published: true }, orderBy: [{ passengers: "asc" }, { order: "asc" }] });
+  return rows.map((v) => ({
+    slug: v.slug,
+    name: v.name,
+    className: loc(v.className, locale),
+    passengers: v.passengers,
+    luggage: v.luggage,
+    image: v.image,
+    features: locList(v.features, locale),
+  }));
+}

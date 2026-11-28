@@ -6,7 +6,7 @@ import { BalanceTicket } from "@/components/app/BalanceTicket";
 import { ConfirmAction } from "@/components/app/ConfirmAction";
 import { Field } from "@/components/app/forms";
 import { BOOKING_STATUS, ButtonLink, Details, Panel, StatusBadge, VOUCHER_STATUS } from "@/components/app/ui";
-import { formatDateOnly } from "@/server/availability";
+import { scheduleRows } from "@/server/booking-schedule";
 import { getBookingForActor } from "@/server/bookings";
 import { requireBackOffice } from "@/server/auth/session";
 import { getBalance, LEDGER_LABELS } from "@/server/ledger";
@@ -107,9 +107,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
           <Panel title="Reservation">
             <Details
               items={[
-                [hotel ? "Check-in" : "Date", formatDateOnly(b.startDate)],
-                ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
-                ["Nights", b.nights],
+                ...scheduleRows(b),
                 ["Room", hotel && b.roomType ? `${ROOM_LABELS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
                 ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],
                 ["Lead guest", b.leadGuestName],

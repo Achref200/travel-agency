@@ -24,6 +24,71 @@ export async function resetOperationalData() {
   await prisma.emailLog.deleteMany();
   await prisma.blackoutPeriod.deleteMany();
   await seedDatabase(prisma, null);
+  await ensureCatalogFixtures();
+}
+
+const L = (en: string) => ({ en, fr: en, tr: en, ar: en });
+
+/**
+ * The catalogue the tests book against. Created here (not by the seed, which
+ * deliberately inserts no content) so the suite runs on an empty database in
+ * CI exactly as it does locally. Prices are the ones the assertions expect.
+ */
+export async function ensureCatalogFixtures() {
+  await prisma.hotel.upsert({
+    where: { slug: "bosphorus-palace-hotel" },
+    update: { priceSingle: 90, priceCouple: 130, priceTriple: 170, priceQuadruple: 210, published: true },
+    create: {
+      slug: "bosphorus-palace-hotel",
+      name: L("Bosphorus Palace Hotel"),
+      location: "Beşiktaş",
+      description: L("Test hotel"),
+      image: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+      images: [],
+      amenities: [L("Breakfast")],
+      priceSingle: 90,
+      priceCouple: 130,
+      priceTriple: 170,
+      priceQuadruple: 210,
+      stars: 5,
+    },
+  });
+  const tours = [
+    { slug: "bosphorus-dinner-cruise", title: "Bosphorus Dinner Cruise", price: 50, priceType: "person" },
+    { slug: "istanbul-8-hour-tour-with-driver", title: "8-Hour Istanbul Tour", price: 150, priceType: "group" },
+  ];
+  for (const t of tours) {
+    await prisma.tour.upsert({
+      where: { slug: t.slug },
+      update: { price: t.price, priceType: t.priceType, published: true },
+      create: {
+        slug: t.slug,
+        title: L(t.title),
+        summary: L("Test"),
+        description: L("Test"),
+        category: L("Tour"),
+        highlights: [],
+        price: t.price,
+        priceType: t.priceType,
+        durationHours: 3,
+        image: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+      },
+    });
+  }
+  if (!(await prisma.route.findFirst({ where: { id: "route-ist-taksim" } }))) {
+    await prisma.route.create({ data: { id: "route-ist-taksim", fromLabel: "Istanbul Airport (IST)", toLabel: "Taksim", price: 45, category: "airport" } });
+  }
+  const vehicles = [
+    { slug: "test-sedan", name: "Sedan", passengers: 3, luggage: 3 },
+    { slug: "test-van", name: "Van", passengers: 7, luggage: 8 },
+  ];
+  for (const v of vehicles) {
+    await prisma.vehicle.upsert({
+      where: { slug: v.slug },
+      update: { passengers: v.passengers, luggage: v.luggage, published: true },
+      create: { ...v, className: L("Standard"), image: "https://res.cloudinary.com/demo/image/upload/sample.jpg", features: [] },
+    });
+  }
 }
 
 export async function makeAdmin(email = "ops@marwen.test"): Promise<Actor> {

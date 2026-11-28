@@ -13,7 +13,7 @@ export type VoucherPdfData = {
   issuedAt: Date;
   booking: {
     reference: string;
-    productType: "HOTEL" | "TOUR";
+    productType: "HOTEL" | "TOUR" | "TRANSFER";
     productName: string;
     roomType: string | null;
     rooms: number;
@@ -25,6 +25,12 @@ export type VoucherPdfData = {
     leadGuestName: string;
     guestNames: string | null;
     notes: string | null;
+    pickupTime?: string | null;
+    flightNumber?: string | null;
+    luggage?: number;
+    vehicleName?: string | null;
+    returnDate?: Date | null;
+    returnTime?: string | null;
   };
   partner: { companyName: string; code: string };
 };
@@ -89,7 +95,8 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   page.drawRectangle({ x: 0, y: height - 110, width, height: 110, color: NAVY });
   page.drawText(siteConfig.name, { x: M, y: height - 62, size: 24, font: bold, color: rgb(1, 1, 1) });
   page.drawText(".", { x: M + bold.widthOfTextAtSize(siteConfig.name, 24), y: height - 62, size: 24, font: bold, color: GOLD });
-  page.drawText(hotel ? "Hotel voucher" : "Experience voucher", { x: M, y: height - 86, size: 10, font: bold, color: GOLD });
+  const transfer = b.productType === "TRANSFER";
+  page.drawText(hotel ? "Hotel voucher" : transfer ? "Transfer voucher" : "Experience voucher", { x: M, y: height - 86, size: 10, font: bold, color: GOLD });
 
   // Code + QR
   const qrPng = await QRCode.toBuffer(data.url, { errorCorrectionLevel: "M", margin: 1, width: 360 });
@@ -111,9 +118,13 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   y = height - 360;
   const guests = `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`;
   const rows: [string, string | null][] = [
-    [hotel ? "Hotel" : "Experience", b.productName],
+    [hotel ? "Hotel" : transfer ? "Route" : "Experience", b.productName],
     ["Room", hotel && b.roomType ? `${ROOMS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
-    [hotel ? "Check-in" : "Date", formatDateOnly(b.startDate)],
+    [hotel ? "Check-in" : transfer ? "Pick-up" : "Date", transfer && b.pickupTime ? `${formatDateOnly(b.startDate)} at ${b.pickupTime}` : formatDateOnly(b.startDate)],
+    ["Flight", transfer ? b.flightNumber ?? null : null],
+    ["Vehicle", transfer ? b.vehicleName ?? null : null],
+    ["Luggage", transfer && b.luggage ? `${b.luggage} bag${b.luggage > 1 ? "s" : ""}` : null],
+    ["Return", transfer && b.returnDate ? `${formatDateOnly(b.returnDate)} at ${b.returnTime ?? ""}` : null],
     ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
     ["Nights", b.nights ? String(b.nights) : null],
     ["Lead guest", b.leadGuestName],

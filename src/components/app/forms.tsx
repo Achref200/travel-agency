@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useActionState, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { unstable_rethrow } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -15,8 +15,8 @@ export type ActionResult =
 
 type Action = (state: ActionResult | null, form: FormData) => Promise<ActionResult>;
 
-type FormState = { fieldErrors: Record<string, string>; canSubmit: boolean };
-const FormContext = createContext<FormState>({ fieldErrors: {}, canSubmit: true });
+type FormState = { fieldErrors: Record<string, string>; canSubmit: boolean; pending: boolean };
+const FormContext = createContext<FormState>({ fieldErrors: {}, canSubmit: true, pending: false });
 
 /**
  * The one form wrapper used across the partner space and back office.
@@ -48,7 +48,7 @@ export function ActionForm({
   const ref = useRef<HTMLFormElement>(null);
   const valid = useFormValidity(ref);
 
-  const [state, formAction] = useActionState<ActionResult | null, FormData>(async (prev, form) => {
+  const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(async (prev, form) => {
     let result: ActionResult;
     try {
       result = await action(prev, form);
@@ -70,12 +70,26 @@ export function ActionForm({
   }, [state]);
 
   return (
-    <FormContext.Provider value={{ fieldErrors: state && !state.ok ? state.fieldErrors ?? {} : {}, canSubmit: valid && ready }}>
-      <form ref={ref} action={formAction} className={className}>
+    <FormContext.Provider value={{ fieldErrors: state && !state.ok ? state.fieldErrors ?? {} : {}, canSubmit: valid && ready, pending }}>
+      <form ref={ref} action={formAction} onSubmit={(e) => submitKeepingValues(e, formAction)} className={className}>
         {children}
       </form>
     </FormContext.Provider>
   );
+}
+
+/**
+ * React resets a form after its `action` runs, even when the action failed,
+ * so a person who hit an error would lose everything they typed. Dispatching
+ * the action ourselves keeps the values; `action` stays on the element as the
+ * no-JavaScript fallback. Fields are reset on success only when asked
+ * (`resetOnSuccess`).
+ */
+export function submitKeepingValues(event: FormEvent<HTMLFormElement>, dispatch: (form: FormData) => void) {
+  event.preventDefault();
+  const submitter = (event.nativeEvent as SubmitEvent).submitter;
+  const data = new FormData(event.currentTarget, submitter);
+  startTransition(() => dispatch(data));
 }
 
 export function Field({
@@ -128,8 +142,9 @@ export function SubmitButton({
   className?: string;
   pendingLabel?: string;
 }) {
-  const { pending } = useFormStatus();
-  const { canSubmit } = useContext(FormContext);
+  const status = useFormStatus();
+  const { canSubmit, pending: actionPending } = useContext(FormContext);
+  const pending = status.pending || actionPending;
   return (
     <button
       type="submit"

@@ -6,8 +6,10 @@ import { ActionForm, Field, SubmitButton, type ActionResult } from "./forms";
 import { StayPicker } from "./StayPicker";
 
 type RoomOption = { value: string; label: string; capacity: number; rate: string; available: boolean };
+type RouteOption = { id: string; label: string; group: string; price: string };
+type VehicleOption = { slug: string; name: string; className: string; passengers: number; luggage: number };
 
-export type QuotePreview = { ok: true; total: string; nights: number | null; unit: string } | { ok: false; error: string };
+export type QuotePreview = { ok: true; total: string; nights: number | null; unit: string; note?: string } | { ok: false; error: string };
 
 /**
  * Partner reservation form. The price shown is computed by the same server
@@ -18,16 +20,21 @@ export function BookingRequestForm({
   productSlug,
   productName,
   rooms,
+  routes,
+  vehicles,
   priceNote,
   bounds,
   available,
   action,
   preview,
 }: {
-  productType: "HOTEL" | "TOUR";
+  productType: "HOTEL" | "TOUR" | "TRANSFER";
   productSlug: string;
   productName: string;
   rooms?: RoomOption[];
+  /** Transfers: the route is chosen in the form. */
+  routes?: RouteOption[];
+  vehicles?: VehicleOption[];
   priceNote?: string;
   bounds: { first: string; last: string; blocked: string[] };
   available: string;
@@ -35,6 +42,10 @@ export function BookingRequestForm({
   preview: (form: FormData) => Promise<QuotePreview>;
 }) {
   const hotel = productType === "HOTEL";
+  const transfer = productType === "TRANSFER";
+  const [withReturn, setWithReturn] = useState(false);
+  const [routeId, setRouteId] = useState(productSlug);
+  const route = routes?.find((r) => r.id === routeId);
   const formRef = useRef<HTMLDivElement>(null);
   const [dates, setDates] = useState({ start: "", end: "" });
   const [quote, setQuote] = useState<QuotePreview | null>(null);
@@ -46,7 +57,7 @@ export function BookingRequestForm({
   const firstRoom =
     rooms?.find((r) => r.available && r.capacity >= DEFAULT_ADULTS)?.value ?? rooms?.find((r) => r.available)?.value ?? "couple";
 
-  const ready = Boolean(hotel ? dates.start && dates.end : dates.start);
+  const ready = Boolean(hotel ? dates.start && dates.end : dates.start) && (!transfer || Boolean(routeId));
   // A price only means something for the current dates; with none chosen, show none.
   const shown = ready ? quote : null;
 
@@ -59,7 +70,7 @@ export function BookingRequestForm({
       startTransition(async () => setQuote(await preview(new FormData(form))));
     }, 300);
     return () => clearTimeout(timer);
-  }, [dates, revision, ready, preview]);
+  }, [dates, revision, ready, preview, withReturn, routeId]);
 
   const bump = () => setRevision((r) => r + 1);
 
@@ -68,22 +79,103 @@ export function BookingRequestForm({
     <ActionForm action={action} ready={Boolean(shown?.ok)} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div ref={formRef} className="min-w-0 space-y-10" onChange={bump}>
         <input type="hidden" name="productType" value={productType} />
-        <input type="hidden" name="productSlug" value={productSlug} />
+        {!transfer && <input type="hidden" name="productSlug" value={productSlug} />}
+        {transfer && <input type="hidden" name="withReturn" value={withReturn ? "1" : "0"} />}
+
+        {transfer && routes && (
+          <section>
+            <h2 className="text-[1.375rem] font-semibold text-ink">Route</h2>
+            <p className="mt-1 text-sm text-muted">Private transfer, priced per vehicle and per direction.</p>
+            <div className="mt-5">
+              <Field label="From and to" name="productSlug">
+                <select name="productSlug" required value={routeId} onChange={(e) => setRouteId(e.target.value)} className="input">
+                  <option value="" disabled>
+                    Choose a route
+                  </option>
+                  {[...new Set(routes.map((r) => r.group))].map((group) => (
+                    <optgroup key={group} label={group}>
+                      {routes
+                        .filter((r) => r.group === group)
+                        .map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.label} · {r.price}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </section>
+        )}
         <input type="hidden" name="startDate" value={dates.start} />
         <input type="hidden" name="endDate" value={dates.end} />
 
         <section>
-          <h2 className="text-[1.375rem] font-semibold text-ink">{hotel ? "Choose the stay" : "Choose the date"}</h2>
+          <h2 className="text-[1.375rem] font-semibold text-ink">{hotel ? "Choose the stay" : transfer ? "Pick-up day" : "Choose the date"}</h2>
           <p className="mt-1 text-sm text-muted">
-            {hotel ? "Select check-in, then check-out." : "Select the day of the experience."} Crossed-out days are not open for booking.
+            {hotel ? "Select check-in, then check-out." : transfer ? "Select the day of the outbound transfer." : "Select the day of the experience."}{" "}
+            Crossed-out days are not open for booking.
           </p>
           <div className="mt-5 rounded-md border border-line p-5">
             <StayPicker mode={hotel ? "range" : "single"} bounds={bounds} value={dates} onChange={setDates} />
           </div>
         </section>
 
+        {transfer && vehicles && (
+          <section className="space-y-5">
+            <h2 className="text-[1.375rem] font-semibold text-ink">Pick-up details</h2>
+            <div className="grid gap-5 sm:grid-cols-3">
+              <Field label="Pick-up time" name="pickupTime" hint="Istanbul time.">
+                <input name="pickupTime" type="time" required className="input" />
+              </Field>
+              <Field label="Flight number" name="flightNumber" hint="Optional. We follow the flight.">
+                <input name="flightNumber" maxLength={20} placeholder="TK 1234" autoComplete="off" className="input uppercase" />
+              </Field>
+              <Field label="Bags" name="luggage">
+                <input name="luggage" type="number" min={0} max={40} defaultValue={2} required className="input" />
+              </Field>
+            </div>
+            <fieldset>
+              <legend className="text-sm font-medium text-ink">Vehicle</legend>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                {vehicles.map((v, i) => (
+                  <label
+                    key={v.slug}
+                    className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-4 transition-colors has-[:checked]:border-ink has-[:checked]:bg-soft"
+                  >
+                    <input type="radio" name="vehicle" value={v.slug} defaultChecked={i === 0} className="mt-1 size-4 accent-brand" />
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">{v.name}</span>
+                      <span className="block text-xs text-muted">
+                        {v.className} · up to {v.passengers} passengers · {v.luggage} bags
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="rounded-md border border-line p-4">
+              <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+                <input type="checkbox" checked={withReturn} onChange={(e) => setWithReturn(e.target.checked)} className="size-4 accent-brand" />
+                Add the return transfer
+              </label>
+              {withReturn && (
+                <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                  <Field label="Return day" name="returnDate">
+                    <input name="returnDate" type="date" required min={dates.start || bounds.first} max={bounds.last} className="input" />
+                  </Field>
+                  <Field label="Return pick-up time" name="returnTime">
+                    <input name="returnTime" type="time" required className="input" />
+                  </Field>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
         <section className="space-y-5">
-          <h2 className="text-[1.375rem] font-semibold text-ink">{hotel ? "Room and guests" : "Guests"}</h2>
+          <h2 className="text-[1.375rem] font-semibold text-ink">{hotel ? "Room and guests" : transfer ? "Passengers" : "Guests"}</h2>
           {hotel && rooms && (
             <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
               <Field label="Room type" name="roomType">
@@ -134,7 +226,7 @@ export function BookingRequestForm({
 
       <aside className="lg:sticky lg:top-8 lg:self-start">
         <div className="rounded-md border border-line bg-surface p-6 shadow-card">
-          <p className="text-sm text-muted">{productName}</p>
+          <p className="text-sm text-muted">{transfer ? (route?.label ?? "Private transfer") : productName}</p>
           <div className="mt-2 min-h-[4.5rem]" aria-live="polite">
             {pending && !shown ? (
               <Loader2 className="size-5 animate-spin text-muted" aria-label="Calculating price" />
@@ -142,13 +234,17 @@ export function BookingRequestForm({
               <>
                 <p className="text-[1.75rem] font-bold tabular-nums text-ink">{shown.total}</p>
                 <p className="text-sm text-muted">
-                  {shown.nights ? `${shown.nights} night${shown.nights > 1 ? "s" : ""} × ${shown.unit}` : priceNote}
+                  {shown.nights
+                    ? `${shown.nights} night${shown.nights > 1 ? "s" : ""} × ${shown.unit}`
+                    : (shown.note ?? priceNote)}
                 </p>
               </>
             ) : shown && !shown.ok ? (
               <p className="text-sm text-danger" role="alert">{shown.error}</p>
             ) : (
-              <p className="text-sm text-muted">{hotel ? "Add dates to see the total." : "Pick a date to see the total."}</p>
+              <p className="text-sm text-muted">
+                {hotel ? "Add dates to see the total." : transfer ? "Choose the route and day to see the total." : "Pick a date to see the total."}
+              </p>
             )}
           </div>
 
@@ -164,6 +260,7 @@ export function BookingRequestForm({
           </SubmitButton>
           <p className="mt-3 text-xs leading-relaxed text-muted">
             The amount is held on your balance and charged only when Marwen Travel confirms. You receive the voucher by email.
+            {transfer && " The driver meets your client with a name sign and follows the flight for delays."}
           </p>
         </div>
       </aside>

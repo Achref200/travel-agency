@@ -31,19 +31,25 @@ type BookingForMail = Pick<
   | "quotedCents"
   | "finalCents"
   | "currency"
->;
+> &
+  Partial<Pick<PartnerBooking, "pickupTime" | "flightNumber" | "luggage" | "vehicleName" | "returnDate" | "returnTime">>;
 
 type PartnerForMail = { companyName: string; code: string; contactName: string; email: string; phone: string };
 
 export function bookingRows(b: BookingForMail): EmailBlock {
   const hotel = b.productType === "HOTEL";
+  const transfer = b.productType === "TRANSFER";
   return {
     type: "rows",
     rows: [
       ["Reference", b.reference],
-      [hotel ? "Hotel" : "Experience", b.productName],
+      [hotel ? "Hotel" : transfer ? "Route" : "Experience", b.productName],
       ["Room", hotel && b.roomType ? `${ROOM_LABELS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
-      [hotel ? "Check-in" : "Date", formatDateOnly(b.startDate)],
+      [hotel ? "Check-in" : transfer ? "Pick-up" : "Date", transfer && b.pickupTime ? `${formatDateOnly(b.startDate)} at ${b.pickupTime}` : formatDateOnly(b.startDate)],
+      ["Flight", transfer ? b.flightNumber : null],
+      ["Vehicle", transfer ? b.vehicleName : null],
+      ["Luggage", transfer && b.luggage ? b.luggage : null],
+      ["Return", transfer && b.returnDate ? `${formatDateOnly(b.returnDate)} at ${b.returnTime ?? ""}` : null],
       ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
       ["Nights", b.nights],
       ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],

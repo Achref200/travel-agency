@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/server/audit";
 import { businessToday, checkStay, formatDateOnly, parseDateOnly } from "@/server/availability";
-import { getCatalogHotel, getCatalogTour, ROOM_CAPACITY } from "@/server/catalog";
+import { getCatalogHotel, getCatalogRoute, getCatalogTour, listCatalogVehicles, ROOM_CAPACITY } from "@/server/catalog";
 import { bookingReference } from "@/server/codes";
 import { DomainError, lockPartner, TX_OPTIONS, withUniqueCode } from "@/server/db";
 import { sendEmail } from "@/server/email/send";
@@ -63,6 +63,25 @@ export const bookingRequestSchema = z.discriminatedUnion("productType", [
     ...common,
   }),
   z.object({ productType: z.literal("TOUR"), ...common }),
+  z.object({
+    productType: z.literal("TRANSFER"),
+    /** Vehicle slug from the fleet. */
+    vehicle: z.string().trim().min(1).max(191),
+    pickupTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Choose a pick-up time"),
+    flightNumber: z
+      .string()
+      .trim()
+      .max(20)
+      .optional()
+      .transform((v) => v?.toUpperCase() || null),
+    luggage: z.coerce.number().int().min(0).max(40).default(0),
+    returnDate: optionalText(10),
+    returnTime: z
+      .string()
+      .optional()
+      .transform((v) => v || null),
+    ...common,
+  }),
 ]);
 
 export type BookingRequestInput = z.input<typeof bookingRequestSchema>;
@@ -79,6 +98,8 @@ export type Quote = {
   unitPriceCents: number;
   totalCents: number;
   currency: string;
+  /** Transfers only. */
+  transfer?: { vehicleName: string; returnDate: Date | null };
 };
 
 /** Price a request from the live catalogue. The client never sends a price. */
@@ -120,6 +141,8 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
     };
   }
 
+  if (data.productType === "TRANSFER") return quoteTransfer(data, startDate, today, windowDays, rules);
+
   const tour = await getCatalogTour(data.productSlug);
   if (!tour) throw new DomainError("not_found", "This experience is not available.");
   if (tour.priceCents <= 0) throw new DomainError("on_request", "This experience is priced on request — contact Marwen Travel.");
@@ -136,6 +159,53 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
     unitPriceCents: tour.priceCents,
     totalCents: tour.priceType === "group" ? tour.priceCents : tour.priceCents * people,
     currency: DEFAULT_CURRENCY,
+  };
+}
+
+type TransferInput = Extract<z.output<typeof bookingRequestSchema>, { productType: "TRANSFER" }>;
+
+/**
+ * Transfers: the route price is per vehicle, one way; a return doubles it.
+ * The vehicle must seat everyone and take the luggage. Both the outbound and
+ * the return day follow the same booking window and closed periods.
+ */
+async function quoteTransfer(data: TransferInput, startDate: Date, today: Date, windowDays: number, rules: Awaited<ReturnType<typeof getBookingRules>>["rules"]): Promise<Quote> {
+  const route = await getCatalogRoute(data.productSlug);
+  if (!route) throw new DomainError("not_found", "This route is not available.");
+  if (route.priceCents <= 0) throw new DomainError("on_request", "This route is priced on request — contact Marwen Travel.");
+  const vehicle = (await listCatalogVehicles()).find((v) => v.slug === data.vehicle);
+  if (!vehicle) throw new DomainError("not_found", "Choose a vehicle from the fleet.");
+
+  const people = data.adults + data.children;
+  if (people > vehicle.passengers) {
+    throw new DomainError("capacity", `The ${vehicle.name} seats ${vehicle.passengers}. Choose a larger vehicle for ${people} passengers.`);
+  }
+  if (data.luggage > vehicle.luggage) {
+    throw new DomainError("capacity", `The ${vehicle.name} takes ${vehicle.luggage} bags. Choose a larger vehicle for ${data.luggage} bags.`);
+  }
+
+  let returnDate: Date | null = null;
+  if (data.returnDate) {
+    returnDate = parseDateOnly(data.returnDate);
+    if (!returnDate || !data.returnTime) throw new DomainError("invalid_date", "Choose the return date and time, or remove the return.");
+    if (returnDate < startDate) throw new DomainError("invalid_range", "The return must be after the outbound transfer.");
+    const back = checkStay({ start: returnDate, today, windowDays, rules });
+    if (!back.ok) throw new DomainError(back.code, `Return: ${back.message}`);
+  }
+
+  return {
+    productType: "TRANSFER",
+    productSlug: route.id,
+    productName: `${route.from} → ${route.to}`,
+    roomType: null,
+    rooms: 1,
+    startDate,
+    endDate: null,
+    nights: null,
+    unitPriceCents: route.priceCents,
+    totalCents: route.priceCents * (returnDate ? 2 : 1),
+    currency: DEFAULT_CURRENCY,
+    transfer: { vehicleName: vehicle.name, returnDate },
   };
 }
 
@@ -179,6 +249,16 @@ export async function requestBooking(actor: Actor, input: BookingRequestInput) {
           leadGuestPhone: data.leadGuestPhone,
           guestNames: data.guestNames,
           notes: data.notes,
+          ...(data.productType === "TRANSFER"
+            ? {
+                pickupTime: data.pickupTime,
+                flightNumber: data.flightNumber,
+                luggage: data.luggage,
+                vehicleName: q.transfer!.vehicleName,
+                returnDate: q.transfer!.returnDate,
+                returnTime: q.transfer!.returnDate ? data.returnTime : null,
+              }
+            : {}),
           unitPriceCents: q.unitPriceCents,
           quotedCents: q.totalCents,
           currency: q.currency,

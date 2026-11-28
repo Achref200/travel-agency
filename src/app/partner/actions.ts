@@ -76,6 +76,26 @@ export async function setPasswordAction(_: ActionResult | null, form: FormData):
 
 function bookingInput(form: FormData) {
   const productType = formText(form, "productType");
+  if (productType === "TRANSFER") {
+    const withReturn = formText(form, "withReturn") === "1";
+    return {
+      productType: "TRANSFER" as const,
+      productSlug: formText(form, "productSlug"),
+      vehicle: formText(form, "vehicle"),
+      startDate: formText(form, "startDate"),
+      pickupTime: formText(form, "pickupTime"),
+      flightNumber: formText(form, "flightNumber"),
+      luggage: formText(form, "luggage") || "0",
+      returnDate: withReturn ? formText(form, "returnDate") : "",
+      returnTime: withReturn ? formText(form, "returnTime") : "",
+      adults: formText(form, "adults") || "1",
+      children: formText(form, "children") || "0",
+      leadGuestName: formText(form, "leadGuestName"),
+      leadGuestPhone: formText(form, "leadGuestPhone"),
+      guestNames: formText(form, "guestNames"),
+      notes: formText(form, "notes"),
+    };
+  }
   return {
     productType: productType === "TOUR" ? ("TOUR" as const) : ("HOTEL" as const),
     productSlug: formText(form, "productSlug"),
@@ -92,14 +112,17 @@ function bookingInput(form: FormData) {
   };
 }
 
-export type QuotePreview = { ok: true; total: string; nights: number | null; unit: string } | { ok: false; error: string };
+export type QuotePreview = { ok: true; total: string; nights: number | null; unit: string; note?: string } | { ok: false; error: string };
 
 /** Live price shown while the partner fills the form. Same code path as the real request. */
 export async function previewQuoteAction(form: FormData): Promise<QuotePreview> {
   await requirePartner();
   try {
     const q = await quote(bookingInput(form));
-    return { ok: true, total: formatMoney(q.totalCents, q.currency), nights: q.nights, unit: formatMoney(q.unitPriceCents, q.currency) };
+    const unit = formatMoney(q.unitPriceCents, q.currency);
+    // The breakdown is described by the same quote that produced the total, never by client state.
+    const note = q.transfer ? (q.transfer.returnDate ? `Return trip, 2 × ${unit}` : "One way, per vehicle") : undefined;
+    return { ok: true, total: formatMoney(q.totalCents, q.currency), nights: q.nights, unit, note };
   } catch (error) {
     if (error instanceof DomainError) return { ok: false, error: error.message };
     return { ok: false, error: "Complete the dates and guests to see the price." };

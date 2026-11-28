@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/app/forms";
 import { Details, PageHeader, Panel, StatusBadge, VOUCHER_STATUS } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
-import { formatDateOnly } from "@/server/availability";
+import { PRODUCT_LABEL, scheduleRows } from "@/server/booking-schedule";
 import { requireBackOffice } from "@/server/auth/session";
 import { lookupVoucher } from "@/server/vouchers/vouchers";
 import { redeemVoucherAction } from "../../platform-actions";
@@ -65,10 +65,9 @@ export default async function VerifyVoucherPage({ searchParams }: { searchParams
           items={[
             ["Lead guest", <span key="g" className="text-lg font-semibold">{b.leadGuestName}</span>],
             ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],
-            [b.productType === "HOTEL" ? "Hotel" : "Experience", b.productName],
+            [PRODUCT_LABEL[b.productType], b.productName],
             ["Room", b.roomType ? `${ROOM_LABELS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
-            [b.productType === "HOTEL" ? "Check-in" : "Date", formatDateOnly(b.startDate)],
-            ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
+            ...scheduleRows(b),
             ["Booked by", `${b.partner.companyName} (${b.partner.code})`],
             ["Voucher status", <StatusBadge key="s" map={VOUCHER_STATUS} status={voucher.status} />],
             ["Reservation", <Link key="r" href={`/admin/reservations/${b.reference}`} className="underline-offset-4 hover:underline">{b.reference}</Link>],

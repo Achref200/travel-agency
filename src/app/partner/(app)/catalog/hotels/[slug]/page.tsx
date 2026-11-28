@@ -36,7 +36,7 @@ export default async function PartnerHotelPage({ params }: { params: Promise<{ s
 
   return (
     <>
-      <Link href="/partner/catalog" className="mb-5 inline-flex items-center gap-1 text-sm text-ink underline-offset-4 hover:underline">
+      <Link href="/partner/catalog/hotels" className="mb-5 inline-flex items-center gap-1 text-sm text-ink underline-offset-4 hover:underline">
         <ChevronLeft className="size-4" aria-hidden /> All hotels
       </Link>
 
