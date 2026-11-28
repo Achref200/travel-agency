@@ -26,8 +26,18 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
 | URL | localhost:3000 | staging.marwentravel.com | marwentravel.com |
 | Branch | any | `staging` | `main` |
 | Database | `.localdb` (port 3307) | its **own** MySQL database | production MySQL |
-| Email | logged only (Admin → Sent emails) | logged only, or provider with a test sender | provider (Resend/Postmark) |
+| Email | logged only (Admin → Sent emails) | Hostinger SMTP (`no-reply@`) — test accounts only | Hostinger SMTP (`no-reply@`) |
 | Indexing | — | must be `noindex` + password-protected (hPanel) | indexed |
+
+## Hostinger app settings (both apps)
+
+| Setting | Value |
+| --- | --- |
+| Node.js version | **22.x** (`engines` and `.nvmrc` say the same; Node 20 is end-of-life) |
+| Install | `npm ci` (default) |
+| Build command | `npm run build` → `next build --webpack`. Turbopack's PostCSS worker cannot start on Hostinger's builder (deploy of `22f72a4` failed that way); webpack runs PostCSS in-process. |
+| Start command | `npm start` |
+| Output | Next.js (managed by Hostinger) |
 
 ### Setting up pre-prod (once)
 
@@ -35,7 +45,10 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
    connected to this repository, branch **`staging`**.
 2. Create a separate MySQL database for it. Never point pre-prod at production data.
 3. Set its environment variables (below) — its own `VOUCHER_SECRET`,
-   `NEXT_PUBLIC_SITE_URL=https://staging.marwentravel.com`, no `RESEND_API_KEY`.
+   `NEXT_PUBLIC_SITE_URL=https://staging.marwentravel.com`, and the same
+   `SMTP_*` mailbox as production so testers receive real verification and
+   set-password emails. Its database only ever holds test accounts, so no real
+   partner can be mailed from it.
 4. hPanel → Security → password-protect the staging site.
 5. From your machine (Remote MySQL allowed for your IP only):
    `DATABASE_URL=<staging url> npx prisma migrate deploy`, then
@@ -54,11 +67,36 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin only (`db:seed`). Remove `ADMIN_PASSWORD` after the first sign-in. |
 | `SEED_SECRET` | Optional bearer token for `POST /api/seed`. |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Images. Secrets never `NEXT_PUBLIC_`. |
-| `RESEND_API_KEY`, `NOTIFICATION_EMAIL_FROM` | Transactional email. Requires SPF, DKIM and DMARC records on `marwentravel.com`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Transactional email through a Hostinger mailbox: `smtp.hostinger.com`, `465`, `no-reply@marwentravel.com`, its password, `Marwen Travel <no-reply@marwentravel.com>`. Replies go to `contact@` (Reply-To). Without them, emails are only logged (Admin → Sent emails). |
+| `RESEND_API_KEY` | Optional alternative transport, used only when `SMTP_*` is unset. |
 | `WHATSAPP_*` | Optional alerts for legacy website leads. |
 
 `ADMIN_SESSION_SECRET` is **no longer used** (sessions are stored server-side
 and revocable). Delete it from hPanel after the go-live below.
+
+## Email on Hostinger (once)
+
+1. hPanel → Emails → create the mailbox **`no-reply@marwentravel.com`** (sending only) and keep **`contact@marwentravel.com`** for people.
+2. hPanel → Emails → DNS: confirm **SPF**, **DKIM** and **DMARC** are green for `marwentravel.com` (Hostinger adds them for its own mail; without them messages land in spam).
+3. On `contact@`, turn on the **auto-reply** for human mail ("We received your message, the Istanbul desk replies within the hour").
+4. Set the `SMTP_*` variables above on both apps, redeploy, then from **Admin → Sent emails** check the next message shows **Sent**.
+
+What the app sends: email verification, application decisions, set-password links (credentials are **never** emailed — accounts are activated through single-use links), reservation decisions with the voucher PDF, and operational alerts to `contact@`.
+
+## Images (Cloudinary) — hardening checklist (once)
+
+The code only signs uploads server-side and never uses fetch delivery. In the Cloudinary console:
+
+- [ ] Settings → Upload → delete any **unsigned** upload preset.
+- [ ] Settings → Security → **Restricted media types**: tick *Fetched URL* (closes the open-proxy route).
+- [ ] Settings → Security → enable **Strict transformations** if you only use the sizes the site requests.
+- [ ] Remove `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` from hPanel if it exists.
+
+## Release to production (the order)
+
+1. **Hotfix first** (independent of the platform): merge PR #2 (`hotfix/build-and-security` — Next security update, webpack build, Node 22). Close PR #1 (an old automated fix from July that would delete current files).
+2. **Pre-prod**: push the platform to `staging`, set up the staging app (above), migrate its database, and let Marwen test with the checklist below.
+3. **Go-live** (once Marwen approves): the one-time steps below, in order.
 
 ## Going live with the partner platform (one time)
 

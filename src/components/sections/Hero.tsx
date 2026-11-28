@@ -45,7 +45,7 @@ export function Hero({ photos, hotelName }: { photos: HeroPhoto[]; hotelName?: s
         ))}
 
         {hotelName && (
-          <div className="hero-chip absolute bottom-[25%] end-[3%] flex items-center gap-3 rounded-2xl border border-white/70 bg-canvas/85 px-4 py-3 shadow-card backdrop-blur-md" style={{ "--delay": "900ms" } as React.CSSProperties}>
+          <div className="hero-chip absolute bottom-[25%] end-[3%] hidden min-[1400px]:flex items-center gap-3 rounded-2xl border border-white/70 bg-canvas/85 px-4 py-3 shadow-card backdrop-blur-md" style={{ "--delay": "900ms" } as React.CSSProperties}>
             <CircleCheck className="size-5 text-success" aria-hidden />
             <span className="text-start">
               <span className="block text-sm font-semibold text-ink">{t("cardConfirmed")}</span>
@@ -55,7 +55,7 @@ export function Hero({ photos, hotelName }: { photos: HeroPhoto[]; hotelName?: s
             </span>
           </div>
         )}
-        <div className="hero-chip absolute start-[4%] top-[48%] flex items-center gap-3 rounded-2xl border border-white/70 bg-canvas/85 px-4 py-3 shadow-card backdrop-blur-md" style={{ "--delay": "1150ms" } as React.CSSProperties}>
+        <div className="hero-chip absolute start-[4%] top-[48%] hidden min-[1400px]:flex items-center gap-3 rounded-2xl border border-white/70 bg-canvas/85 px-4 py-3 shadow-card backdrop-blur-md" style={{ "--delay": "1150ms" } as React.CSSProperties}>
           <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-white">
             <CarFront className="size-4" aria-hidden />
           </span>
