@@ -20,6 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
+// Reads the gallery from the database: render per request (no DATABASE_URL at build time).
+export const dynamic = "force-dynamic";
+
 /** Which of Marwen's gallery photographs stands for the city here (Galata). */
 const PHOTO_INDEX = 3;
 
