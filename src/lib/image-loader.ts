@@ -1,7 +1,7 @@
 /**
  * Custom Next.js image loader backed by Cloudinary.
  *
- * Configured globally via `next.config.ts` (`images.loaderFile`), so every
+ * Configured globally via `next.config.mjs` (`images.loaderFile`), so every
  * `<Image />` in the app is automatically optimised.
  *
  * Behaviour:

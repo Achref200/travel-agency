@@ -1,9 +1,15 @@
-import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-const nextConfig: NextConfig = {
+/**
+ * Plain JavaScript on purpose (not next.config.ts): Next reads it without
+ * compiling it first, so the build does not depend on the native SWC
+ * compiler loading on Hostinger's build machine. Types are kept via JSDoc.
+ *
+ * @type {import("next").NextConfig}
+ */
+const nextConfig = {
   images: {
     // All <Image /> requests are routed through the Cloudinary loader so that
     // remote assets are automatically resized, compressed (q_auto) and served
