@@ -368,8 +368,8 @@
       }
     },
     "form": {
-      "title": "Apply",
-      "intro": "We reply within two working days. Fields marked optional can be skipped.",
+      "title": "Apply in five minutes",
+      "intro": "We reply within two working days.",
       "fullName": "Your full name",
       "companyName": "Company name",
       "email": "Work email",
@@ -399,11 +399,31 @@
       "optional": "optional",
       "terms": "I confirm the information is accurate and accept that Marwen Travel may contact me about this application.",
       "submit": "Send application",
-      "submitting": "Sending…"
+      "submitting": "Sending…",
+      "requiredNote": "Every field is required except the optional details at the end.",
+      "optionalTitle": "Optional details",
+      "optionalHint": "They help us review your application faster."
     },
     "success": {
-      "title": "Check your inbox",
-      "body": "We sent a confirmation link to {email}. Your application reaches our team as soon as you click it."
+      "title": "Application sent",
+      "lead": "We sent an email to <b>{email}</b>. Open it to continue.",
+      "now": "Next step",
+      "steps": {
+        "confirm": {
+          "title": "Confirm your email",
+          "body": "Click the button in the email within 48 hours. Your application reaches our team only after this step."
+        },
+        "review": {
+          "title": "We review your application",
+          "body": "Our team checks your details, usually within two working days."
+        },
+        "access": {
+          "title": "You receive your access",
+          "body": "Once approved, you get an email to choose your password and open your partner space."
+        }
+      },
+      "noEmail": "No email after a few minutes? Check your spam folder. Sending the form again is safe — it never creates a second application.",
+      "again": "Use a different email"
     },
     "errors": {
       "generic": "The application could not be sent. Check the fields and try again.",
@@ -412,7 +432,12 @@
       "emailDomain": "This email domain cannot receive mail. Check the address.",
       "network": "We could not reach the server. Check your connection and send again — nothing was lost."
     },
-    "already": "Already a partner?"
+    "already": "Already a partner?",
+    "highlights": [
+      "Net partner rates on hotels and experiences",
+      "One prepaid balance, a statement both sides see",
+      "Single-use vouchers verified online"
+    ]
   },
   "Verify": {
     "verified": {

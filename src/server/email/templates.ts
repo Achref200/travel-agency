@@ -76,6 +76,46 @@ export function applicationVerifyEmail(to: string, name: string, link: string): 
   };
 }
 
+/** Someone applied again while an earlier application is still being reviewed. */
+export function applicationAlreadyPendingEmail(to: string, name: string, receivedAt: Date): OutgoingEmail {
+  const received = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Europe/Istanbul" }).format(receivedAt);
+  return {
+    to,
+    subject: `Your ${siteConfig.name} application is already being reviewed`,
+    template: "application.already_pending",
+    content: {
+      preheader: "No need to apply again — your application is with our team.",
+      heading: "Your application is already with our team",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: `We received a new application form for this address, but your application from ${received} is still being reviewed. There is nothing more to do: we will email you as soon as a decision is made, usually within two working days.` },
+        { type: "text", text: `Questions in the meantime? Reply to this email or write to ${siteConfig.contact.email}.` },
+      ],
+    },
+  };
+}
+
+/** Someone applied with an address that already has a partner account. */
+export function accountAlreadyExistsEmail(to: string, name: string): OutgoingEmail {
+  return {
+    to,
+    subject: `You already have a ${siteConfig.name} partner account`,
+    template: "application.account_exists",
+    content: {
+      preheader: "Sign in to your partner space — no new application needed.",
+      heading: "You already have a partner account",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: "We received a partner application for this email address, which already has an account. You do not need to apply again — sign in to your partner space:" },
+        { type: "button", label: "Sign in", href: absoluteUrl("/partner/login") },
+        { type: "text", text: "Forgotten your password? You can choose a new one here:" },
+        { type: "button", label: "Reset my password", href: absoluteUrl("/partner/forgot-password") },
+        { type: "note", text: "If you did not fill in this form, you can ignore this email. Nothing changed on your account." },
+      ],
+    },
+  };
+}
+
 export function applicationReceivedAdminEmail(app: {
   id: string;
   fullName: string;

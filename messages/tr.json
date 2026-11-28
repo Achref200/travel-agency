@@ -368,8 +368,8 @@
       }
     },
     "form": {
-      "title": "Başvuru",
-      "intro": "İki iş günü içinde yanıt veriyoruz. İsteğe bağlı alanları boş bırakabilirsiniz.",
+      "title": "Beş dakikada başvurun",
+      "intro": "İki iş günü içinde yanıt veriyoruz.",
       "fullName": "Adınız soyadınız",
       "companyName": "Şirket adı",
       "email": "İş e-postası",
@@ -399,11 +399,31 @@
       "optional": "isteğe bağlı",
       "terms": "Bilgilerin doğru olduğunu onaylıyor ve Marwen Travel'ın bu başvuru hakkında benimle iletişime geçmesini kabul ediyorum.",
       "submit": "Başvuruyu gönder",
-      "submitting": "Gönderiliyor…"
+      "submitting": "Gönderiliyor…",
+      "requiredNote": "Sondaki isteğe bağlı bilgiler dışında tüm alanlar zorunludur.",
+      "optionalTitle": "İsteğe bağlı bilgiler",
+      "optionalHint": "Başvurunuzu daha hızlı incelememize yardımcı olur."
     },
     "success": {
-      "title": "Gelen kutunuzu kontrol edin",
-      "body": "{email} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladığınızda başvurunuz ekibimize ulaşır."
+      "title": "Başvuru gönderildi",
+      "lead": "<b>{email}</b> adresine bir e-posta gönderdik. Devam etmek için açın.",
+      "now": "Sıradaki adım",
+      "steps": {
+        "confirm": {
+          "title": "E-postanızı doğrulayın",
+          "body": "E-postadaki düğmeye 48 saat içinde tıklayın. Başvurunuz ancak bu adımdan sonra ekibimize ulaşır."
+        },
+        "review": {
+          "title": "Başvurunuzu inceliyoruz",
+          "body": "Ekibimiz bilgilerinizi genellikle iki iş günü içinde kontrol eder."
+        },
+        "access": {
+          "title": "Erişiminizi alırsınız",
+          "body": "Onaylandığında, şifrenizi belirleyip iş ortağı alanınızı açmanız için bir e-posta alırsınız."
+        }
+      },
+      "noEmail": "Birkaç dakika içinde e-posta gelmedi mi? Spam klasörünü kontrol edin. Formu tekrar göndermek güvenlidir — asla ikinci bir başvuru oluşturmaz.",
+      "again": "Başka bir e-posta kullan"
     },
     "errors": {
       "generic": "Başvuru gönderilemedi. Alanları kontrol edip tekrar deneyin.",
@@ -412,7 +432,12 @@
       "emailDomain": "Bu e-posta alan adı posta alamıyor. Adresi kontrol edin.",
       "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar gönderin — hiçbir şey kaybolmadı."
     },
-    "already": "Zaten iş ortağı mısınız?"
+    "already": "Zaten iş ortağı mısınız?",
+    "highlights": [
+      "Oteller ve deneyimlerde net iş ortağı fiyatları",
+      "Tek bir ön ödemeli bakiye, iki tarafın da gördüğü ekstre",
+      "Çevrim içi doğrulanan tek kullanımlık voucherlar"
+    ]
   },
   "Verify": {
     "verified": {

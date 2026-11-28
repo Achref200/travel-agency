@@ -8,12 +8,15 @@ import { audit } from "@/server/audit";
 import { DomainError, TX_OPTIONS, withUniqueCode } from "@/server/db";
 import { sendEmail } from "@/server/email/send";
 import {
+  accountAlreadyExistsEmail,
+  applicationAlreadyPendingEmail,
   applicationReceivedAdminEmail,
   applicationRejectedEmail,
   applicationVerifyEmail,
   partnerWelcomeEmail,
 } from "@/server/email/templates";
 import { notifyAdmins } from "@/server/notifications";
+import { rateLimit } from "@/lib/rate-limit";
 import { assertCan, type Actor } from "@/server/auth/permissions";
 import { issueUserToken, passwordLink, tokenTtlHours } from "@/server/auth/tokens";
 
@@ -65,28 +68,59 @@ export async function emailDomainAcceptsMail(email: string): Promise<boolean> {
   }
 }
 
-export type SubmitResult = { ok: true } | { ok: false; field?: keyof ApplicationInput; error: string };
+/**
+ * What actually happened. Only ever told to the owner of the address, by
+ * email: the visitor on the page always sees the same "check your inbox"
+ * result, so the form cannot be used to find out who is a partner.
+ */
+export type SubmitOutcome =
+  | "verification_sent" // new application: confirmation link sent
+  | "verification_resent" // re-submitted before confirming: details refreshed, new link
+  | "already_pending" // confirmed application still under review: status email
+  | "account_exists" // address already has an account: sign-in / reset email
+  | "throttled" // status email already sent recently to this address: nothing sent
+  | "ignored"; // honeypot filled (bot)
+
+export type SubmitResult = { ok: true; outcome: SubmitOutcome } | { ok: false; field?: keyof ApplicationInput; error: string };
+
+/** At most a few status emails per address per hour: the form must not become a way to flood an inbox. */
+const statusEmailAllowed = (email: string) => rateLimit(`application-status:${email}`, 3, 60 * 60_000).ok;
 
 /**
- * Record an application and email a confirmation link. The response is the
- * same whether or not the email already has an account or a pending request,
- * so the form cannot be used to probe who is a partner.
+ * Business rules for a "become a partner" submission, case by case:
+ *  - bot (honeypot)                      → accept silently, store nothing;
+ *  - email domain cannot receive mail    → field error (the only visible refusal);
+ *  - address already has an account      → email: "you already have an account" + sign-in/reset links;
+ *  - confirmed application under review  → email: "already under review since <date>";
+ *  - unconfirmed application exists      → refresh it, send a new confirmation link;
+ *  - otherwise (incl. after a rejection) → new application, confirmation link.
  */
 export async function submitApplication(input: ApplicationInput, ip: string | null): Promise<SubmitResult> {
-  if (input.company_site) return { ok: true };
+  if (input.company_site) return { ok: true, outcome: "ignored" };
 
   if (!(await emailDomainAcceptsMail(input.email))) {
     return { ok: false, field: "email", error: "This email domain cannot receive mail. Check the address." };
   }
 
   const [existingUser, pending] = await Promise.all([
-    prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }),
+    prisma.user.findUnique({ where: { email: input.email }, select: { id: true, name: true } }),
     prisma.partnerApplication.findFirst({
       where: { email: input.email, status: { in: ["EMAIL_UNVERIFIED", "PENDING_REVIEW"] } },
       orderBy: { createdAt: "desc" },
     }),
   ]);
-  if (existingUser || pending?.status === "PENDING_REVIEW") return { ok: true };
+  if (existingUser) {
+    if (!statusEmailAllowed(input.email)) return { ok: true, outcome: "throttled" };
+    await sendEmail(accountAlreadyExistsEmail(input.email, existingUser.name));
+    await audit({ actor: null, action: "application.duplicate_account", entity: "User", entityId: existingUser.id, ip });
+    return { ok: true, outcome: "account_exists" };
+  }
+  if (pending?.status === "PENDING_REVIEW") {
+    if (!statusEmailAllowed(input.email)) return { ok: true, outcome: "throttled" };
+    await sendEmail(applicationAlreadyPendingEmail(input.email, pending.fullName, pending.createdAt));
+    await audit({ actor: null, action: "application.duplicate_pending", entity: "PartnerApplication", entityId: pending.id, ip });
+    return { ok: true, outcome: "already_pending" };
+  }
 
   const token = randomToken();
   const data = {
@@ -115,7 +149,7 @@ export async function submitApplication(input: ApplicationInput, ip: string | nu
   const link = absoluteUrl(`/${data.locale}/partners/verify?token=${encodeURIComponent(token)}`);
   await sendEmail(applicationVerifyEmail(application.email, application.fullName, link));
   await audit({ actor: null, action: "application.submitted", entity: "PartnerApplication", entityId: application.id, ip });
-  return { ok: true };
+  return { ok: true, outcome: pending ? "verification_resent" : "verification_sent" };
 }
 
 export type VerifyResult = "verified" | "already" | "invalid";

@@ -108,7 +108,8 @@ try {
     await visitor.check('input[name="acceptTerms"]');
     await shot(visitor, "apply-filled", true);
     await visitor.getByRole("button", { name: "Send application" }).click();
-    await expectText(visitor, "Check your inbox");
+    await expectText(visitor, "Application sent");
+    await expectText(visitor, applicant.email);
     await shot(visitor, "apply-sent");
   });
 

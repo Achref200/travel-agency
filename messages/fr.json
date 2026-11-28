@@ -368,8 +368,8 @@
       }
     },
     "form": {
-      "title": "Candidature",
-      "intro": "Nous répondons sous deux jours ouvrés. Les champs facultatifs peuvent être laissés vides.",
+      "title": "Candidature en cinq minutes",
+      "intro": "Nous répondons sous deux jours ouvrés.",
       "fullName": "Nom complet",
       "companyName": "Nom de la société",
       "email": "E-mail professionnel",
@@ -399,11 +399,31 @@
       "optional": "facultatif",
       "terms": "Je confirme l’exactitude de ces informations et j’accepte que Marwen Travel me contacte au sujet de cette candidature.",
       "submit": "Envoyer la candidature",
-      "submitting": "Envoi…"
+      "submitting": "Envoi…",
+      "requiredNote": "Tous les champs sont obligatoires, sauf les informations facultatives à la fin.",
+      "optionalTitle": "Informations facultatives",
+      "optionalHint": "Elles nous aident à examiner votre candidature plus vite."
     },
     "success": {
-      "title": "Consultez votre boîte mail",
-      "body": "Nous avons envoyé un lien de confirmation à {email}. Votre candidature parvient à notre équipe dès que vous cliquez dessus."
+      "title": "Candidature envoyée",
+      "lead": "Nous avons envoyé un e-mail à <b>{email}</b>. Ouvrez-le pour continuer.",
+      "now": "Étape suivante",
+      "steps": {
+        "confirm": {
+          "title": "Confirmez votre e-mail",
+          "body": "Cliquez sur le bouton de l’e-mail sous 48 heures. Votre candidature n’arrive à notre équipe qu’après cette étape."
+        },
+        "review": {
+          "title": "Nous examinons votre candidature",
+          "body": "Notre équipe vérifie vos informations, en général sous deux jours ouvrés."
+        },
+        "access": {
+          "title": "Vous recevez votre accès",
+          "body": "Une fois approuvé, vous recevez un e-mail pour choisir votre mot de passe et ouvrir votre espace partenaire."
+        }
+      },
+      "noEmail": "Pas d’e-mail après quelques minutes ? Vérifiez vos spams. Renvoyer le formulaire est sans risque — cela ne crée jamais une seconde candidature.",
+      "again": "Utiliser une autre adresse"
     },
     "errors": {
       "generic": "La candidature n’a pas pu être envoyée. Vérifiez les champs et réessayez.",
@@ -412,7 +432,12 @@
       "emailDomain": "Ce domaine ne peut pas recevoir d’e-mails. Vérifiez l’adresse.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion et renvoyez — rien n’a été perdu."
     },
-    "already": "Déjà partenaire ?"
+    "already": "Déjà partenaire ?",
+    "highlights": [
+      "Tarifs nets partenaires sur hôtels et expériences",
+      "Un solde prépayé, un relevé visible des deux côtés",
+      "Des vouchers à usage unique vérifiés en ligne"
+    ]
   },
   "Verify": {
     "verified": {

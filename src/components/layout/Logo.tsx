@@ -84,7 +84,9 @@ export function Logo({
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark className={cn("size-9 md:size-10 shrink-0", markClassName)} />
+      {/* The brand name is Latin: keep it left-to-right on Arabic pages too. */}
       <span
+        dir="ltr"
         className={cn(
           "font-bold leading-none tracking-tight",
           tone === "light" ? "text-canvas" : "text-ink",

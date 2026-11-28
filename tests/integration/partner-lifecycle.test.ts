@@ -42,7 +42,7 @@ describe("partner application → account", () => {
 
   it("goes from application to a working login, with a single-use password link", async () => {
     const email = "achref@voyages.test";
-    expect(await submitApplication(application(email), "203.0.113.9")).toEqual({ ok: true });
+    expect(await submitApplication(application(email), "203.0.113.9")).toEqual({ ok: true, outcome: "verification_sent" });
 
     const app = await prisma.partnerApplication.findFirstOrThrow({ where: { email } });
     expect(app.status).toBe("EMAIL_UNVERIFIED");
@@ -81,18 +81,54 @@ describe("partner application → account", () => {
     await expect(approveApplication(admin, app.id)).rejects.toThrow(/not waiting for review/);
   });
 
-  it("does not reveal existing accounts and does not duplicate applications", async () => {
+  it("an existing partner who applies again is told by email to sign in, not given a new application", async () => {
     const before = await prisma.partnerApplication.count();
-    expect(await submitApplication(application("achref@voyages.test"), null)).toEqual({ ok: true });
+    expect(await submitApplication(application("achref@voyages.test"), null)).toEqual({ ok: true, outcome: "account_exists" });
     expect(await prisma.partnerApplication.count()).toBe(before);
+    const mail = await prisma.emailLog.findFirstOrThrow({ where: { to: "achref@voyages.test", template: "application.account_exists" } });
+    expect(mail.previewHtml).toContain("/partner/login");
+    expect(mail.previewHtml).toContain("/partner/forgot-password");
   });
 
-  it("re-submitting before confirming refreshes the same request", async () => {
+  it("re-submitting before confirming refreshes the same request and sends a new link", async () => {
     await submitApplication(application("twice@voyages.test"), null);
-    await submitApplication({ ...application("twice@voyages.test"), city: "Tunis" }, null);
+    expect(await submitApplication({ ...application("twice@voyages.test"), city: "Tunis" }, null)).toEqual({ ok: true, outcome: "verification_resent" });
     const rows = await prisma.partnerApplication.findMany({ where: { email: "twice@voyages.test" } });
     expect(rows).toHaveLength(1);
     expect(rows[0].city).toBe("Tunis");
+    expect(await prisma.emailLog.count({ where: { to: "twice@voyages.test", template: "application.verify" } })).toBe(2);
+  });
+
+  it("applying again while under review sends a status email and changes nothing", async () => {
+    const email = "pending@voyages.test";
+    await submitApplication(application(email), null);
+    await verifyApplicationEmail(await linkFromLatestEmail(email, "application.verify", "token"));
+    const reviewed = await prisma.partnerApplication.findFirstOrThrow({ where: { email } });
+
+    expect(await submitApplication({ ...application(email), city: "Monastir" }, null)).toEqual({ ok: true, outcome: "already_pending" });
+    const after = await prisma.partnerApplication.findFirstOrThrow({ where: { email } });
+    expect(after).toMatchObject({ status: "PENDING_REVIEW", city: reviewed.city });
+    expect(await prisma.emailLog.count({ where: { to: email, template: "application.already_pending" } })).toBe(1);
+  });
+
+  it("does not let the form flood an inbox with status emails", async () => {
+    const email = "flood@voyages.test";
+    await submitApplication(application(email), null);
+    await verifyApplicationEmail(await linkFromLatestEmail(email, "application.verify", "token"));
+    const outcomes = [];
+    for (let i = 0; i < 5; i++) outcomes.push((await submitApplication(application(email), null)) as { outcome: string });
+    expect(outcomes.map((o) => o.outcome)).toEqual(["already_pending", "already_pending", "already_pending", "throttled", "throttled"]);
+    expect(await prisma.emailLog.count({ where: { to: email, template: "application.already_pending" } })).toBe(3);
+  });
+
+  it("a rejected applicant can apply again", async () => {
+    const email = "again@voyages.test";
+    await submitApplication(application(email), null);
+    await verifyApplicationEmail(await linkFromLatestEmail(email, "application.verify", "token"));
+    const first = await prisma.partnerApplication.findFirstOrThrow({ where: { email } });
+    await rejectApplication(admin, first.id, "Missing registration number");
+    expect(await submitApplication(application(email), null)).toEqual({ ok: true, outcome: "verification_sent" });
+    expect(await prisma.partnerApplication.count({ where: { email } })).toBe(2);
   });
 
   it("rejection with a reason emails the applicant once verified", async () => {
