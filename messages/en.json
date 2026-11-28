@@ -33,14 +33,22 @@
     "viewOnMap": "View on map",
     "backHome": "Back to home",
     "skipToContent": "Skip to content",
-    "currency": "EUR"
+    "currency": "EUR",
+    "offline": "You are offline. Forms cannot be sent until the connection is back.",
+    "backOnline": "Back online."
   },
   "Hero": {
     "title": "Istanbul, handled for your travellers",
     "subtitle": "Marwen Travel is the ground partner of travel agencies in Istanbul: hotels, experiences and private transfers at partner rates, confirmed by our team and delivered with a verified voucher.",
     "primary": "Become a partner",
     "secondary": "Partner sign in",
-    "note": "We work with travel agencies and tour operators. Travelling yourself? Ask your travel agent or write to us."
+    "note": "We work with travel agencies and tour operators. Travelling yourself? Ask your travel agent or write to us.",
+    "typeLead": "Partner rates on",
+    "typeWords": [
+      "hotels across Istanbul",
+      "guided experiences",
+      "private transfers"
+    ]
   },
   "Tours": {
     "eyebrow": "Curated experiences",
@@ -323,7 +331,8 @@
           "body": "Request a hotel or experience for your client. Once we confirm, a single-use voucher is issued."
         }
       }
-    }
+    },
+    "statement": "One balance for every booking. Rates that are always right. Vouchers that cannot be copied. And a team in Istanbul that confirms each reservation before your client travels."
   },
   "PartnerBox": {
     "title": "Available to partner agencies",
@@ -400,7 +409,8 @@
       "generic": "The application could not be sent. Check the fields and try again.",
       "rateLimited": "Too many attempts. Please wait a few minutes.",
       "field": "Check this field.",
-      "emailDomain": "This email domain cannot receive mail. Check the address."
+      "emailDomain": "This email domain cannot receive mail. Check the address.",
+      "network": "We could not reach the server. Check your connection and send again — nothing was lost."
     },
     "already": "Already a partner?"
   },

@@ -40,7 +40,11 @@ export function BookingRequestForm({
   const [quote, setQuote] = useState<QuotePreview | null>(null);
   const [pending, startTransition] = useTransition();
   const [revision, setRevision] = useState(0);
-  const firstRoom = rooms?.find((r) => r.available)?.value ?? "couple";
+  // Default to the smallest available room that fits the default 2 adults,
+  // so the form never opens in a state the server would refuse.
+  const DEFAULT_ADULTS = 2;
+  const firstRoom =
+    rooms?.find((r) => r.available && r.capacity >= DEFAULT_ADULTS)?.value ?? rooms?.find((r) => r.available)?.value ?? "couple";
 
   const ready = Boolean(hotel ? dates.start && dates.end : dates.start);
   // A price only means something for the current dates; with none chosen, show none.
@@ -60,7 +64,8 @@ export function BookingRequestForm({
   const bump = () => setRevision((r) => r + 1);
 
   return (
-    <ActionForm action={action} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    // Requesting is only possible once the server has priced this exact selection.
+    <ActionForm action={action} ready={Boolean(shown?.ok)} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div ref={formRef} className="min-w-0 space-y-10" onChange={bump}>
         <input type="hidden" name="productType" value={productType} />
         <input type="hidden" name="productSlug" value={productSlug} />
@@ -97,7 +102,7 @@ export function BookingRequestForm({
           )}
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Adults" name="adults">
-              <input name="adults" type="number" min={1} max={40} defaultValue={2} required className="input" />
+              <input name="adults" type="number" min={1} max={40} defaultValue={DEFAULT_ADULTS} required className="input" />
             </Field>
             <Field label="Children" name="children" hint="Under 12 years old.">
               <input name="children" type="number" min={0} max={20} defaultValue={0} className="input" />

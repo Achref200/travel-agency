@@ -33,14 +33,22 @@
     "viewOnMap": "Haritada gör",
     "backHome": "Ana sayfaya dön",
     "skipToContent": "İçeriğe geç",
-    "currency": "EUR"
+    "currency": "EUR",
+    "offline": "Çevrimdışısınız. Bağlantı gelene kadar formlar gönderilemez.",
+    "backOnline": "Tekrar çevrimiçisiniz."
   },
   "Hero": {
     "title": "İstanbul'da misafirleriniz emin ellerde",
     "subtitle": "Marwen Travel, seyahat acentelerinin İstanbul'daki yerel iş ortağıdır: oteller, deneyimler ve özel transferler iş ortağı fiyatlarıyla, ekibimiz tarafından onaylanır ve doğrulanmış bir voucher ile teslim edilir.",
     "primary": "İş ortağı olun",
     "secondary": "İş ortağı girişi",
-    "note": "Seyahat acenteleri ve tur operatörleriyle çalışıyoruz. Kendiniz mi seyahat ediyorsunuz? Acentenize danışın veya bize yazın."
+    "note": "Seyahat acenteleri ve tur operatörleriyle çalışıyoruz. Kendiniz mi seyahat ediyorsunuz? Acentenize danışın veya bize yazın.",
+    "typeLead": "İş ortağı fiyatlarıyla",
+    "typeWords": [
+      "İstanbul otelleri",
+      "rehberli deneyimler",
+      "özel transferler"
+    ]
   },
   "Tours": {
     "eyebrow": "Özenle seçilmiş deneyimler",
@@ -323,7 +331,8 @@
           "body": "Müşteriniz için otel veya deneyim talep edin. Onayımızla birlikte tek kullanımlık bir voucher düzenlenir."
         }
       }
-    }
+    },
+    "statement": "Her rezervasyon için tek bir bakiye. Her zaman doğru fiyatlar. Kopyalanamayan voucherlar. Ve müşteriniz yola çıkmadan önce her rezervasyonu teyit eden İstanbul'daki bir ekip."
   },
   "PartnerBox": {
     "title": "İş ortağı acentelere özel",
@@ -400,7 +409,8 @@
       "generic": "Başvuru gönderilemedi. Alanları kontrol edip tekrar deneyin.",
       "rateLimited": "Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyin.",
       "field": "Bu alanı kontrol edin.",
-      "emailDomain": "Bu e-posta alan adı posta alamıyor. Adresi kontrol edin."
+      "emailDomain": "Bu e-posta alan adı posta alamıyor. Adresi kontrol edin.",
+      "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar gönderin — hiçbir şey kaybolmadı."
     },
     "already": "Zaten iş ortağı mısınız?"
   },

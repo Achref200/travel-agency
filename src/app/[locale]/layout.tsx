@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsappFab } from "@/components/layout/WhatsappFab";
+import { Toaster } from "@/components/app/Toaster";
+import { NetworkStatus } from "@/components/app/NetworkStatus";
 import {
   JsonLd,
   organizationSchema,
@@ -111,6 +113,8 @@ export default async function LocaleLayout({
           </main>
           <Footer />
           <WhatsappFab label={tc("whatsapp")} />
+          <Toaster />
+          <NetworkStatus offline={tc("offline")} back={tc("backOnline")} />
         </NextIntlClientProvider>
       </body>
     </html>

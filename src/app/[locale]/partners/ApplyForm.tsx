@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { CircleCheck, Loader2 } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useFormValidity } from "@/components/app/use-form-validity";
 import { applyAction, type ApplyResult } from "./actions";
 
 const BUSINESS_TYPES = ["travel_agency", "tour_operator", "hotel", "corporate", "freelance", "other"] as const;
@@ -13,7 +15,16 @@ const VOLUMES = ["lt_5k", "5k_20k", "20k_50k", "gt_50k"] as const;
 export function ApplyForm() {
   const t = useTranslations("Partners");
   const locale = useLocale();
-  const [state, action] = useActionState<ApplyResult | null, FormData>(applyAction, null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const valid = useFormValidity(formRef);
+  const [state, action] = useActionState<ApplyResult | null, FormData>(async (prev, form) => {
+    try {
+      return await applyAction(prev, form);
+    } catch (error) {
+      unstable_rethrow(error);
+      return { ok: false, code: "network" };
+    }
+  }, null);
   const invalid = new Set(state && !state.ok ? state.fields ?? [] : []);
 
   if (state?.ok) {
@@ -32,7 +43,9 @@ export function ApplyForm() {
         ? t("errors.emailDomain")
         : state.code === "rate_limited"
           ? t("errors.rateLimited")
-          : t("errors.generic")
+          : state.code === "network"
+            ? t("errors.network")
+            : t("errors.generic")
       : null;
 
   const field = (name: string, label: string, control: ReactNode, opts: { optional?: boolean; hint?: string; wide?: boolean } = {}) => (
@@ -54,7 +67,7 @@ export function ApplyForm() {
   const aria = (name: string) => (invalid.has(name) ? { "aria-invalid": true as const } : {});
 
   return (
-    <form action={action} className="space-y-6" noValidate={false}>
+    <form ref={formRef} action={action} className="space-y-6">
       <input type="hidden" name="locale" value={locale} />
       {/* Honeypot: invisible to people, filled by bots. */}
       <input type="text" name="company_site" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
@@ -106,18 +119,19 @@ export function ApplyForm() {
         <span className={cn(invalid.has("acceptTerms") && "text-danger")}>{t("form.terms")}</span>
       </label>
 
-      <SubmitButton label={t("form.submit")} pending={t("form.submitting")} />
+      <SubmitButton label={t("form.submit")} pending={t("form.submitting")} disabled={!valid} />
     </form>
   );
 }
 
-function SubmitButton({ label, pending }: { label: string; pending: string }) {
+function SubmitButton({ label, pending, disabled }: { label: string; pending: string; disabled: boolean }) {
   const status = useFormStatus();
   return (
     <button
       type="submit"
-      disabled={status.pending}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand px-6 text-base font-medium text-white hover:bg-brand-hover disabled:opacity-50 sm:w-auto"
+      disabled={status.pending || disabled}
+      aria-busy={status.pending}
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand px-6 text-base font-medium text-white hover:bg-brand-hover disabled:pointer-events-none disabled:opacity-40 sm:w-auto"
     >
       {status.pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {status.pending ? pending : label}

@@ -7,7 +7,7 @@ import { applicationSchema, submitApplication, verifyApplicationEmail } from "@/
 
 export type ApplyResult =
   | { ok: true; email: string }
-  | { ok: false; code: "invalid" | "email_domain" | "rate_limited" | "server"; fields?: string[] };
+  | { ok: false; code: "invalid" | "email_domain" | "rate_limited" | "server" | "network"; fields?: string[] };
 
 const str = (form: FormData, key: string) => {
   const v = form.get(key);

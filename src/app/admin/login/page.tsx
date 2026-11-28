@@ -9,27 +9,33 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    setError(false);
+    setError(null);
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!res.ok) throw new Error("bad");
+      let res: Response;
+      try {
+        res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+      } catch {
+        throw new Error("We could not reach the server. Check your connection and try again.");
+      }
+      if (res.status === 429) throw new Error("Too many attempts. Wait a few minutes, then try again.");
+      if (!res.ok) throw new Error("That email and password do not match an active back-office account.");
       // Return to where sign-in was required (e.g. a scanned voucher), but
       // only within the back office — never to another site.
       const next = new URLSearchParams(window.location.search).get("next") ?? "";
       router.replace(/^\/admin(\/|$|\?)/.test(next) ? next : "/admin");
       router.refresh();
-    } catch {
-      setError(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign-in failed.");
       setLoading(false);
     }
   }
@@ -76,18 +82,19 @@ export default function AdminLoginPage() {
           </label>
 
           {error && (
-            <p className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
-              Invalid email or password.
+            <p role="alert" className="rounded-sm border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+              {error}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={loading}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-canvas transition-colors hover:bg-gold hover:text-ink disabled:opacity-60"
+            disabled={loading || !/^\S+@\S+\.\S+$/.test(email) || password.length === 0}
+            aria-busy={loading}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand text-base font-medium text-white transition-colors hover:bg-brand-hover disabled:pointer-events-none disabled:opacity-40"
           >
-            {loading && <Loader2 className="size-4 animate-spin" />}
-            Sign in
+            {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {loading ? "Signing in" : "Sign in"}
           </button>
         </form>
       </div>

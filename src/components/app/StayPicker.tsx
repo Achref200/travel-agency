@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { DayPicker, type DateRange } from "react-day-picker";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,24 @@ const classNames = {
 
 type Bounds = { first: string; last: string; blocked: string[] };
 
+const WIDE = "(min-width: 640px)";
+const subscribe = (onChange: () => void) => {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+/**
+ * Two months side by side on wide screens. The server snapshot is "narrow",
+ * so server HTML and the first client render match (no hydration mismatch);
+ * React then switches to two months after hydration if the screen is wide.
+ */
+const useWide = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
+
 /**
  * Calendar that only offers what the server will accept: nothing before
  * today, nothing past the booking window, no blackout night. The server
@@ -58,7 +77,7 @@ export function StayPicker({
   const first = toDay(bounds.first);
   const last = toDay(bounds.last);
   const blocked = bounds.blocked.map(toDay);
-  const months = typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches ? 2 : 1;
+  const months = useWide() ? 2 : 1;
 
   const common = {
     startMonth: first,

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Inter } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { Toaster } from "@/components/app/Toaster";
+import { NetworkStatus } from "@/components/app/NetworkStatus";
 import "../globals.css";
 
 const inter = Inter({
@@ -33,6 +34,7 @@ export default function AdminRootLayout({
       <body className="min-h-dvh bg-canvas text-ink antialiased">
         {children}
         <Toaster />
+        <NetworkStatus />
       </body>
     </html>
   );

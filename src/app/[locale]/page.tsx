@@ -5,6 +5,7 @@ import { getTours, getHotels, getFaqItems, getGalleryImages, getTestimonials } f
 import { localize } from "@/lib/utils";
 import { Hero } from "@/components/sections/Hero";
 import { OfferSection } from "@/components/sections/OfferSection";
+import { ScrollStatement } from "@/components/sections/ScrollStatement";
 import { HotelsSection } from "@/components/sections/HotelsSection";
 import { ToursSection } from "@/components/sections/ToursSection";
 import { HowItWorks } from "@/components/sections/HowItWorks";
@@ -59,6 +60,7 @@ export default async function HomePage({
     <>
       <Hero image={heroImage} imageAlt={heroAlt} />
       <OfferSection hotelCount={hotels.length} />
+      <ScrollStatement />
       <HotelsSection hotels={hotels} limit={6} />
       <ToursSection tours={tours} limit={3} />
       <HowItWorks />

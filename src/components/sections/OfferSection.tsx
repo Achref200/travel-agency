@@ -17,7 +17,7 @@ export function OfferSection({ hotelCount }: { hotelCount: number }) {
       <SectionHeading title={t("title")} />
       <ul className="mt-8 grid gap-4 md:grid-cols-3">
         {items.map(({ href, Icon, title, body }) => (
-          <li key={href}>
+          <li key={href} className="reveal">
             <Link href={href} className="flex h-full flex-col rounded-md border border-line p-6 transition-shadow hover:shadow-card">
               <Icon className="size-7 text-brand" aria-hidden strokeWidth={1.75} />
               <h3 className="mt-4 text-lg font-semibold text-ink">{title}</h3>

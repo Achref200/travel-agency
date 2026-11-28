@@ -25,6 +25,8 @@ import { renderVoucherPdf } from "@/server/vouchers/pdf";
 import { voucherUrl } from "@/server/vouchers/signature";
 import type { RoomType } from "@/data/hotels";
 
+const ROOM_NAMES: Record<string, string> = { single: "single", couple: "double", triple: "triple", quadruple: "quadruple" };
+
 /** Names as printed on passports (Latin script, accents allowed). */
 const personName = z
   .string()
@@ -99,7 +101,8 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
     if (unit <= 0) throw new DomainError("on_request", "This room type is priced on request — contact Marwen Travel.");
     const capacity = ROOM_CAPACITY[data.roomType] * data.rooms;
     if (data.adults + data.children > capacity) {
-      throw new DomainError("capacity", `${data.rooms} ${data.roomType} room${data.rooms > 1 ? "s" : ""} sleep${data.rooms > 1 ? "" : "s"} at most ${capacity} guests.`);
+      const rooms = `${data.rooms} ${ROOM_NAMES[data.roomType]} room${data.rooms > 1 ? "s" : ""}`;
+      throw new DomainError("capacity", `${rooms} ${data.rooms > 1 ? "sleep" : "sleeps"} at most ${capacity} guest${capacity > 1 ? "s" : ""}. Choose a larger room or add a room.`);
     }
     const nights = stay.nights!;
     return {

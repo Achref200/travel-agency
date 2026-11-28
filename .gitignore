@@ -56,3 +56,4 @@ next-env.d.ts
 
 # project-local MariaDB data directory (npm run db:local)
 /.localdb/
+/tests/e2e/screenshots/

@@ -33,14 +33,22 @@
     "viewOnMap": "Voir sur la carte",
     "backHome": "Retour à l'accueil",
     "skipToContent": "Aller au contenu",
-    "currency": "EUR"
+    "currency": "EUR",
+    "offline": "Vous êtes hors ligne. Les formulaires ne peuvent pas être envoyés avant le retour de la connexion.",
+    "backOnline": "Connexion rétablie."
   },
   "Hero": {
     "title": "Istanbul, prise en charge pour vos voyageurs",
     "subtitle": "Marwen Travel est le partenaire terrain des agences de voyages à Istanbul : hôtels, expériences et transferts privés à tarifs partenaires, confirmés par notre équipe et remis avec un voucher vérifié.",
     "primary": "Devenir partenaire",
     "secondary": "Espace partenaire",
-    "note": "Nous travaillons avec les agences de voyages et les tour-opérateurs. Vous voyagez vous-même ? Adressez-vous à votre agence ou écrivez-nous."
+    "note": "Nous travaillons avec les agences de voyages et les tour-opérateurs. Vous voyagez vous-même ? Adressez-vous à votre agence ou écrivez-nous.",
+    "typeLead": "Tarifs partenaires sur",
+    "typeWords": [
+      "les hôtels d’Istanbul",
+      "les expériences guidées",
+      "les transferts privés"
+    ]
   },
   "Tours": {
     "eyebrow": "Expériences soignées",
@@ -323,7 +331,8 @@
           "body": "Demandez un hôtel ou une expérience pour votre client. Dès notre confirmation, un voucher à usage unique est émis."
         }
       }
-    }
+    },
+    "statement": "Un seul solde pour chaque réservation. Des tarifs toujours justes. Des vouchers impossibles à copier. Et une équipe à Istanbul qui confirme chaque réservation avant le départ de votre client."
   },
   "PartnerBox": {
     "title": "Réservé aux agences partenaires",
@@ -400,7 +409,8 @@
       "generic": "La candidature n’a pas pu être envoyée. Vérifiez les champs et réessayez.",
       "rateLimited": "Trop de tentatives. Patientez quelques minutes.",
       "field": "Vérifiez ce champ.",
-      "emailDomain": "Ce domaine ne peut pas recevoir d’e-mails. Vérifiez l’adresse."
+      "emailDomain": "Ce domaine ne peut pas recevoir d’e-mails. Vérifiez l’adresse.",
+      "network": "Impossible de joindre le serveur. Vérifiez votre connexion et renvoyez — rien n’a été perdu."
     },
     "already": "Déjà partenaire ?"
   },
