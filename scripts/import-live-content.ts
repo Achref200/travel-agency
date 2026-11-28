@@ -379,26 +379,27 @@ async function main() {
     await tx.teamMember.deleteMany();
     await tx.milestone.deleteMany();
 
-    for (const h of hotelRows as Record<string, unknown>[]) {
-      await tx.hotel.create({
-        data: {
-          slug: String(h.slug),
-          name: json(h.name),
-          location: String(h.location ?? ""),
-          description: json(h.description),
-          image: String(h.image),
-          images: json(h.images ?? []),
-          ...(h.address ? { address: json(h.address) } : {}),
-          amenities: json(h.amenities ?? []),
-          priceSingle: Number(h.priceSingle ?? 0),
-          priceCouple: Number(h.priceCouple ?? 0),
-          priceTriple: Number(h.priceTriple ?? 0),
-          priceQuadruple: Number(h.priceQuadruple ?? 0),
-          stars: Number(h.stars ?? 0),
-          order: Number(h.order),
-        },
-      });
-    }
+    // One bulk insert, like the other tables. create() would read every row
+    // back (a large reply per hotel); over a slow or fragile link to a remote
+    // database that is the step that breaks, and it is 21 round trips instead of 1.
+    await tx.hotel.createMany({
+      data: (hotelRows as Record<string, unknown>[]).map((h) => ({
+        slug: String(h.slug),
+        name: json(h.name),
+        location: String(h.location ?? ""),
+        description: json(h.description),
+        image: String(h.image),
+        images: json(h.images ?? []),
+        ...(h.address ? { address: json(h.address) } : {}),
+        amenities: json(h.amenities ?? []),
+        priceSingle: Number(h.priceSingle ?? 0),
+        priceCouple: Number(h.priceCouple ?? 0),
+        priceTriple: Number(h.priceTriple ?? 0),
+        priceQuadruple: Number(h.priceQuadruple ?? 0),
+        stars: Number(h.stars ?? 0),
+        order: Number(h.order),
+      })),
+    });
     await tx.tour.createMany({ data: tourRows.map((t) => ({ ...t, title: json(t.title), summary: json(t.summary), description: json(t.description), category: json(t.category), highlights: json(t.highlights) })) });
     await tx.faqItem.createMany({ data: faq.map((f) => ({ ...f, question: json(f.question), answer: json(f.answer) })) });
     await tx.route.createMany({ data: routes });
