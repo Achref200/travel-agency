@@ -11,7 +11,7 @@ import type { Balance } from "@/server/ledger";
 export function BalanceTicket({ balance, partnerLabel }: { balance: Balance; partnerLabel?: string }) {
   const m = (c: number) => formatMoney(c, balance.currency);
   return (
-    <section aria-label="Balance" className="@container relative overflow-hidden rounded-md bg-sea text-canvas">
+    <section aria-label="Balance" className="@container relative overflow-hidden rounded-md bg-sea text-white">
       <div className="grid gap-px @2xl:grid-cols-[1fr_auto_1fr_auto_1.15fr]">
         <Figure label="Balance" value={m(balance.balanceCents)} note={`${m(balance.depositedCents)} deposited in total`} />
         <Operator symbol="−" />
@@ -25,7 +25,7 @@ export function BalanceTicket({ balance, partnerLabel }: { balance: Balance; par
           <p className={`mt-1 text-3xl font-semibold tabular-nums tracking-tight ${balance.availableCents <= 0 ? "text-gold" : ""}`}>
             {m(balance.availableCents)}
           </p>
-          <p className="mt-2 text-xs text-canvas/60">{partnerLabel ?? `${m(balance.spentCents)} spent on confirmed reservations`}</p>
+          <p className="mt-2 text-xs text-white/60">{partnerLabel ?? `${m(balance.spentCents)} spent on confirmed reservations`}</p>
         </div>
       </div>
     </section>
@@ -35,16 +35,16 @@ export function BalanceTicket({ balance, partnerLabel }: { balance: Balance; par
 function Figure({ label, value, note }: { label: string; value: string; note: string }) {
   return (
     <div className="px-6 py-6">
-      <p className="text-sm text-canvas/70">{label}</p>
+      <p className="text-sm text-white/70">{label}</p>
       <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight">{value}</p>
-      <p className="mt-2 text-xs text-canvas/50">{note}</p>
+      <p className="mt-2 text-xs text-white/50">{note}</p>
     </div>
   );
 }
 
 function Operator({ symbol }: { symbol: string }) {
   return (
-    <div aria-hidden className="hidden items-center px-1 text-2xl font-light text-canvas/40 @2xl:flex">
+    <div aria-hidden className="hidden items-center px-1 text-2xl font-light text-white/40 @2xl:flex">
       {symbol}
     </div>
   );

@@ -54,3 +54,33 @@ export function MenuLabel({ children }: { children: ReactNode }) {
 export function MenuSeparator() {
   return <DropdownMenu.Separator className="my-1.5 h-px bg-line-soft" />;
 }
+
+/** A nested menu (e.g. Appearance → Light / Dark / Device). */
+export function MenuSub({ label, icon, children }: { label: ReactNode; icon?: ReactNode; children: ReactNode }) {
+  return (
+    <DropdownMenu.Sub>
+      <DropdownMenu.SubTrigger className={cn(item, "data-[state=open]:bg-soft")}>
+        {icon}
+        <span className="flex-1">{label}</span>
+        <span aria-hidden className="text-muted rtl:rotate-180">›</span>
+      </DropdownMenu.SubTrigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.SubContent sideOffset={6} className="menu-pop z-50 min-w-48 rounded-md border border-line bg-surface p-1.5 shadow-card">
+          {children}
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Sub>
+  );
+}
+
+/** A choice in a set (theme, language): the current one carries a check. */
+export function MenuChoice({ children, checked, onSelect }: { children: ReactNode; checked: boolean; onSelect: () => void }) {
+  return (
+    <DropdownMenu.Item onSelect={onSelect} className={item} aria-checked={checked} role="menuitemradio">
+      <span aria-hidden className={cn("inline-flex size-4 items-center justify-center text-brand", !checked && "invisible")}>
+        ✓
+      </span>
+      {children}
+    </DropdownMenu.Item>
+  );
+}

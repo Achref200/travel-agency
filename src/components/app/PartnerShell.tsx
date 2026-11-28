@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BedDouble, BookOpenCheck, CarFront, Compass, LayoutDashboard, Phone, ReceiptText, UserRound } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { AppShell } from "@/components/app/shell/AppShell";
+import { AppShell, type PanelTheme } from "@/components/app/shell/AppShell";
 import type { NavSection } from "@/components/app/shell/Sidebar";
 
 /** Partner space frame: book first, then the partner's own records. */
@@ -15,7 +15,7 @@ export function PartnerShell({
   pending,
   children,
 }: {
-  user: { name: string; email: string };
+  user: { name: string; email: string; theme: PanelTheme; locale: string };
   company: string;
   code: string;
   pending: number;
@@ -57,7 +57,7 @@ export function PartnerShell({
         </Link>
       }
       sections={sections}
-      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}` }}
+      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}`, theme: user.theme, locale: user.locale }}
       profileLinks={[
         { href: "/partner/profile", label: "Profile and security" },
         { href: "/partner/statement", label: "Statement" },

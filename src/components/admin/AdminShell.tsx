@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { resources } from "@/lib/admin/resources";
 import { siteConfig } from "@/config/site";
-import { AppShell } from "@/components/app/shell/AppShell";
+import { AppShell, type PanelTheme } from "@/components/app/shell/AppShell";
 import type { NavSection } from "@/components/app/shell/Sidebar";
 
 const CONTENT_ICONS: Record<string, NavSection["items"][number]["icon"]> = {
@@ -51,7 +51,7 @@ export function AdminShell({
   counts,
   children,
 }: {
-  user: { name: string; email: string; role: string };
+  user: { name: string; email: string; role: string; theme: PanelTheme; locale: string };
   permissions: readonly string[];
   counts: AdminCounts;
   children: ReactNode;
@@ -125,7 +125,7 @@ export function AdminShell({
         </Link>
       }
       sections={sections}
-      user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff" }}
+      user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff", theme: user.theme, locale: user.locale }}
       profileLinks={[
         { href: "/admin/notifications", label: "All notifications" },
         ...(can("team.manage") ? [{ href: "/admin/team", label: "Team" }] : []),

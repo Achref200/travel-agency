@@ -38,7 +38,7 @@ export function NetworkStatus({
 
   if (online) return null;
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-md bg-ink px-4 py-3 text-sm text-white shadow-card">
+    <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-md bg-ink px-4 py-3 text-sm text-canvas shadow-card">
       <WifiOff className="size-4 shrink-0" aria-hidden />
       {offline}
     </div>

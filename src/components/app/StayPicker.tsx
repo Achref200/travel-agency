@@ -30,8 +30,8 @@ const classNames = {
     "mx-auto inline-flex size-10 items-center justify-center rounded-full text-sm text-ink hover:border hover:border-ink disabled:pointer-events-none",
   today: "font-bold",
   selected: "",
-  range_start: "rounded-s-full bg-strong [&>button]:bg-ink [&>button]:text-white",
-  range_end: "rounded-e-full bg-strong [&>button]:bg-ink [&>button]:text-white",
+  range_start: "rounded-s-full bg-strong [&>button]:bg-ink [&>button]:text-canvas",
+  range_end: "rounded-e-full bg-strong [&>button]:bg-ink [&>button]:text-canvas",
   range_middle: "bg-strong",
   disabled: "[&>button]:text-faint [&>button]:line-through [&>button]:decoration-faint/60",
   outside: "invisible",
@@ -96,7 +96,7 @@ export function StayPicker({
         selected={value.start ? toDay(value.start) : undefined}
         onSelect={(d) => onChange({ start: d ? toIso(d) : "", end: "" })}
         disabled={[{ before: first }, { after: last }, ...blocked]}
-        modifiersClassNames={{ selected: "[&>button]:bg-ink [&>button]:text-white" }}
+        modifiersClassNames={{ selected: "[&>button]:bg-ink [&>button]:text-canvas" }}
       />
     );
   }

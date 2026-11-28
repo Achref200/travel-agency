@@ -478,3 +478,63 @@
 @keyframes marquee { to { transform: translateX(-100%); } }
 @keyframes marquee-rtl { to { transform: translateX(100%); } }
 @keyframes story-in { from { opacity: 0.55; transform: scale(0.92) translateY(28px); } }
+
+/* --------------------------------------------------------------------------
+   Panel theme (admin and partner spaces only). The person picks light, dark
+   or "follow the device" in the profile menu; AppShell sets
+   data-panel-theme on its root and on <html> (so menus, sheets and dialogs
+   rendered in portals follow). Dark is derived from the logo navy: deep navy
+   surfaces, a lighter navy for primary actions, the same gold.
+   -------------------------------------------------------------------------- */
+[data-panel-theme="dark"] {
+  --color-canvas: #0a0f1d;
+  --color-surface: #10172a;
+  --color-soft: #141c31;
+  --color-strong: #1c2541;
+  --color-ink: #eef1f7;
+  --color-body: #c9cfdc;
+  --color-muted: #959db2;
+  --color-faint: #6f788f;
+  --color-line: #262f4a;
+  --color-line-soft: #1d253b;
+  --color-line-strong: #3b4667;
+  --color-brand: #34487d;
+  --color-brand-hover: #40568f;
+  --color-brand-soft: #19223b;
+  --color-gold-deep: #e2c27a;
+  --color-gold-soft: #2b2516;
+  --color-success: #4cc38a;
+  --color-danger: #ff6b57;
+  --color-danger-hover: #ff8370;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --color-sea: #172140;
+  --color-sea-deep: #0d1427;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  [data-panel-theme="system"] {
+    --color-canvas: #0a0f1d;
+    --color-surface: #10172a;
+    --color-soft: #141c31;
+    --color-strong: #1c2541;
+    --color-ink: #eef1f7;
+    --color-body: #c9cfdc;
+    --color-muted: #959db2;
+    --color-faint: #6f788f;
+    --color-line: #262f4a;
+    --color-line-soft: #1d253b;
+    --color-line-strong: #3b4667;
+    --color-brand: #34487d;
+    --color-brand-hover: #40568f;
+    --color-brand-soft: #19223b;
+    --color-gold-deep: #e2c27a;
+    --color-gold-soft: #2b2516;
+    --color-success: #4cc38a;
+    --color-danger: #ff6b57;
+    --color-danger-hover: #ff8370;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+    --color-sea: #172140;
+  --color-sea-deep: #0d1427;
+  color-scheme: dark;
+  }
+}
