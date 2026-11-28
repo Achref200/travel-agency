@@ -1,65 +1,81 @@
 # Architecture
 
-Marwen Travel is moving from a public showcase with an admin CMS to a B2B
-platform: partners prepay a balance, book on behalf of their clients, and
-receive single-use vouchers once Marwen approves. This document fixes the
-target structure so each phase lands in the right place. Existing code moves
-into it only when a phase touches it — no big-bang reshuffle.
+Marwen Travel is a B2B platform. Travel agencies ("partners") prepay a
+balance, book Istanbul hotels and experiences for their clients, and receive
+single-use vouchers once Marwen's team confirms. The public site is a
+showcase that recruits partners; it shows no prices and takes no bookings.
 
 ## Surfaces
 
 | Surface | Path | Audience | Caching / indexing |
 | --- | --- | --- | --- |
-| Showcase | `src/app/[locale]` | Public, 4 locales | CDN-cached, indexable |
-| Partner space | `src/app/partner` | Role `PARTNER` | `no-store`, `noindex` |
-| Back office | `src/app/admin` | Role `ADMIN` | `no-store`, `noindex` |
-| API | `src/app/api` | Webhooks, uploads, public forms | `no-store` unless read-only |
+| Showcase | `src/app/[locale]` (en, fr, tr, ar) | Public | CDN-cached, indexable |
+| Partner application | `src/app/[locale]/partners` | Public | Indexable; confirmation page `noindex` |
+| Partner space | `src/app/partner` | `PARTNER` | `no-store`, `noindex` |
+| Back office | `src/app/admin` | `ADMIN`, `STAFF` | `no-store`, `noindex` |
+| Voucher QR target | `src/app/v/[code]` | Staff | `no-store`, `noindex` |
 
-The partner space is a path of the same app, not a second Hostinger app: a
-second app would double the MySQL connection pool against a low cap. A
-`partners.` subdomain can later be served from the same app by a host rewrite
-in `src/proxy.ts`.
+All surfaces are one Next.js app: a second Hostinger app would double the
+MySQL connection pool against a low cap. A `partners.` subdomain can later be
+served from this app by a host rewrite in `src/proxy.ts`.
+
+## Roles
+
+| Role | Can |
+| --- | --- |
+| `PARTNER` | Read the catalogue with partner rates, request and withdraw own reservations, read own statement and vouchers, edit own contact details |
+| `STAFF` | Decide reservations, redeem vouchers, read partner accounts, edit website content |
+| `ADMIN` | Everything staff can, plus: record money (deposits, withdrawals, adjustments, reversals), approve partners, booking rules, audit and email logs, team accounts |
+
+Defined once in `src/server/auth/permissions.ts`. Adding a role (e.g. a hotel
+manager who scans vouchers) is: add it to the Prisma `Role` enum, give it
+permissions there, add its login/home paths in `session.ts`.
 
 ## Layers
 
 ```
-src/app/**            thin: parse input (zod) → authorize → call a module → revalidate
-src/server/<domain>/  server-only business logic; the only code that writes to the DB
-src/lib/              framework-agnostic helpers (formatting, SEO, images)
-src/components/ui/    design-system primitives; feature components compose them
+src/app/**              thin: parse input → gate (requirePartner / requireBackOffice) → call a module → revalidate
+src/server/<module>     business logic; every protected function takes the acting user and calls assertCan
+src/lib/                framework-agnostic helpers (SEO, images, content cache, rate limit)
+src/components/app/     design-system kit for partner space + back office
+src/components/ui|sections|layout   public site, same tokens
 ```
-
-Planned domain modules under `src/server/`:
 
 | Module | Owns |
 | --- | --- |
-| `auth` | users, roles, DB-backed revocable sessions, password + set-password tokens, `can(actor, permission)` |
-| `partners` | applications (email-verified), approval/rejection, partner profile |
-| `ledger` | append-only entries in integer minor units; balance is derived, never stored |
-| `bookings` | partner booking lifecycle and availability rules (booking window, blackout periods) |
-| `vouchers` | issuance, PDF rendering on demand, atomic single-use redemption, revocation |
-| `notifications` | email (Resend), WhatsApp, in-app notifications |
-| `audit` | append-only record of who did what, used by every module above |
+| `auth/` | passwords (scrypt), DB sessions (hashed token, revocable), single-use set-password/reset tokens, permissions |
+| `partners/` | applications (MX check → email confirmation → review), partner accounts |
+| `team.ts` | admin/staff invitations, suspension (never self, never the last admin) |
+| `ledger.ts` | append-only entries in cents; balance = Σ entries; held = Σ pending quotes; statement + CSV |
+| `bookings.ts` | quote from the live catalogue, request (balance hold under a row lock), approve (charge + voucher, one transaction), reject, cancel (refund + revoke) |
+| `availability.ts` | booking window and closed periods, evaluated in Europe/Istanbul |
+| `vouchers/` | issue, HMAC-signed QR, on-demand PDF, atomic single-use redemption |
+| `email/` | templates and sending (provider or logged), `notifications.ts` in-app, `audit.ts` |
 
 ## Invariants
 
-- **Money** is an integer amount of minor units plus a currency code. No `Float`.
-- **Ledger and audit rows are never updated or deleted.** Corrections are
-  reversing entries carrying a reason and the acting user.
-- **Vouchers**: the QR carries a random 128-bit token; only its SHA-256 hash is
-  stored. Redemption is a single conditional `UPDATE … WHERE status = 'ISSUED'`
-  so two concurrent scans cannot both succeed, and it requires an authenticated
-  role.
-- **Authorization lives in modules**, not only in layouts: every module
-  function takes the acting user and checks permission itself.
-- **Dates** for availability are evaluated in `Europe/Istanbul`, server-side.
-- Plus everything in `AGENTS.md` (one Prisma client, Cloudinary images, cached
-  public reads, server-side secrets).
+- Money is an integer number of cents plus a currency. No `Float` in the ledger.
+- Ledger and audit rows are never updated or deleted.
+- Any check-then-write on a balance happens under `lockPartner` in one transaction.
+- Voucher redemption is a single `UPDATE … WHERE status = 'ISSUED'`; the QR
+  carries `HMAC(VOUCHER_SECRET, id:nonce)`, and revocation rotates the nonce.
+- No password is ever sent by email; links are single-use and expire.
+- Prices are computed on the server from the catalogue; the client never sends one.
+- Content images are Cloudinary URLs; no stock photography, no invented figures.
+
+## Design system
+
+Airbnb's structure (white canvas, one sans family, hairlines, 8px controls,
+14px media and cards, one elevation shadow, 2px ink focus) with the Marwen
+logo navy `#091022` as brand colour; gold is a rare accent. Tokens live in
+`src/app/globals.css`; the app kit is `src/components/app/`. No entrance or
+parallax animation; motion only in response to an action.
 
 ## Testing
 
-- Unit (`tests/`, Vitest): pure rules — money maths, availability, state
-  machines, permissions, token handling.
-- Integration: module functions against a real MySQL (CI service container).
-- End-to-end (Playwright): apply → approve → set password → book → approve →
-  voucher → redeem → second redeem rejected.
+- Unit (`tests/unit`): money, availability, permissions, tokens, voucher
+  signatures, email escaping, SEO, redirects, proxy matcher.
+- Integration (`tests/integration`, real MariaDB, run in CI): application →
+  account, the €5,000 scenario, concurrent spending, concurrent redemption,
+  forged QR, cancellation/refund/revocation, ledger corrections, staff limits,
+  last-admin protection.

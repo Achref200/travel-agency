@@ -9,6 +9,9 @@
  * and the public hotel API. It never touches production data, and it only
  * copies what any visitor can see — no bookings, messages or accounts.
  *
+ * Writes only to a local database, unless ALLOW_IMPORT=preprod is set to fill
+ * the pre-prod database (see DEPLOY.md). It never writes to production.
+ *
  * Sources, most exact first:
  *  - hotels:  /api/hotels/<slug> (full records, all four languages)
  *  - FAQ, routes: the React payload of the home page (complete objects)
@@ -304,8 +307,9 @@ async function aboutPage() {
 
 async function main() {
   const url = new URL(process.env.DATABASE_URL ?? "mysql://invalid");
-  if (apply && !["127.0.0.1", "localhost"].includes(url.hostname)) {
-    throw new Error(`Refusing to write to ${url.hostname}: this only fills a local database.`);
+  const local = ["127.0.0.1", "localhost"].includes(url.hostname);
+  if (apply && !local && process.env.ALLOW_IMPORT !== "preprod") {
+    throw new Error(`Refusing to write to ${url.hostname}: this fills a local database (or pre-prod with ALLOW_IMPORT=preprod).`);
   }
 
   console.log(`→ Reading public content from ${SITE}`);

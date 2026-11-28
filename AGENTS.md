@@ -34,11 +34,27 @@ See `DEPLOY.md` for the constraints this imposes (no persistent disk, no
    helpers in `@/lib/content`. If you add one, wrap it in `cached()` and make
    sure writes call `revalidateTag(CONTENT_TAG)`.
 4. **No unauthenticated endpoint may mutate the database.** `/api/seed` is
-   gated behind an admin session or `SEED_SECRET`; keep it that way.
+   gated behind an admin (not staff) session or `SEED_SECRET`; keep it that way.
 5. **Secrets stay server-side.** Only genuinely public values get the
-   `NEXT_PUBLIC_` prefix. `CLOUDINARY_API_SECRET`, `ADMIN_SESSION_SECRET` and
+   `NEXT_PUBLIC_` prefix. `CLOUDINARY_API_SECRET`, `VOUCHER_SECRET` and
    database credentials must never be prefixed.
 6. **Verify images rather than assuming.** After touching image data, run
    `npm run images:verify` — a passing check, not a glance at the page.
 7. **Contact details come from `@/config/site`.** The business WhatsApp number
    and inbox are defined once in `siteConfig.contact`; never hardcode them.
+8. **Money is integer cents, and the ledger is append-only.** Never store a
+   balance, never update or delete a `LedgerEntry`: corrections are reversing
+   entries. Anything that checks a balance and then writes must lock the
+   partner row (`lockPartner`) inside the same transaction.
+9. **Permissions live in the domain modules.** Every function in
+   `src/server/` that reads or changes protected data takes the acting user
+   and calls `assertCan`. Page gates and hidden buttons are convenience, not
+   security. Roles and their permissions are defined only in
+   `src/server/auth/permissions.ts`.
+10. **The public site never shows prices or takes bookings.** Rates and
+    booking exist only in the partner space.
+11. **Schema changes are migrations.** `npx prisma migrate dev --create-only`,
+    review the SQL (table names must keep their case — Hostinger is Linux),
+    then `migrate deploy`. Never `db push` against a shared database.
+12. **Vouchers are single-use by construction.** Redemption is one
+    conditional `UPDATE … WHERE status = 'ISSUED'`; keep it that way.

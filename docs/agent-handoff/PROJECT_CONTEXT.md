@@ -24,7 +24,7 @@
 2. **Database connections:** Reuse `@/lib/prisma`; the MySQL connection cap is low. The shared client sets a low connection limit.
 3. **Cached reads:** Route content reads through cached helpers in `@/lib/content`; new helpers must use `cached()`. Writes must call `revalidateTag(CONTENT_TAG)`.
 4. **Mutations:** Never expose unauthenticated database mutations. `/api/seed` must remain protected by an admin session or `SEED_SECRET`.
-5. **Secrets:** `.env*` files are ignored. Keep database credentials, `CLOUDINARY_API_SECRET`, `ADMIN_SESSION_SECRET`, and other private values server-side. Only browser-safe values use `NEXT_PUBLIC_`.
+5. **Secrets:** `.env*` files are ignored. Keep database credentials, `CLOUDINARY_API_SECRET`, `VOUCHER_SECRET`, and other private values server-side. Only browser-safe values use `NEXT_PUBLIC_`.
 6. **Contact details:** Use `@/config/site`.
 7. **Next APIs:** Route `params` may be Promises and must be awaited. `next/og` uses `ImageResponse`. Do not follow outdated App Router examples without checking the installed version.
 

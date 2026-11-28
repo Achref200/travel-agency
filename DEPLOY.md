@@ -1,107 +1,100 @@
 # Deployment (Hostinger)
 
-Production runs on **Hostinger web hosting** with the Node.js/Next.js preset.
-Pushing to `main` on GitHub deploys straight to `marwentravel.com` — there is no
-staging step, so a broken push is a broken live site.
+Production runs on **Hostinger web hosting** (Node.js app). Pushing to `main`
+deploys straight to `marwentravel.com`. Work therefore flows:
 
-> An earlier VPS plan (Docker + Caddy) was removed — it was never what ran in
-> production and repeatedly misled people. Recover it from git history if you
-> ever move off Hostinger.
+```
+feature branch → pull request (CI green) → staging → verify on pre-prod → main
+```
 
----
+## Hostinger facts this app is built around
 
-## Hostinger constraints that shape this app
-
-| Constraint | Consequence |
+| Fact | Consequence |
 | --- | --- |
-| **No persistent disk** — every deploy is a fresh checkout | Anything written to `public/uploads` is lost on the next deploy. All images must live in Cloudinary. |
-| **No `DATABASE_URL` during build** | Pages cannot be statically generated from the DB. They render dynamically and cache their reads instead (see below). |
-| **Low MySQL connection cap** | `src/lib/prisma.ts` pins `connection_limit=5`. Do not create extra `PrismaClient` instances in server code — import the shared one from `@/lib/prisma`. |
-| **Proxy request timeout** | Slow DB work surfaces to visitors as a 504. Content reads are cached; keep new DB work off the render path. |
+| Databases: **MySQL/MariaDB only** on web/cloud plans (PostgreSQL needs a VPS) | Prisma `mysql` provider. CI tests on MariaDB 10.11. |
+| **No persistent disk** | Images in Cloudinary; voucher PDFs rendered on demand; nothing written to disk. |
+| **No `DATABASE_URL` at build time** | Pages render dynamically; CI builds without a database to prove it. |
+| **Low MySQL connection cap** | One Prisma client, `connection_limit=5`; short transactions (`TX_OPTIONS`). |
+| **Linux, case-sensitive table names** | Migrations must keep `PascalCase` table names (develop with `lower_case_table_names=2`, see `npm run db:local`). |
+| **Remote MySQL** can be enabled per database (hPanel → Databases → Remote MySQL) | Migrations are applied from a trusted machine with `prisma migrate deploy`. |
+| Business plan: several Node.js apps | Pre-prod = a second app on `staging.marwentravel.com`. |
 
-## Environment variables
+## Environments
 
-Set these in **hPanel → your site → Advanced → Environment variables**, then
-redeploy. `NEXT_PUBLIC_*` values are inlined at build time, so changing one
-requires a rebuild, not just a restart.
+| | Local | Pre-prod | Production |
+| --- | --- | --- | --- |
+| URL | localhost:3000 | staging.marwentravel.com | marwentravel.com |
+| Branch | any | `staging` | `main` |
+| Database | `.localdb` (port 3307) | its **own** MySQL database | production MySQL |
+| Email | logged only (Admin → Sent emails) | logged only, or provider with a test sender | provider (Resend/Postmark) |
+| Indexing | — | must be `noindex` + password-protected (hPanel) | indexed |
 
-| Variable | Required | Notes |
-| --- | --- | --- |
-| `DATABASE_URL` | yes | `mysql://user:pass@host:3306/db`. Connection limits are applied in code. |
-| `NEXT_PUBLIC_SITE_URL` | yes | `https://marwentravel.com` — canonical URLs, sitemap, OG tags. |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | Admin login. The seed endpoint refuses to run without them. |
-| `ADMIN_SESSION_SECRET` | yes | Signs session cookies. `openssl rand -base64 48`. Changing it logs everyone out. |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | yes | Cloud name (`lwakcrdc`). Needed in the browser bundle for the image loader. |
-| `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | yes | Signed uploads. Server-side only — never prefix these with `NEXT_PUBLIC_`. |
-| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | no | Only for accounts using an unsigned preset instead of signed keys. |
-| `SEED_SECRET` | no | Bearer token for `/api/seed`. Without it the endpoint is closed to anonymous callers. |
-| `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_ACCESS_TOKEN` | no | Booking + contact alerts to `+905013476409`. **Unset = leads are saved but nobody is notified.** |
-| `RESEND_API_KEY` / `NOTIFICATION_EMAIL_FROM` | no | Email alerts to `contact@marwentravel.com`. Same caveat. |
+### Setting up pre-prod (once)
 
-## First-time database setup
+1. hPanel → Websites → add `staging.marwentravel.com` as a **Node.js app**
+   connected to this repository, branch **`staging`**.
+2. Create a separate MySQL database for it. Never point pre-prod at production data.
+3. Set its environment variables (below) — its own `VOUCHER_SECRET`,
+   `NEXT_PUBLIC_SITE_URL=https://staging.marwentravel.com`, no `RESEND_API_KEY`.
+4. hPanel → Security → password-protect the staging site.
+5. From your machine (Remote MySQL allowed for your IP only):
+   `DATABASE_URL=<staging url> npx prisma migrate deploy`, then
+   `DATABASE_URL=<staging url> npm run db:seed`, then copy the live site's
+   public content with
+   `ALLOW_IMPORT=preprod DATABASE_URL=<staging url> npm run db:import-live -- --yes`
+   and, for a demo, `ALLOW_DEMO_SEED=preprod DATABASE_URL=<staging url> npm run db:demo`.
 
-Tables are created by `POST /api/seed`, which is authenticated. With
-`SEED_SECRET` set in hPanel:
+## Environment variables (hPanel → Advanced → Environment variables)
 
-```bash
-curl -X POST https://marwentravel.com/api/seed \
-  -H "Authorization: Bearer $SEED_SECRET"
-```
+| Variable | Notes |
+| --- | --- |
+| `DATABASE_URL` | `mysql://user:pass@host:3306/db` |
+| `NEXT_PUBLIC_SITE_URL` | Apex origin. Inlined at build — change ⇒ rebuild. Used in emails and voucher QR codes. |
+| `VOUCHER_SECRET` | 32+ random chars. **Required in production** (the app refuses to sign vouchers without it). Never change it once vouchers exist. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin only (`db:seed`). Remove `ADMIN_PASSWORD` after the first sign-in. |
+| `SEED_SECRET` | Optional bearer token for `POST /api/seed`. |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Images. Secrets never `NEXT_PUBLIC_`. |
+| `RESEND_API_KEY`, `NOTIFICATION_EMAIL_FROM` | Transactional email. Requires SPF, DKIM and DMARC records on `marwentravel.com`. |
+| `WHATSAPP_*` | Optional alerts for legacy website leads. |
 
-It is idempotent: tables use `CREATE TABLE IF NOT EXISTS`, baseline content is
-only inserted into empty tables, and an existing admin password is never reset.
+`ADMIN_SESSION_SECRET` is **no longer used** (sessions are stored server-side
+and revocable). Delete it from hPanel after the go-live below.
 
-## Schema changes and migrations
+## Going live with the partner platform (one time)
 
-`prisma/migrations/0_init` is the baseline: the schema exactly as production
-runs it today, generated by Prisma. From now on every schema change is a new
-migration (`npx prisma migrate dev --name <change>` against a local database),
-never `db push` against a shared database.
+The production database predates the migration history. The partner-platform
+migration converts the old `AdminUser` table into `User` (admins keep their
+passwords). Rehearse first, then run for real:
 
-The production database predates the migration history, so before the first
-`migrate deploy` it must be told the baseline is already applied — otherwise
-Prisma tries to re-create existing tables:
+1. **Rehearse locally on real data.** Export production from phpMyAdmin
+   (SQL, quick) to a file **outside the repo**, then
+   `npm run db:import-dump -- C:\path\prod.sql --yes`. It rebuilds the local
+   DB from the dump, baselines `0_init`, and runs every migration exactly as
+   production will. Sign in with the production admin account to confirm.
+2. **Back up production**: phpMyAdmin export, kept safely.
+3. Set `VOUCHER_SECRET` in hPanel.
+4. From a machine allowed in Remote MySQL:
+   ```bash
+   DATABASE_URL=<prod url> npx prisma migrate resolve --applied 0_init
+   DATABASE_URL=<prod url> npx prisma migrate deploy
+   DATABASE_URL=<prod url> npm run db:seed        # booking rules; admin untouched
+   ```
+5. Merge to `main` (deploys the code that expects the new schema).
+6. Run the checklist below. Remove the Remote MySQL rule afterwards.
 
-```bash
-# once, per existing database (prod, and pre-prod if cloned from prod)
-DATABASE_URL=... npx prisma migrate resolve --applied 0_init
-DATABASE_URL=... npx prisma migrate status
-```
+Order matters: step 4 before step 5. The new code cannot run on the old
+schema, while the old code keeps serving the public pages on the new schema
+(content tables are unchanged apart from wider image columns).
 
-This needs remote MySQL access to be enabled in hPanel for the machine (or CI
-runner) that runs it.
+## Checklist after any deploy
 
-`/api/seed` still bootstraps an empty database from
-`src/lib/db/bootstrap-sql.ts`. `tests/schema-drift.test.ts` compares that SQL
-with what Prisma generates and fails CI on any difference.
-
-## Quality gate
-
-`.github/workflows/ci.yml` runs lint, typecheck, unit tests and a DB-less
-production build on every pull request and on pushes to `main`/`staging`. Work
-lands on a branch → pull request → green CI → merge. Enable branch protection
-on `main` (GitHub → Settings → Branches) so the check is required.
-
-## Images
-
-Every content image must be a Cloudinary URL. To pull in anything still hosted
-elsewhere:
-
-```bash
-npm run images:migrate -- --dry-run   # list what would move
-npm run images:migrate                # fetch into Cloudinary, repoint the DB
-npm run images:verify                 # confirm every reference resolves
-```
-
-Run these locally against the production `DATABASE_URL` — Hostinger's shell
-does not reliably expose the app's environment.
-
-## Verification checklist after a deploy
-
-- [ ] `https://marwentravel.com` returns 200 and the tab shows the Marwen logo.
-- [ ] `/admin` login works.
-- [ ] Admin → upload an image: it returns a `res.cloudinary.com` URL.
-- [ ] `npm run images:verify` reports 0 missing / unreachable.
-- [ ] Submit a test booking; confirm it appears in Admin → Bookings **and** that
-      WhatsApp/email alerts arrive (if those credentials are set).
-- [ ] `/sitemap.xml` and `/robots.txt` show the correct domain.
+- [ ] `/en`, `/fr`, `/tr`, `/ar` return 200; `www.` redirects to the apex.
+- [ ] `/en/booking` and `/en/business` redirect to `/en/partners`.
+- [ ] Admin sign-in works; **Admin → Team** lists the admins.
+- [ ] Submit a test application with a real inbox you control → confirm → approve
+      → set password → partner sign-in.
+- [ ] Record a small deposit, request a reservation, confirm it: the voucher
+      email arrives with the PDF; scanning the QR opens the verification page;
+      a second "Mark as used" is refused.
+- [ ] `npm run images:verify` reports 0 missing.
+- [ ] `/robots.txt` disallows `/admin`, `/partner`, `/v/`; `/sitemap.xml` lists `/partners`.

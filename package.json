@@ -8,10 +8,9 @@
     "start": "next start -p ${PORT:-3000}",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
     "test:watch": "vitest",
     "postinstall": "prisma generate",
-    "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:admin": "tsx prisma/create-admin.ts",
     "db:studio": "prisma studio",
@@ -20,7 +19,11 @@
     "db:migrate:status": "prisma migrate status",
     "db:import-dump": "tsx --env-file=.env scripts/import-prod-dump.ts",
     "db:import-live": "tsx --env-file=.env scripts/import-live-content.ts",
-    "db:demo": "tsx --conditions=react-server --env-file=.env scripts/seed-demo.ts"
+    "db:demo": "tsx --conditions=react-server --env-file=.env scripts/seed-demo.ts",
+    "test:integration": "vitest run --project integration",
+    "test:all": "vitest run",
+    "db:local": "node scripts/local-db.mjs",
+    "db:migrate": "prisma migrate deploy"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
