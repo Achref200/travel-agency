@@ -17,7 +17,7 @@ export function HotelCard({ hotel, priority }: { hotel: Hotel; priority?: boolea
 
   return (
     <Link href={`/hotels/${hotel.slug}`} className="group block">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-soft">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-soft">
         <Image
           src={hotel.image}
           alt={name}
@@ -26,7 +26,7 @@ export function HotelCard({ hotel, priority }: { hotel: Hotel; priority?: boolea
           placeholder="blur"
           blurDataURL={BLUR_DATA_URL}
           priority={priority}
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
         />
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">

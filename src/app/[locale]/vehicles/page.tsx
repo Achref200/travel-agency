@@ -5,7 +5,6 @@ import { Users, Briefcase } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { getVehicles } from "@/lib/content";
 import { localize } from "@/lib/utils";
 import { BLUR_DATA_URL } from "@/lib/images";
@@ -91,8 +90,6 @@ export default async function VehiclesPage({
           ))}
         </div>
       </Section>
-
-      <CtaBand />
     </>
   );
 }

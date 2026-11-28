@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
-import { getTours, getHotels, getFaqItems, getGalleryImages, getTestimonials } from "@/lib/content";
+import { getTours, getHotels, getFaqItems, getGalleryImages, getTestimonials, getVehicles } from "@/lib/content";
 import { localize } from "@/lib/utils";
 import { Hero } from "@/components/sections/Hero";
 import { OfferSection } from "@/components/sections/OfferSection";
 import { ScrollStatement } from "@/components/sections/ScrollStatement";
+import { PlacesMarquee } from "@/components/sections/PlacesMarquee";
 import { HotelsSection } from "@/components/sections/HotelsSection";
 import { ToursSection } from "@/components/sections/ToursSection";
 import { HowItWorks } from "@/components/sections/HowItWorks";
@@ -40,16 +41,21 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [tours, hotels, faqItems, gallery, testimonials] = await Promise.all([
+  const [tours, hotels, faqItems, gallery, testimonials, vehicles] = await Promise.all([
     getTours(),
     getHotels(),
     getFaqItems(),
     getGalleryImages(),
     getTestimonials(),
+    getVehicles(),
   ]);
-  // Marwen's own photography leads the page; fall back to a hotel photo.
-  const heroImage = gallery[0]?.src ?? hotels[0]?.image ?? null;
-  const heroAlt = gallery[0] ? localize(gallery[0].alt, locale) : "";
+  // Marwen's own photography leads the hero; hotels and tours fill the rest.
+  const heroPhotos = [
+    ...gallery.map((g) => ({ src: g.src, alt: localize(g.alt, locale) })),
+    ...tours.slice(0, 2).map((t) => ({ src: t.image, alt: localize(t.title, locale) })),
+    ...hotels.slice(0, 2).map((h) => ({ src: h.image, alt: localize(h.name, locale) })),
+  ].filter((p, i, all) => p.src && all.findIndex((q) => q.src === p.src) === i);
+  const featuredHotel = hotels[0] ? localize(hotels[0].name, locale).trim() : undefined;
 
   /*
    * One job: turn a visiting agency into a partner (or sign one in). Each
@@ -58,11 +64,15 @@ export default async function HomePage({
    */
   return (
     <>
-      <Hero image={heroImage} imageAlt={heroAlt} />
-      <OfferSection hotelCount={hotels.length} />
+      <Hero photos={heroPhotos} hotelName={featuredHotel} />
+      <PlacesMarquee />
+      <OfferSection
+        hotelCount={hotels.length}
+        images={{ hotels: (hotels[2] ?? hotels[0])?.image, experiences: tours[0]?.image, transfers: vehicles[0]?.image }}
+      />
       <ScrollStatement />
-      <HotelsSection hotels={hotels} limit={6} />
-      <ToursSection tours={tours} limit={3} />
+      <HotelsSection hotels={hotels} />
+      <ToursSection tours={tours} />
       <HowItWorks />
       <Testimonials testimonials={testimonials} />
       <FaqSection items={faqItems} />

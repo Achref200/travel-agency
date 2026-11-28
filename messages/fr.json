@@ -38,17 +38,20 @@
     "backOnline": "Connexion rétablie."
   },
   "Hero": {
-    "title": "Istanbul, prise en charge pour vos voyageurs",
-    "subtitle": "Marwen Travel est le partenaire terrain des agences de voyages à Istanbul : hôtels, expériences et transferts privés à tarifs partenaires, confirmés par notre équipe et remis avec un voucher vérifié.",
+    "title": "Vos voyageurs atterrissent à Istanbul. Nous prenons le relais.",
+    "subtitle": "Hôtels, expériences et transferts privés aux tarifs partenaires, confirmés par notre équipe sur place et remis avec un voucher impossible à copier.",
     "primary": "Devenir partenaire",
     "secondary": "Espace partenaire",
-    "note": "Nous travaillons avec les agences de voyages et les tour-opérateurs. Vous voyagez vous-même ? Adressez-vous à votre agence ou écrivez-nous.",
     "typeLead": "Tarifs partenaires sur",
     "typeWords": [
       "les hôtels d’Istanbul",
       "les expériences guidées",
       "les transferts privés"
-    ]
+    ],
+    "cardConfirmed": "Réservation confirmée",
+    "cardVoucher": "Voucher envoyé par e-mail",
+    "cardDriver": "Chauffeur à l'arrivée",
+    "cardNights": "3 nuits · 2 voyageurs"
   },
   "Tours": {
     "eyebrow": "Expériences soignées",
@@ -313,7 +316,11 @@
       "transfers": {
         "title": "Transferts",
         "body": "Transferts aéroport et ville avec chauffeurs professionnels, de la berline au minibus de 19 places."
-      }
+      },
+      "more": "Découvrir",
+      "hotelsCta": "Voir les hôtels",
+      "experiencesCta": "Voir les expériences",
+      "transfersCta": "Voir la flotte"
     },
     "how": {
       "title": "Comment fonctionne le partenariat",
@@ -330,9 +337,31 @@
           "title": "Réservez et recevez les vouchers",
           "body": "Demandez un hôtel ou une expérience pour votre client. Dès notre confirmation, un voucher à usage unique est émis."
         }
+      },
+      "lead": "Trois étapes, un seul espace partenaire. Rien à installer, rien à renégocier.",
+      "mock": {
+        "applyTitle": "Demande de partenariat",
+        "applyAgency": "Agence",
+        "applyCity": "Ville",
+        "applyStatus": "E-mail confirmé · en cours d'examen",
+        "fundTitle": "Relevé",
+        "fundDeposit": "Virement reçu",
+        "fundHotel": "Réservation d'hôtel",
+        "fundBalance": "Disponible",
+        "bookTitle": "Voucher hôtel",
+        "bookGuest": "Voyageur principal",
+        "bookStatus": "Usage unique · vérifié par QR",
+        "fundReceived": "Reçu",
+        "fundHeld": "Bloqué jusqu'à confirmation",
+        "fundLive": "Mis à jour dès que l'argent bouge, des deux côtés."
       }
     },
-    "statement": "Un seul solde pour chaque réservation. Des tarifs toujours justes. Des vouchers impossibles à copier. Et une équipe à Istanbul qui confirme chaque réservation avant le départ de votre client."
+    "statement": "Un seul solde pour chaque réservation. Des tarifs toujours justes. Des vouchers impossibles à copier. Et une équipe à Istanbul qui confirme chaque réservation avant le départ de votre client.",
+    "marqueeLabel": "Où nos partenaires envoient leurs voyageurs",
+    "railsTours": "Et si vous ajoutiez une belle excursion ?",
+    "railsToursSub": "Guides privés, soirées sur le Bosphore et journées hors de la ville, toutes confirmées par notre équipe.",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "PartnerBox": {
     "title": "Réservé aux agences partenaires",

@@ -5,7 +5,6 @@ import { HeartHandshake, BadgeEuro, MapPin, ShieldCheck, Mail } from "lucide-rea
 import { pageMetadata } from "@/lib/seo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { InstagramIcon } from "@/components/icons/social";
 import { siteConfig } from "@/config/site";
 import { localize } from "@/lib/utils";
@@ -246,8 +245,6 @@ export default async function AboutPage({
           ))}
         </div>
       </Section>
-
-      <CtaBand />
     </>
   );
 }

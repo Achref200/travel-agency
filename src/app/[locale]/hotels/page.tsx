@@ -4,7 +4,6 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { HotelCard } from "@/components/sections/HotelCard";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { getHotels } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +53,6 @@ export default async function HotelsPage({
           </div>
         )}
       </Section>
-      <CtaBand />
     </>
   );
 }

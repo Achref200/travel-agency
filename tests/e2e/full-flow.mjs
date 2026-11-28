@@ -78,7 +78,9 @@ try {
   // ── Public site ──────────────────────────────────────────────────────────
   await check("home page shows the B2B pitch, no prices", async () => {
     await visitor.goto(`${BASE}/en`, { waitUntil: "networkidle" });
-    await expectText(visitor, "Istanbul, handled for your travellers");
+    await expectText(visitor, "Your travellers land in Istanbul. We take it from there.");
+    await expectText(visitor, "How the partnership works");
+    await expectText(visitor, "How about a beautiful tour?");
     const html = await visitor.content();
     if (/€\s?\d/.test(await visitor.locator("main").innerText())) throw new Error("a price is visible on the home page");
     if (html.includes("picsum.photos")) throw new Error("stock photo on the home page");

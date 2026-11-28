@@ -4,7 +4,6 @@ import { PlaneLanding, UserCheck, Sofa, Plane } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { CtaBand } from "@/components/sections/CtaBand";
 
 const steps = [
   { key: "land", Icon: PlaneLanding },
@@ -96,8 +95,6 @@ export default async function MeetingPointsPage({
           ))}
         </div>
       </Section>
-
-      <CtaBand />
     </>
   );
 }

@@ -1,28 +1,38 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Button } from "@/components/ui/Button";
+import { Rail } from "@/components/motion/Rail";
 import type { Hotel } from "@/data/hotels";
 import { HotelCard } from "./HotelCard";
 
-export function HotelsSection({ hotels, limit }: { hotels: Hotel[]; limit?: number }) {
+/** Home: a sideways rail of hotels, Airbnb-style, ending with a link to all of them. */
+export function HotelsSection({ hotels, limit = 12 }: { hotels: Hotel[]; limit?: number }) {
   const t = useTranslations("Hotels");
-  const list = limit ? hotels.slice(0, limit) : hotels;
+  const nav = useTranslations("Home");
+  const list = hotels.slice(0, limit);
   if (list.length === 0) return null;
 
   return (
     <Section id="hotels">
-      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <SectionHeading title={t("title")} subtitle={t("subtitle")} />
-        <Button href="/hotels" variant="secondary">
-          {t("viewAll")}
-        </Button>
-      </div>
-      <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <Rail
+        label={t("title")}
+        previousLabel={nav("previous")}
+        nextLabel={nav("next")}
+        heading={<SectionHeading title={t("title")} subtitle={t("subtitle")} />}
+        action={
+          <Link href="/hotels" className="hidden text-sm font-semibold text-ink underline underline-offset-4 md:inline">
+            {t("viewAll")}
+          </Link>
+        }
+      >
         {list.map((hotel, i) => (
-          <HotelCard key={hotel.slug} hotel={hotel} priority={i < 3} />
+          <HotelCard key={hotel.slug} hotel={hotel} priority={i < 2} />
         ))}
-      </div>
+      </Rail>
+      <Link href="/hotels" className="mt-4 inline-block text-sm font-semibold text-ink underline underline-offset-4 md:hidden">
+        {t("viewAll")}
+      </Link>
     </Section>
   );
 }

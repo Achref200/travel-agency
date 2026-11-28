@@ -1,56 +1,65 @@
 import { useLocale, useTranslations } from "next-intl";
-import { Star, Quote } from "lucide-react";
+import { Star } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Rail } from "@/components/motion/Rail";
 import type { Testimonial } from "@/data/testimonials";
 import { localize } from "@/lib/utils";
 
+/**
+ * Travellers' words as a slider: one large quote per view on phones, two on
+ * wide screens, moved with the arrows, a swipe or the trackpad.
+ */
 export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
   const t = useTranslations("Testimonials");
+  const home = useTranslations("Home");
   const locale = useLocale();
 
   // Fully admin-driven — hide the section when there are no published reviews.
   if (testimonials.length === 0) return null;
 
   return (
-    <Section tone="surface">
-      <SectionHeading
-        eyebrow={t("eyebrow")}
-        title={t("title")}
-        subtitle={t("subtitle")}
-      />
-
-      <div className="mt-10 sm:mt-12 grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <Section>
+      <Rail
+        label={t("title")}
+        previousLabel={home("previous")}
+        nextLabel={home("next")}
+        itemClassName="w-[88%] md:w-[calc(50%-0.625rem)]"
+        heading={<SectionHeading title={t("title")} subtitle={t("subtitle")} />}
+      >
         {testimonials.map((item, i) => {
           const stars = Math.max(0, Math.min(5, Math.round(item.rating)));
+          const initials = item.author
+            .split(/\s+/)
+            .map((w) => w[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
           return (
-            <div key={`${item.author}-${i}`}>
-              <figure className="flex h-full flex-col rounded-md border border-line bg-canvas p-6 sm:p-8">
-                <Quote className="size-7 sm:size-8 text-gold/40" aria-hidden />
-                {stars > 0 && (
-                  <div
-                    className="mt-4 flex items-center gap-1"
-                    aria-label={`${stars} out of 5 stars`}
-                  >
-                    {Array.from({ length: stars }).map((_, s) => (
-                      <Star key={s} className="size-4 fill-gold text-gold" />
-                    ))}
-                  </div>
-                )}
-                <blockquote className="mt-4 flex-1 text-[0.95rem] sm:text-[0.975rem] leading-relaxed text-ink/90 text-pretty">
-                  “{localize(item.quote, locale)}”
-                </blockquote>
-                <figcaption className="mt-6 border-t border-line pt-4">
-                  <span className="block font-medium text-ink">{item.author}</span>
-                  {item.origin && (
-                    <span className="text-sm text-muted">{item.origin}</span>
-                  )}
-                </figcaption>
-              </figure>
-            </div>
+            <figure key={`${item.author}-${i}`} className="flex h-full flex-col rounded-lg bg-soft p-7 md:p-10">
+              {stars > 0 && (
+                <div className="flex items-center gap-1" role="img" aria-label={`${stars} / 5`}>
+                  {Array.from({ length: stars }).map((_, s) => (
+                    <Star key={s} className="size-4 fill-gold text-gold" aria-hidden />
+                  ))}
+                </div>
+              )}
+              <blockquote className="mt-5 flex-1 text-pretty text-lg leading-relaxed text-ink md:text-[1.375rem] md:leading-[1.5]">
+                “{localize(item.quote, locale)}”
+              </blockquote>
+              <figcaption className="mt-8 flex items-center gap-3">
+                <span aria-hidden className="inline-flex size-11 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">
+                  {initials}
+                </span>
+                <span>
+                  <span className="block font-semibold text-ink">{item.author}</span>
+                  {item.origin && <span className="block text-sm text-muted">{item.origin}</span>}
+                </span>
+              </figcaption>
+            </figure>
           );
         })}
-      </div>
+      </Rail>
     </Section>
   );
 }

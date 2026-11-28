@@ -4,7 +4,6 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { TourCard } from "@/components/sections/TourCard";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { getTours } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +49,6 @@ export default async function ToursPage({
           ))}
         </div>
       </Section>
-      <CtaBand />
     </>
   );
 }

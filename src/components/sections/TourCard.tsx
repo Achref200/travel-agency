@@ -18,7 +18,7 @@ export function TourCard({ tour, priority }: { tour: Tour; priority?: boolean })
 
   return (
     <Link href={`/tours/${tour.slug}`} className="group block">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-soft">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-soft">
         <Image
           src={tour.image}
           alt={title}
@@ -27,7 +27,7 @@ export function TourCard({ tour, priority }: { tour: Tour; priority?: boolean })
           placeholder="blur"
           blurDataURL={BLUR_DATA_URL}
           priority={priority}
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
         />
         {tour.bestSeller && (
           <span className="absolute start-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-card">{t("bestSeller")}</span>

@@ -387,3 +387,83 @@
 @keyframes sheet-in-rtl { from { transform: translateX(-100%); } }
 @keyframes sheet-out-rtl { to { transform: translateX(-100%); } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+
+/* --------------------------------------------------------------------------
+   Public site: hero depth, marquee, service panels, story cards.
+   Every effect is decoration on top of a complete static layout: without
+   scroll-timeline support, or with reduced motion, nothing moves and
+   nothing is hidden.
+   -------------------------------------------------------------------------- */
+
+/* Hero photos sit tilted at rest. */
+.hero-drift { rotate: var(--tilt, 0deg); }
+
+/* Service panels: on wide screens the hovered/focused panel widens and shows
+   its detail; the first panel is open while none is. */
+@media (min-width: 768px) {
+  .offer-panel {
+    flex: 1 1 0%;
+    transition: flex-grow 700ms var(--ease-luxe);
+  }
+  .offer-panels:not(:hover):not(:focus-within) > .offer-panel:first-child,
+  .offer-panel:hover,
+  .offer-panel:focus-within {
+    flex-grow: 2.4;
+  }
+  .offer-detail {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 400ms ease, transform 500ms var(--ease-luxe);
+  }
+  .offer-panels:not(:hover):not(:focus-within) > .offer-panel:first-child .offer-detail,
+  .offer-panel:hover .offer-detail,
+  .offer-panel:focus-within .offer-detail {
+    opacity: 1;
+    transform: none;
+    transition-delay: 150ms;
+  }
+}
+
+.rail-track { scrollbar-width: none; }
+.rail-track::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { flex-wrap: wrap; justify-content: center; mask-image: none !important; }
+  .marquee > [aria-hidden="true"] { display: none; }
+  .marquee-row { flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero photos and status cards arrive once, in sequence. */
+  .hero-drift,
+  .hero-chip {
+    animation: settle 1100ms var(--ease-luxe) var(--delay, 0ms) both;
+  }
+  .hero-chip { animation-name: chip-in; animation-duration: 800ms; }
+
+  .marquee-row { animation: marquee 60s linear infinite; }
+  [dir="rtl"] .marquee-row { animation-name: marquee-rtl; }
+  .marquee:hover .marquee-row { animation-play-state: paused; }
+
+  @supports (animation-timeline: scroll()) {
+    /* Depth: each photo drifts up at its own speed as the hero scrolls away. */
+    .hero-drift {
+      animation: settle 1100ms var(--ease-luxe) var(--delay, 0ms) both, hero-drift linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 100vh;
+    }
+
+    /* Story screens grow into place as they reach the middle of the screen. */
+    .story-card {
+      animation: story-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+@keyframes hero-drift { to { translate: 0 calc(var(--speed, 100) * -1px); } }
+@keyframes chip-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes marquee { to { transform: translateX(-100%); } }
+@keyframes marquee-rtl { to { transform: translateX(100%); } }
+@keyframes story-in { from { opacity: 0.55; transform: scale(0.92) translateY(28px); } }

@@ -18,7 +18,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -37,16 +37,24 @@ export function Header() {
 
   return (
     <>
-      <header
+      {/*
+        Glass bar. At the top of the page it spans the width; once the page
+        scrolls it gathers into a floating pill (Airbnb's collapsing bar), so
+        the content stays visible around it. The open mobile menu keeps the
+        full bar so the panel below lines up with it.
+      */}
+      <header data-collapsed={scrolled && !menuOpen ? "" : undefined} className="group/nav sticky top-0 z-50 px-0 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] data-[collapsed]:px-3 data-[collapsed]:pt-3">
+      <div
         className={cn(
-          "sticky top-0 z-50 transition-all duration-300",
-          scrolled || menuOpen ? "bg-canvas border-b border-line" : "bg-canvas border-b border-transparent",
+          "mx-auto flex items-center justify-between gap-6 border transition-[max-width,height,border-radius,background-color,box-shadow,border-color,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "h-16 max-w-[1440px] border-transparent bg-canvas/80 px-5 backdrop-blur-xl backdrop-saturate-150 md:h-20 sm:px-8 lg:px-10",
+          "group-data-[collapsed]/nav:h-14 group-data-[collapsed]/nav:max-w-6xl group-data-[collapsed]/nav:rounded-full group-data-[collapsed]/nav:border-white/60 group-data-[collapsed]/nav:bg-canvas/70 group-data-[collapsed]/nav:px-4 group-data-[collapsed]/nav:shadow-[0_8px_30px_rgb(9_16_34/0.10)] md:group-data-[collapsed]/nav:h-16 sm:group-data-[collapsed]/nav:px-5",
+          menuOpen && "border-b-line bg-canvas",
         )}
       >
-      <div className="shell flex h-16 md:h-20 items-center justify-between gap-6">
         {/* Brand */}
-        <Link href="/" aria-label={siteConfig.name}>
-          <Logo className="text-2xl md:text-[1.7rem]" />
+        <Link href="/" aria-label={siteConfig.name} className="shrink-0 whitespace-nowrap">
+          <Logo className="text-2xl transition-[font-size] duration-500 md:text-[1.7rem] md:group-data-[collapsed]/nav:text-[1.4rem]" />
         </Link>
 
         {/* Desktop nav */}
@@ -68,11 +76,11 @@ export function Header() {
         {/* Desktop actions */}
         <div className="hidden lg:flex items-center gap-2">
           <LanguageSwitcher />
-          <a href={PARTNER_SIGN_IN} className="inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[0.95rem] font-medium text-ink hover:bg-soft">
+          <a href={PARTNER_SIGN_IN} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[0.95rem] font-medium text-ink hover:bg-soft">
             <LogIn className="size-4" aria-hidden />
             {t("signIn")}
           </a>
-          <Button href="/partners" size="sm">
+          <Button href="/partners" size="sm" className="rounded-full">
             {t("becomePartner")}
           </Button>
         </div>

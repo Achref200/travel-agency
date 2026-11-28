@@ -38,17 +38,20 @@
     "backOnline": "Tekrar çevrimiçisiniz."
   },
   "Hero": {
-    "title": "İstanbul'da misafirleriniz emin ellerde",
-    "subtitle": "Marwen Travel, seyahat acentelerinin İstanbul'daki yerel iş ortağıdır: oteller, deneyimler ve özel transferler iş ortağı fiyatlarıyla, ekibimiz tarafından onaylanır ve doğrulanmış bir voucher ile teslim edilir.",
-    "primary": "İş ortağı olun",
-    "secondary": "İş ortağı girişi",
-    "note": "Seyahat acenteleri ve tur operatörleriyle çalışıyoruz. Kendiniz mi seyahat ediyorsunuz? Acentenize danışın veya bize yazın.",
+    "title": "Misafirleriniz İstanbul'a iner. Gerisini biz hallederiz.",
+    "subtitle": "Oteller, deneyimler ve özel transferler partner fiyatlarıyla; sahadaki ekibimiz tarafından onaylanır ve kopyalanamayan bir voucher ile teslim edilir.",
+    "primary": "Partner olun",
+    "secondary": "Partner girişi",
     "typeLead": "İş ortağı fiyatlarıyla",
     "typeWords": [
       "İstanbul otelleri",
       "rehberli deneyimler",
       "özel transferler"
-    ]
+    ],
+    "cardConfirmed": "Rezervasyon onaylandı",
+    "cardVoucher": "Voucher e-postanıza gönderildi",
+    "cardDriver": "Şoför gelen yolcu çıkışında",
+    "cardNights": "3 gece · 2 misafir"
   },
   "Tours": {
     "eyebrow": "Özenle seçilmiş deneyimler",
@@ -313,7 +316,11 @@
       "transfers": {
         "title": "Transferler",
         "body": "Profesyonel şoförlerle havalimanı ve şehir içi transferler; sedan araçtan 19 kişilik araca kadar."
-      }
+      },
+      "more": "Keşfedin",
+      "hotelsCta": "Otelleri görün",
+      "experiencesCta": "Deneyimleri görün",
+      "transfersCta": "Araçları görün"
     },
     "how": {
       "title": "İş ortaklığı nasıl işler",
@@ -330,9 +337,31 @@
           "title": "Rezervasyon yapın, voucher alın",
           "body": "Müşteriniz için otel veya deneyim talep edin. Onayımızla birlikte tek kullanımlık bir voucher düzenlenir."
         }
+      },
+      "lead": "Üç adım, tek bir partner alanı. Kurulacak bir şey yok, iki kez pazarlık yok.",
+      "mock": {
+        "applyTitle": "Partner başvurusu",
+        "applyAgency": "Acente",
+        "applyCity": "Şehir",
+        "applyStatus": "E-posta onaylandı · inceleniyor",
+        "fundTitle": "Hesap özeti",
+        "fundDeposit": "Banka havalesi",
+        "fundHotel": "Otel rezervasyonu",
+        "fundBalance": "Kullanılabilir",
+        "bookTitle": "Otel voucher'ı",
+        "bookGuest": "Ana misafir",
+        "bookStatus": "Tek kullanımlık · QR ile doğrulanır",
+        "fundReceived": "Alındı",
+        "fundHeld": "Onaya kadar bloke",
+        "fundLive": "Para hareket ettiği anda, iki tarafta da güncellenir."
       }
     },
-    "statement": "Her rezervasyon için tek bir bakiye. Her zaman doğru fiyatlar. Kopyalanamayan voucherlar. Ve müşteriniz yola çıkmadan önce her rezervasyonu teyit eden İstanbul'daki bir ekip."
+    "statement": "Her rezervasyon için tek bir bakiye. Her zaman doğru fiyatlar. Kopyalanamayan voucherlar. Ve müşteriniz yola çıkmadan önce her rezervasyonu teyit eden İstanbul'daki bir ekip.",
+    "marqueeLabel": "Partnerlerimizin misafir gönderdiği yerler",
+    "railsTours": "Güzel bir tura ne dersiniz?",
+    "railsToursSub": "Özel rehberler, Boğaz akşamları ve şehir dışı günübirlik turlar; hepsi ekibimiz tarafından onaylanır.",
+    "previous": "Önceki",
+    "next": "Sonraki"
   },
   "PartnerBox": {
     "title": "İş ortağı acentelere özel",
