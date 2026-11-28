@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter/wght.css";
 import { siteConfig } from "@/config/site";
 import { Toaster } from "@/components/app/Toaster";
 import { NetworkStatus } from "@/components/app/NetworkStatus";
 import "../globals.css";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PartnerRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr" className={inter.variable} style={{ ["--font-heading" as string]: "var(--font-body)" }}>
+    <html lang="en" dir="ltr" style={{ ["--font-heading" as string]: "var(--font-body)" }}>
       <body className="min-h-dvh bg-canvas text-ink antialiased">
         {children}
         <Toaster />

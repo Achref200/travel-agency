@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { Inter, Noto_Kufi_Arabic } from "next/font/google";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/noto-kufi-arabic/wght.css";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, textDirection } from "@/i18n/routing";
 import { siteConfig } from "@/config/site";
 import { buildAlternates } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsappFab } from "@/components/layout/WhatsappFab";
@@ -20,19 +20,9 @@ import {
 } from "@/components/seo/JsonLd";
 import "../globals.css";
 
-// One type family across the platform (design system): headings use it too.
-const inter = Inter({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const arabic = Noto_Kufi_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "700"],
-  variable: "--font-arabic",
-  display: "swap",
-});
+// Fonts are installed with the project (Fontsource, OFL) instead of fetched
+// from Google during the build: the build works without internet access, and
+// each subset (latin, latin-ext, arabic…) still loads only when a page needs it.
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -89,7 +79,6 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={cn(inter.variable, arabic.variable)}
       style={
         (locale === "ar"
           ? { "--font-body": "var(--font-arabic)", "--font-heading": "var(--font-arabic)" }

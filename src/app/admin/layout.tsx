@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter/wght.css";
 import { siteConfig } from "@/config/site";
 import { Toaster } from "@/components/app/Toaster";
 import { NetworkStatus } from "@/components/app/NetworkStatus";
 import "../globals.css";
 
-const inter = Inter({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -27,7 +22,6 @@ export default function AdminRootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={inter.variable}
       style={{ ["--font-heading"]: "var(--font-body)" } as CSSProperties}
       suppressHydrationWarning
     >

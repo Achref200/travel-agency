@@ -18,7 +18,7 @@ export function activeTransport(): Transport {
   return "none";
 }
 
-/** "Marwen Travel <no-reply@marwentravel.com>" — the sending mailbox. */
+/** "Marwen Travel <auto-reply@marwentravel.com>" — the sending mailbox. */
 export function fromAddress(): string {
   return process.env.EMAIL_FROM ?? process.env.NOTIFICATION_EMAIL_FROM ?? `${siteConfig.name} <${process.env.SMTP_USER ?? siteConfig.contact.email}>`;
 }

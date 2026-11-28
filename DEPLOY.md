@@ -26,7 +26,7 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
 | URL | localhost:3000 | staging.marwentravel.com | marwentravel.com |
 | Branch | any | `staging` | `main` |
 | Database | `.localdb` (port 3307) | its **own** MySQL database | production MySQL |
-| Email | logged only (Admin → Sent emails) | Hostinger SMTP (`no-reply@`) — test accounts only | Hostinger SMTP (`no-reply@`) |
+| Email | logged only (Admin → Sent emails) | Hostinger SMTP (`auto-reply@`) — test accounts only | Hostinger SMTP (`auto-reply@`) |
 | Indexing | — | must be `noindex` + password-protected (hPanel) | indexed |
 
 ## Hostinger app settings (both apps)
@@ -67,7 +67,7 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin only (`db:seed`). Remove `ADMIN_PASSWORD` after the first sign-in. |
 | `SEED_SECRET` | Optional bearer token for `POST /api/seed`. |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Images. Secrets never `NEXT_PUBLIC_`. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Transactional email through a Hostinger mailbox: `smtp.hostinger.com`, `465`, `no-reply@marwentravel.com`, its password, `Marwen Travel <no-reply@marwentravel.com>`. Replies go to `contact@` (Reply-To). Without them, emails are only logged (Admin → Sent emails). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Transactional email through a Hostinger mailbox: `smtp.hostinger.com`, `465`, `auto-reply@marwentravel.com`, its password, `Marwen Travel <auto-reply@marwentravel.com>`. Replies go to `contact@` (Reply-To). Without them, emails are only logged (Admin → Sent emails). |
 | `RESEND_API_KEY` | Optional alternative transport, used only when `SMTP_*` is unset. |
 | `WHATSAPP_*` | Optional alerts for legacy website leads. |
 
@@ -85,8 +85,8 @@ Paste into hPanel → the staging app → Environment variables, then redeploy.
 | `VOUCHER_SECRET` | 48 random characters, different from production: `node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin for `npm run db:seed`; remove `ADMIN_PASSWORD` after the first sign-in |
 | `SMTP_HOST` / `SMTP_PORT` | `smtp.hostinger.com` / `465` |
-| `SMTP_USER` / `SMTP_PASSWORD` | `no-reply@marwentravel.com` / its mailbox password |
-| `EMAIL_FROM` | `Marwen Travel <no-reply@marwentravel.com>` |
+| `SMTP_USER` / `SMTP_PASSWORD` | `auto-reply@marwentravel.com` / its mailbox password |
+| `EMAIL_FROM` | `Marwen Travel <auto-reply@marwentravel.com>` |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `lwakcrdc` |
 | `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary console → Settings → API Keys |
 
@@ -125,13 +125,13 @@ Desktop alerts: in the admin or partner space, **bell → Turn on desktop alerts
 
 ## Caching, capacity and monitoring
 
-- **Caching (already configured in `next.config.ts`)**: public pages are served by Hostinger's CDN for 60 s and refreshed in the background (`stale-while-revalidate`), so traffic spikes do not reach Node or MySQL. Admin, partner, voucher and private API responses are `no-store` and `noindex`. Content reads are cached in the app and invalidated on every admin edit.
+- **Caching (already configured in `next.config.mjs`)**: public pages are served by Hostinger's CDN for 60 s and refreshed in the background (`stale-while-revalidate`), so traffic spikes do not reach Node or MySQL. Admin, partner, voucher and private API responses are `no-store` and `noindex`. Content reads are cached in the app and invalidated on every admin edit.
 - **Auto-scaling**: Hostinger's web and cloud plans do not scale automatically — a Node app gets the plan's fixed CPU/RAM. What keeps it fast is the CDN above, one Prisma pool capped at 5 connections, and rate limits on forms. If the hPanel resource graphs show the app at its limit, the step is the next Cloud plan (one click, no code change).
 - **Monitoring**: add a free uptime monitor (e.g. UptimeRobot) on `https://marwentravel.com/api/health` every 5 minutes. It answers 503 when the database is down, so you hear about an outage before a partner does.
 
 ## Email on Hostinger (once)
 
-1. hPanel → Emails → create the mailbox **`no-reply@marwentravel.com`** (sending only) and keep **`contact@marwentravel.com`** for people.
+1. hPanel → Emails → create the mailbox **`auto-reply@marwentravel.com`** (sending only) and keep **`contact@marwentravel.com`** for people.
 2. hPanel → Emails → DNS: confirm **SPF**, **DKIM** and **DMARC** are green for `marwentravel.com` (Hostinger adds them for its own mail; without them messages land in spam).
 3. On `contact@`, turn on the **auto-reply** for human mail ("We received your message, the Istanbul desk replies within the hour").
 4. Set the `SMTP_*` variables above on both apps, redeploy, then from **Admin → Sent emails** check the next message shows **Sent**.

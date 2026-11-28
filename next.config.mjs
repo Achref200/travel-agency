@@ -1,9 +1,15 @@
-import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-const nextConfig: NextConfig = {
+/**
+ * Plain JavaScript on purpose (not next.config.ts): Next reads it without
+ * compiling it first, so the build does not depend on the native SWC
+ * compiler loading on Hostinger's build machine. Types are kept via JSDoc.
+ *
+ * @type {import("next").NextConfig}
+ */
+const nextConfig = {
   images: {
     // All <Image /> requests are routed through the Cloudinary loader so that
     // remote assets are automatically resized, compressed (q_auto) and served
@@ -53,7 +59,7 @@ const nextConfig: NextConfig = {
      */
     const apexHost = {
       source: "/:path*",
-      has: [{ type: "host" as const, value: "www\\.(?<apex>.+)" }],
+      has: [{ type: "host", value: "www\\.(?<apex>.+)" }],
       destination: "https://:apex/:path*",
       permanent: true,
     };
@@ -94,7 +100,13 @@ const nextConfig: NextConfig = {
       value: "private, no-store, max-age=0, must-revalidate",
     };
 
+    // Anything that is not the live site (pre-prod, previews) is never indexed.
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://marwentravel.com";
+    const isProductionSite = new URL(siteUrl).hostname === "marwentravel.com";
+    const preprodNoIndex = isProductionSite ? [] : [{ source: "/:path*", headers: [noIndex] }];
+
     return [
+      ...preprodNoIndex,
       // Order matters: the first matching source wins per header key.
       // Only authenticated and liveness endpoints are forced no-store; public
       // read-only routes set their own policy. Everything else here is POST,

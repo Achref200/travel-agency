@@ -21,11 +21,18 @@ export const SITE_NAME = "Marwen Travel";
  *
  * Reads `NEXT_PUBLIC_SITE_URL` (inlined at build time) so pre-prod and local
  * builds emit their own canonicals. The fallback is the canonical production
- * host — apex, not www (www redirects to it, see next.config.ts).
+ * host — apex, not www (www redirects to it, see next.config.mjs).
  */
 export const SITE_DOMAIN = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://marwentravel.com"
 ).replace(/\/+$/, "");
+
+/**
+ * True only for the live site. Pre-prod, previews and local builds must never
+ * be indexed (duplicate content competing with the real site): robots.txt
+ * and an X-Robots-Tag header shut them out whatever the hosting protection.
+ */
+export const IS_PRODUCTION_SITE = new URL(SITE_DOMAIN).hostname === "marwentravel.com";
 
 export type Locale = "en" | "tr" | "ar" | "fr";
 

@@ -74,7 +74,7 @@
 }
 
 @theme inline {
-  /* Fonts wired to next/font variables set on <html>. */
+  /* Fonts: self-hosted variables defined at the end of this file. */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-heading), Georgia, "Times New Roman", serif;
   /* Aliases kept for Tailwind's default color names used by components. */
@@ -537,4 +537,11 @@
   --color-sea-deep: #0d1427;
   color-scheme: dark;
   }
+}
+
+/* Self-hosted fonts (see the layouts' @fontsource imports). The public layout
+   switches --font-body to the Arabic face for the Arabic locale. */
+:root {
+  --font-body: "Inter Variable";
+  --font-arabic: "Noto Kufi Arabic Variable";
 }

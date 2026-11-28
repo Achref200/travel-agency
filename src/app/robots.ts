@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site";
+import { IS_PRODUCTION_SITE, siteConfig } from "@/config/site";
 
 export default function robots(): MetadataRoute.Robots {
+  // Pre-prod and local builds: nothing to index.
+  if (!IS_PRODUCTION_SITE) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: {
       userAgent: "*",
