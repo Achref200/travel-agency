@@ -10,7 +10,7 @@ import { sendEmail } from "@/server/email/send";
 import {
   accountAlreadyExistsEmail,
   applicationAlreadyPendingEmail,
-  applicationReceivedAdminEmail,
+  applicationReceivedAdminEmail, applicationReceivedEmail,
   applicationRejectedEmail,
   applicationVerifyEmail,
   partnerWelcomeEmail,
@@ -174,6 +174,7 @@ export async function verifyApplicationEmail(token: string): Promise<VerifyResul
     href: `/admin/partners/applications/${application.id}`,
   });
   await sendEmail(applicationReceivedAdminEmail(application));
+  await sendEmail(applicationReceivedEmail(application.email, application.fullName, application.companyName));
   await audit({ actor: null, action: "application.email_verified", entity: "PartnerApplication", entityId: application.id });
   return "verified";
 }

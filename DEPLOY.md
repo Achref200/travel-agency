@@ -74,6 +74,61 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
 `ADMIN_SESSION_SECRET` is **no longer used** (sessions are stored server-side
 and revocable). Delete it from hPanel after the go-live below.
 
+## Pre-prod settings sheet (staging.marwentravel.com)
+
+Paste into hPanel → the staging app → Environment variables, then redeploy.
+
+| Variable | Value for pre-prod |
+| --- | --- |
+| `DATABASE_URL` | `mysql://USER:PASSWORD@HOST:3306/STAGING_DB?connection_limit=5` — the **staging** database (hPanel → Databases), never production's |
+| `NEXT_PUBLIC_SITE_URL` | `https://staging.marwentravel.com` (rebuild after changing: it is written into emails and voucher QR codes) |
+| `VOUCHER_SECRET` | 48 random characters, different from production: `node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin for `npm run db:seed`; remove `ADMIN_PASSWORD` after the first sign-in |
+| `SMTP_HOST` / `SMTP_PORT` | `smtp.hostinger.com` / `465` |
+| `SMTP_USER` / `SMTP_PASSWORD` | `no-reply@marwentravel.com` / its mailbox password |
+| `EMAIL_FROM` | `Marwen Travel <no-reply@marwentravel.com>` |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `lwakcrdc` |
+| `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary console → Settings → API Keys |
+
+Then, from a machine allowed in Remote MySQL for the staging database:
+
+```bash
+DATABASE_URL=<staging url> npx prisma migrate deploy
+DATABASE_URL=<staging url> npm run db:seed
+ALLOW_IMPORT=preprod DATABASE_URL=<staging url> npm run db:import-live -- --yes   # public content
+```
+
+**Verify** (both must be green before Marwen tests):
+
+1. Sign in at `staging.marwentravel.com/admin` → **Administration → System check**: every line ✓ (database, migrations, mailbox login, sender, Cloudinary, site address, voucher key). Each red line says what to change.
+2. On the same page, **Send a test email to me** → it must reach the inbox, not spam. Spam means SPF/DKIM/DMARC (below).
+3. From a terminal the same checks run with `DATABASE_URL=… SMTP_…=… npm run preflight -- --send-test you@example.com`.
+
+## What the application sends, and when
+
+| Moment | To | Email |
+| --- | --- | --- |
+| Partner application submitted | applicant | confirm your email (link) |
+| Email confirmed | applicant | **in review** acknowledgement |
+| Email confirmed | Marwen (`contact@`) + admin bell | new application |
+| Application approved | applicant | set-password link (single use; credentials are never emailed) |
+| Application rejected | applicant | decision, with the reason if given |
+| Reservation requested | partner + Marwen + admin bell | request received / to decide |
+| Reservation confirmed | partner | confirmation + voucher PDF |
+| Reservation declined / cancelled | partner | decision, refund amount |
+| Money recorded | partner | statement movement |
+| Contact form | sender | **automatic confirmation in their language** (max 3 per address per day; never repeats the message) |
+| Contact form | Marwen (`contact@`) + desk bell | the message |
+| Team invitation / password reset | that person | single-use link |
+
+Desktop alerts: in the admin or partner space, **bell → Turn on desktop alerts**. The browser asks once; new items then appear as system notifications while the panel is open in any tab.
+
+## Caching, capacity and monitoring
+
+- **Caching (already configured in `next.config.ts`)**: public pages are served by Hostinger's CDN for 60 s and refreshed in the background (`stale-while-revalidate`), so traffic spikes do not reach Node or MySQL. Admin, partner, voucher and private API responses are `no-store` and `noindex`. Content reads are cached in the app and invalidated on every admin edit.
+- **Auto-scaling**: Hostinger's web and cloud plans do not scale automatically — a Node app gets the plan's fixed CPU/RAM. What keeps it fast is the CDN above, one Prisma pool capped at 5 connections, and rate limits on forms. If the hPanel resource graphs show the app at its limit, the step is the next Cloud plan (one click, no code change).
+- **Monitoring**: add a free uptime monitor (e.g. UptimeRobot) on `https://marwentravel.com/api/health` every 5 minutes. It answers 503 when the database is down, so you hear about an outage before a partner does.
+
 ## Email on Hostinger (once)
 
 1. hPanel → Emails → create the mailbox **`no-reply@marwentravel.com`** (sending only) and keep **`contact@marwentravel.com`** for people.

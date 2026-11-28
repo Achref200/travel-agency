@@ -55,6 +55,8 @@ describe("partner application → account", () => {
     expect((await prisma.partnerApplication.findUniqueOrThrow({ where: { id: app.id } })).status).toBe("PENDING_REVIEW");
     expect(await prisma.notification.count({ where: { userId: admin.userId, kind: "application.new" } })).toBe(1);
     expect(await prisma.emailLog.count({ where: { template: "application.admin" } })).toBe(1);
+    // The applicant is told the application is in review — once, even though the link was used twice.
+    expect(await prisma.emailLog.count({ where: { to: email, template: "application.received" } })).toBe(1);
 
     const { partnerId, emailSent } = await approveApplication(admin, app.id);
     expect(emailSent).toBe(true);

@@ -2,10 +2,14 @@
 
 import { Toaster as Sonner } from "sonner";
 
-export function Toaster() {
+/**
+ * Toasts never sit on the app bar (bell and profile menu are top-right) and
+ * never cover the public WhatsApp button (bottom-right).
+ */
+export function Toaster({ position = "bottom-right" }: { position?: "bottom-right" | "bottom-center" }) {
   return (
     <Sonner
-      position="top-right"
+      position={position}
       closeButton
       toastOptions={{
         classNames: {

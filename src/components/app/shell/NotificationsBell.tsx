@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Popover } from "radix-ui";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, BellRing, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,11 @@ type Item = { id: string; title: string; body: string | null; href: string | nul
 type Feed = { unread: number; items: Item[] };
 
 const POLL_MS = 20_000;
+/** With desktop alerts on, a background tab still checks, less often. */
+const HIDDEN_POLL_MS = 60_000;
+
+type AlertPermission = NotificationPermission | "unsupported";
+const alertPermission = (): AlertPermission => (typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported");
 const ago = (iso: string) => {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
   if (s < 60) return "just now";
@@ -24,12 +29,25 @@ const ago = (iso: string) => {
  * Live notification bell. Polls while the tab is visible (and once on
  * focus), announces anything new as a toast with a link, and opens a short
  * feed in a popover. Polling instead of WebSockets: it works on Hostinger's
- * shared Node hosting, costs one indexed query, and pauses in hidden tabs.
+ * shared Node hosting and costs one indexed query.
+ *
+ * Desktop alerts are opt-in from the bell (the browser asks only when the
+ * person clicks). Once allowed, a background tab keeps checking every minute
+ * and new items appear as system notifications that open the right page.
  */
 export function NotificationsBell({ allHref, tone = "light" }: { allHref: string; tone?: "light" | "navy" }) {
   const router = useRouter();
   const [feed, setFeed] = useState<Feed>({ unread: 0, items: [] });
   const seen = useRef<Set<string> | null>(null);
+  // Read once on the client; the row that uses it only renders inside the popover (never in server HTML).
+  const [permission, setPermission] = useState<AlertPermission>(alertPermission);
+
+  const enableAlerts = async () => {
+    if (!("Notification" in window)) return;
+    const result = await Notification.requestPermission();
+    setPermission(result);
+    if (result === "granted") toast.success("Desktop alerts are on for this browser");
+  };
 
   const load = useCallback(async () => {
     try {
@@ -39,6 +57,14 @@ export function NotificationsBell({ allHref, tone = "light" }: { allHref: string
       if (seen.current) {
         for (const n of next.items) {
           if (!seen.current.has(n.id) && !n.readAt) {
+            if (document.visibilityState !== "visible" && alertPermission() === "granted") {
+              const alert = new Notification(n.title, { body: n.body ?? undefined, tag: n.id, icon: "/logo.jpg" });
+              alert.onclick = () => {
+                window.focus();
+                if (n.href) router.push(n.href);
+                alert.close();
+              };
+            }
             toast(n.title, {
               description: n.body ?? undefined,
               action: n.href ? { label: "Open", onClick: () => router.push(n.href!) } : undefined,
@@ -57,8 +83,14 @@ export function NotificationsBell({ allHref, tone = "light" }: { allHref: string
 
   useEffect(() => {
     const first = setTimeout(load, 0);
+    let lastHidden = 0;
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") load();
+      if (document.visibilityState === "visible") return load();
+      // Hidden tab: only worth checking when desktop alerts can show the result.
+      if (alertPermission() === "granted" && Date.now() - lastHidden >= HIDDEN_POLL_MS) {
+        lastHidden = Date.now();
+        load();
+      }
     }, POLL_MS);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
@@ -119,6 +151,15 @@ export function NotificationsBell({ allHref, tone = "light" }: { allHref: string
                 </li>
               ))}
             </ul>
+          )}
+          {permission === "default" && (
+            <button type="button" onClick={enableAlerts} className="flex w-full items-center gap-2 border-t border-line-soft px-4 py-2.5 text-start text-sm text-ink hover:bg-soft">
+              <BellRing className="size-4 text-muted" aria-hidden />
+              Turn on desktop alerts
+            </button>
+          )}
+          {permission === "denied" && (
+            <p className="border-t border-line-soft px-4 py-2.5 text-xs text-muted">Desktop alerts are blocked for this site. Allow notifications in the browser&apos;s site settings to receive them.</p>
           )}
           <Popover.Close asChild>
             <Link href={allHref} className="block border-t border-line-soft px-4 py-2.5 text-center text-sm font-medium text-ink hover:bg-soft">

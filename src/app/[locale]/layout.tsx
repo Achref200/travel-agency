@@ -113,7 +113,7 @@ export default async function LocaleLayout({
           </main>
           <Footer />
           <WhatsappFab label={tc("whatsapp")} />
-          <Toaster />
+          <Toaster position="bottom-center" />
           <NetworkStatus offline={tc("offline")} back={tc("backOnline")} />
         </NextIntlClientProvider>
       </body>

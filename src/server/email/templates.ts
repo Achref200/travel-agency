@@ -367,3 +367,93 @@ export function ledgerEntryEmail(
     },
   };
 }
+
+/** Admin → System check: proves the mailbox delivers, end to end. */
+export function systemTestEmail(to: string): OutgoingEmail {
+  const site = absoluteUrl("/");
+  return {
+    to,
+    subject: `Test email from ${siteConfig.name}`,
+    template: "system.test",
+    content: {
+      preheader: "Email delivery works for this environment.",
+      heading: "Email delivery works",
+      greeting: "Hello,",
+      blocks: [
+        { type: "text", text: `This message was sent from ${site} through the configured mailbox. If it reached your inbox (not spam), verification, set-password and voucher emails will reach partners too.` },
+        { type: "note", text: "If it landed in spam, check the SPF, DKIM and DMARC records of the sending domain in hPanel → Emails." },
+      ],
+    },
+  };
+}
+
+/** Sent to the applicant once they confirm their address: the application is in review. */
+export function applicationReceivedEmail(to: string, name: string, company: string): OutgoingEmail {
+  return {
+    to,
+    subject: `We received your application, ${company}`,
+    template: "application.received",
+    content: {
+      preheader: "Your email is confirmed. Our team reviews every application personally.",
+      heading: "Your application is in review",
+      greeting: `Hello ${name},`,
+      blocks: [
+        { type: "text", text: `Thank you, your email address is confirmed and the application for ${company} is with our team. We review every application personally, usually within two working days.` },
+        { type: "text", text: "If it is approved, you will receive a link to choose your password and open your partner space. You do not need to do anything until then." },
+        { type: "note", text: `Questions in the meantime: reply to this email or write to ${siteConfig.contact.email}.` },
+      ],
+    },
+  };
+}
+
+const CONTACT_REPLY: Record<string, { subject: string; heading: string; greeting: (n: string) => string; body: string; note: string }> = {
+  en: {
+    subject: `We received your message — ${siteConfig.name}`,
+    heading: "Your message reached the Istanbul desk",
+    greeting: (n) => (n ? `Hello ${n},` : "Hello,"),
+    body: "Thank you for writing to us. The desk answers every day, usually within the hour. For anything urgent about a trip in progress, WhatsApp is the fastest way to reach us.",
+    note: "This is an automatic confirmation. Our reply will come from a person on the team.",
+  },
+  fr: {
+    subject: `Nous avons bien reçu votre message — ${siteConfig.name}`,
+    heading: "Votre message est arrivé à l'équipe d'Istanbul",
+    greeting: (n) => (n ? `Bonjour ${n},` : "Bonjour,"),
+    body: "Merci de nous avoir écrit. L'équipe répond tous les jours, généralement dans l'heure. Pour toute urgence concernant un voyage en cours, WhatsApp est le moyen le plus rapide de nous joindre.",
+    note: "Ceci est une confirmation automatique. Notre réponse viendra d'une personne de l'équipe.",
+  },
+  tr: {
+    subject: `Mesajınızı aldık — ${siteConfig.name}`,
+    heading: "Mesajınız İstanbul masasına ulaştı",
+    greeting: (n) => (n ? `Merhaba ${n},` : "Merhaba,"),
+    body: "Bize yazdığınız için teşekkür ederiz. Masa her gün, genellikle bir saat içinde yanıt verir. Devam eden bir seyahatle ilgili acil durumlarda WhatsApp bize en hızlı ulaşma yoludur.",
+    note: "Bu otomatik bir onaydır. Yanıtımız ekipten bir kişiden gelecektir.",
+  },
+  ar: {
+    subject: `تلقّينا رسالتك — ${siteConfig.name}`,
+    heading: "وصلت رسالتك إلى مكتب إسطنبول",
+    greeting: (n) => (n ? `مرحباً ${n}،` : "مرحباً،"),
+    body: "شكراً لتواصلك معنا. يرد المكتب كل يوم، عادةً خلال ساعة. لأي أمر عاجل يخص رحلة جارية، واتساب هو أسرع وسيلة للوصول إلينا.",
+    note: "هذا تأكيد تلقائي. سيأتيك الرد من أحد أعضاء الفريق.",
+  },
+};
+
+/** Automatic confirmation to someone who used the public contact form, in their language. */
+export function contactAutoReplyEmail(to: string, name: string, locale: string): OutgoingEmail {
+  const c = CONTACT_REPLY[locale] ?? CONTACT_REPLY.en;
+  return {
+    to,
+    subject: c.subject,
+    template: "contact.autoreply",
+    content: {
+      lang: CONTACT_REPLY[locale] ? locale : "en",
+      preheader: c.heading,
+      heading: c.heading,
+      greeting: c.greeting(name),
+      blocks: [
+        { type: "text", text: c.body },
+        { type: "button", label: "WhatsApp", href: `https://wa.me/${siteConfig.contact.whatsapp.replace(/\D/g, "")}` },
+        { type: "note", text: c.note },
+      ],
+    },
+  };
+}

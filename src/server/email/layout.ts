@@ -36,6 +36,8 @@ export type EmailContent = {
   heading: string;
   greeting?: string;
   blocks: EmailBlock[];
+  /** Language of the message (default en); Arabic renders right-to-left. */
+  lang?: string;
 };
 
 function block(b: EmailBlock): { html: string; text: string } {
@@ -81,13 +83,15 @@ export function renderEmail(content: EmailContent): { html: string; text: string
     ? `<p style="margin:0 0 16px;font-size:15px;color:${C.ink}">${esc(content.greeting)}</p>`
     : "";
 
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(content.heading)}</title></head>
+  const lang = content.lang ?? "en";
+  const dir = lang === "ar" ? "rtl" : "ltr";
+  const html = `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(content.heading)}</title></head>
 <body style="margin:0;padding:0;background:${C.canvas};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(content.preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.canvas};padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border:1px solid ${C.line};border-radius:14px;overflow:hidden">
 <tr><td style="background:${C.navy};padding:22px 32px;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#ffffff">${esc(siteConfig.name)}<span style="color:${C.gold}">.</span></td></tr>
-<tr><td style="padding:32px">
+<tr><td dir="${dir}" style="padding:32px;text-align:${dir === "rtl" ? "right" : "left"}">
 <h1 style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px;line-height:1.25;color:${C.ink}">${esc(content.heading)}</h1>
 ${greeting}${parts.map((p) => p.html).join("\n")}
 </td></tr>

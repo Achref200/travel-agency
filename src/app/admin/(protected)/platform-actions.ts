@@ -239,3 +239,17 @@ export async function setMemberRoleAction(_: ActionResult | null, form: FormData
     return role === "ADMIN" ? "Now an administrator. They were signed out to apply the change." : "Now staff. They were signed out to apply the change.";
   });
 }
+
+// ── System check ───────────────────────────────────────────────────────────
+
+/** Send a test email to the signed-in administrator through the live transport. */
+export async function sendTestEmailAction(): Promise<ActionResult> {
+  const actor = await requireBackOffice("settings.manage");
+  const { sendEmail } = await import("@/server/email/send");
+  const { systemTestEmail } = await import("@/server/email/templates");
+  const result = await sendEmail(systemTestEmail(actor.email));
+  revalidatePath("/admin/mailbox");
+  if (result.status === "SENT") return { ok: true, message: `Test email sent to ${actor.email}. Check the inbox (and the spam folder).` };
+  if (result.status === "LOGGED") return { ok: false, error: "No mailbox is configured, so the email was only logged (Admin → Sent emails). Set the SMTP_* variables." };
+  return { ok: false, error: `The mail server refused it: ${result.error ?? "unknown error"}` };
+}

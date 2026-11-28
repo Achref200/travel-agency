@@ -25,6 +25,16 @@ export async function notifyAdmins(n: NotificationInput, db: Db = prisma): Promi
   await db.notification.createMany({ data: admins.map((a) => ({ userId: a.id, ...n })) });
 }
 
+/** Fan out to everyone on the desk (admins and staff). */
+export async function notifyBackOffice(n: NotificationInput, db: Db = prisma): Promise<void> {
+  const desk = await db.user.findMany({
+    where: { role: { in: ["ADMIN", "STAFF"] }, status: "ACTIVE" },
+    select: { id: true },
+  });
+  if (desk.length === 0) return;
+  await db.notification.createMany({ data: desk.map((u) => ({ userId: u.id, ...n })) });
+}
+
 export async function unreadCount(userId: string): Promise<number> {
   return prisma.notification.count({ where: { userId, readAt: null } });
 }

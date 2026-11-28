@@ -23,7 +23,8 @@
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
     "db:local": "node scripts/local-db.mjs",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "preflight": "tsx --conditions=react-server --env-file-if-exists=.env scripts/preflight.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

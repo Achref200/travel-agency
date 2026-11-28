@@ -13,7 +13,7 @@ import {
   HelpCircle,
   Hotel,
   Images,
-  Inbox,
+  Inbox, Activity,
   LayoutDashboard,
   Mail,
   MapPinned,
@@ -105,6 +105,7 @@ export function AdminShell({
               { href: "/admin/settings", label: "Booking rules", icon: Settings2 },
               { href: "/admin/audit", label: "Audit log", icon: FileClock },
               { href: "/admin/mailbox", label: "Sent emails", icon: Inbox },
+              { href: "/admin/system", label: "System check", icon: Activity },
             ],
           },
         ]
