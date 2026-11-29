@@ -29,13 +29,15 @@ export async function checkLayout(page) {
       return true;
     };
     // Number of text lines in an element: only text nodes count (an icon
-    // beside a label is not a second line), and rects closer than half a
-    // line are the same line.
+    // beside a label is not a second line, nor is an overlaid count badge),
+    // and rects closer than half a line are the same line.
     const textLines = (el) => {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const rects = [];
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
         if (!t.textContent.trim()) continue;
+        // Badges (counts) overlay the label: absolutely placed, not a line.
+        if (t.parentElement && getComputedStyle(t.parentElement).position === "absolute") continue;
         const range = document.createRange();
         range.selectNodeContents(t);
         rects.push(...[...range.getClientRects()].filter((r) => r.width > 1));

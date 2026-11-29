@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Languages, LogOut, Menu as MenuIcon, SunMoon } from "lucide-react";
+import { BellRing, Languages, LogOut, Menu as MenuIcon, SunMoon } from "lucide-react";
 import { toast } from "sonner";
 import { Menu, MenuChoice, MenuItem, MenuLabel, MenuLink, MenuSeparator, MenuSub } from "@/components/app/Menu";
 import { cn } from "@/lib/utils";
@@ -10,9 +10,10 @@ import { CommandPalette } from "./CommandPalette";
 import { NotificationsBell } from "./NotificationsBell";
 import { Sidebar, type NavSection } from "./Sidebar";
 import { BottomNav, type BottomNavItem } from "./BottomNav";
+import { ProfileSheet } from "./ProfileSheet";
 
 export type PanelTheme = "LIGHT" | "DARK" | "SYSTEM";
-export type ShellUser = { name: string; email: string; roleLabel: string; theme: PanelTheme; locale: string; emailNotifications?: boolean };
+export type ShellUser = { name: string; email: string; roleLabel: string; theme: PanelTheme; locale: string };
 
 const THEMES: { value: PanelTheme; label: string }[] = [
   { value: "LIGHT", label: "Light" },
@@ -44,6 +45,8 @@ export function AppShell({
   searchPlaceholder,
   sidebarFooter,
   bottomNav,
+  moreFooter,
+  supportContact,
   children,
 }: {
   tone: "light" | "navy";
@@ -56,15 +59,18 @@ export function AppShell({
   loginPath: string;
   searchPlaceholder: string;
   sidebarFooter?: ReactNode;
-  /** Phone tab bar (main destinations); the drawer keeps the rest. */
+  /** Phone tab bar (main destinations). Sections it does not reach go under its "More" tab, which replaces the drawer on phones. */
   bottomNav?: BottomNavItem[];
+  /** Extra row at the end of the phone "More" sheet. */
+  moreFooter?: ReactNode;
+  /** Phone number shown in the phone account sheet (the desktop sidebar shows it in its footer). */
+  supportContact?: { label: string; href: string; display: string };
   children: ReactNode;
 }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState<PanelTheme>(user.theme);
   const [locale, setLocale] = useState(user.locale);
-  const [mailCopies, setMailCopies] = useState(user.emailNotifications ?? true);
 
   // Portalled menus, sheets and dialogs live under <body>: put the theme on
   // <html> too, and take it off when leaving the panels for the public site.
@@ -76,7 +82,7 @@ export function AppShell({
     };
   }, [theme]);
 
-  const savePreference = async (change: { theme?: PanelTheme; locale?: string; emailNotifications?: boolean }, undo: () => void, done: string) => {
+  const savePreference = async (change: { theme?: PanelTheme; locale?: string }, undo: () => void, done: string) => {
     const res = await fetch("/api/me/preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -95,15 +101,6 @@ export function AppShell({
     setTheme(next);
     void savePreference({ theme: next }, () => setTheme(previous), "Appearance saved");
   };
-  const toggleMailCopies = () => {
-    const next = !mailCopies;
-    setMailCopies(next);
-    void savePreference(
-      { emailNotifications: next },
-      () => setMailCopies(!next),
-      next ? `Notifications will also be emailed to ${user.email}` : "Notifications stay in the panel only",
-    );
-  };
   const chooseLocale = (next: string) => {
     if (next === locale) return;
     const previous = locale;
@@ -120,6 +117,8 @@ export function AppShell({
     .map((p) => p[0]?.toUpperCase())
     .join("");
 
+  const avatarClass = tone === "navy" ? "bg-sea text-white" : "bg-brand text-white";
+
   const signOut = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
     router.replace(loginPath);
@@ -127,7 +126,7 @@ export function AppShell({
   };
 
   return (
-    <div data-panel-theme={theme.toLowerCase()} className="min-h-dvh bg-canvas text-ink md:flex">
+    <div data-panel-theme={theme.toLowerCase()} className="min-h-dvh bg-canvas pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-ink md:flex">
       <Sidebar
         brand={brand}
         sections={sections}
@@ -142,7 +141,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="inline-flex size-10 items-center justify-center rounded-full text-ink hover:bg-soft md:hidden"
+            className={cn("size-10 items-center justify-center rounded-full text-ink hover:bg-soft", bottomNav ? "hidden" : "inline-flex md:hidden")}
             aria-label="Open menu"
             aria-expanded={mobileOpen}
           >
@@ -152,11 +151,26 @@ export function AppShell({
             <CommandPalette placeholder={searchPlaceholder} />
           </div>
           <NotificationsBell allHref={notificationsHref} />
+          {/* Phones: the account as a bottom sheet. Desktop: the dropdown below. */}
+          <ProfileSheet
+            user={user}
+            initials={initials}
+            avatarClass={avatarClass}
+            theme={theme}
+            locale={locale}
+            onTheme={chooseTheme}
+            onLocale={chooseLocale}
+            links={profileLinks}
+            notificationsHref={notificationsHref}
+            supportContact={supportContact}
+            onSignOut={signOut}
+          />
+          <div className="hidden md:block">
           <Menu
             label="Account"
             trigger={
               <button type="button" className="flex items-center gap-2 rounded-full p-0.5 hover:bg-soft" aria-label="Account menu">
-                <span className={cn("flex size-9 items-center justify-center rounded-full text-sm font-semibold", tone === "navy" ? "bg-sea text-white" : "bg-brand text-white")}>
+                <span className={cn("flex size-9 items-center justify-center rounded-full text-sm font-semibold", avatarClass)}>
                   {initials || "?"}
                 </span>
               </button>
@@ -173,6 +187,9 @@ export function AppShell({
                 {l.label}
               </MenuLink>
             ))}
+            <MenuLink href={notificationsHref}>
+              <BellRing className="size-4 text-muted" aria-hidden /> Notification settings
+            </MenuLink>
             <MenuSeparator />
             <MenuSub label="Appearance" icon={<SunMoon className="size-4 text-muted" aria-hidden />}>
               {THEMES.map((t) => (
@@ -191,20 +208,15 @@ export function AppShell({
               ))}
               <p className="max-w-52 px-2.5 pb-1.5 pt-2 text-xs leading-snug text-muted">Panel translations are on the way. Your choice is saved and applied when they are published.</p>
             </MenuSub>
-            <MenuChoice checked={mailCopies} onSelect={toggleMailCopies}>
-              <span className="flex flex-col">
-                <span>Email me my notifications</span>
-                <span className="text-xs text-muted">{user.email}</span>
-              </span>
-            </MenuChoice>
             <MenuSeparator />
             <MenuItem onSelect={signOut} danger>
               <LogOut className="size-4" aria-hidden /> Sign out
             </MenuItem>
           </Menu>
+          </div>
         </header>
-        <main className={cn("min-w-0 flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-10", bottomNav && "pb-24 md:pb-8")}>{children}</main>
-        {bottomNav && <BottomNav items={bottomNav} />}
+        <main className={cn("min-w-0 flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-10", bottomNav && "pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8")}>{children}</main>
+        {bottomNav && <BottomNav items={bottomNav} sections={sections} moreFooter={moreFooter} />}
       </div>
     </div>
   );

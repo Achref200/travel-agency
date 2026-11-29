@@ -106,21 +106,35 @@ export function NotificationsBell({ allHref, tone = "light" }: { allHref: string
     load();
   };
 
+  const label = feed.unread ? `Notifications, ${feed.unread} unread` : "Notifications";
+  const badge = feed.unread > 0 && (
+    <span className="absolute end-1 top-1 min-w-[1.1rem] rounded-full bg-danger px-1 text-center text-[0.65rem] font-bold leading-[1.1rem] text-white tabular-nums">
+      {feed.unread > 9 ? "9+" : feed.unread}
+    </span>
+  );
+
   return (
+    <>
+    {/* Phones: the bell opens the full Notifications screen (with its settings). */}
+    <Link
+      href={allHref}
+      aria-label={label}
+      className={cn("relative inline-flex size-10 items-center justify-center rounded-full transition-colors md:hidden", tone === "navy" ? "text-white active:bg-white/10" : "text-ink active:bg-soft")}
+    >
+      <Bell className="size-5" aria-hidden />
+      {badge}
+    </Link>
+    <div className="hidden md:block">
     <Popover.Root>
       <Popover.Trigger
         className={cn(
           "relative inline-flex size-10 items-center justify-center rounded-full transition-colors",
           tone === "navy" ? "text-white hover:bg-white/10" : "text-ink hover:bg-soft",
         )}
-        aria-label={feed.unread ? `Notifications, ${feed.unread} unread` : "Notifications"}
+        aria-label={label}
       >
         <Bell className="size-5" />
-        {feed.unread > 0 && (
-          <span className="absolute end-1 top-1 min-w-[1.1rem] rounded-full bg-danger px-1 text-center text-[0.65rem] font-bold leading-[1.1rem] text-white tabular-nums">
-            {feed.unread > 9 ? "9+" : feed.unread}
-          </span>
-        )}
+        {badge}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={8} className="menu-pop z-50 w-[22rem] max-w-[calc(100vw-1.5rem)] rounded-md border border-line bg-surface shadow-card">
@@ -169,5 +183,7 @@ export function NotificationsBell({ allHref, tone = "light" }: { allHref: string
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+    </div>
+    </>
   );
 }

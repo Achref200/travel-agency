@@ -44,11 +44,12 @@ export function ConfirmAction({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger className={buttonStyles[triggerVariant]}>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <Dialog.Overlay className="sheet-overlay fixed inset-0 z-50 bg-black/50" />
         <Dialog.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2",
-            "rounded-md border border-line bg-surface p-6 shadow-card focus:outline-none",
+            // Phones: bottom sheet. From 640px: centred dialog.
+            "dialog-sheet fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-[1.25rem] bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-card focus:outline-none",
+            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md sm:border sm:border-line sm:p-6",
           )}
         >
           <div className="flex items-start justify-between gap-4">
@@ -79,7 +80,7 @@ export function ConfirmAction({
                 />
               </Field>
             )}
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
               <Dialog.Close type="button" className={buttonStyles.ghost}>
                 Keep as is
               </Dialog.Close>

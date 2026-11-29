@@ -94,7 +94,7 @@ export function PartnerRowActions({ partner, canManage, canWriteLedger }: Props)
         <Dialog.Root open onOpenChange={(o) => !o && setConfirm(null)}>
           <Dialog.Portal>
             <Dialog.Overlay className="sheet-overlay fixed inset-0 z-50 bg-black/40" />
-            <Dialog.Content className="menu-pop fixed inset-x-0 top-1/3 z-50 mx-auto w-[calc(100vw-2rem)] max-w-md rounded-md border border-line bg-surface p-6 shadow-card focus:outline-none">
+            <Dialog.Content className="dialog-sheet fixed inset-x-0 bottom-0 z-50 rounded-t-[1.25rem] bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-card focus:outline-none sm:inset-x-0 sm:bottom-auto sm:top-1/3 sm:mx-auto sm:w-[calc(100vw-2rem)] sm:max-w-md sm:rounded-md sm:border sm:border-line sm:p-6">
               <Dialog.Title className="text-lg font-semibold">
                 {confirm === "suspend" ? `Suspend ${partner.company}?` : confirm === "reactivate" ? `Reactivate ${partner.company}?` : "Send a new invitation?"}
               </Dialog.Title>
@@ -105,7 +105,7 @@ export function PartnerRowActions({ partner, canManage, canWriteLedger }: Props)
                     ? "They can sign in and book again."
                     : "A fresh set-password link is emailed; earlier links stop working."}
               </Dialog.Description>
-              <ActionForm action={confirm === "resend" ? resendActivationAction : setSuspendedAction} onSuccess={() => setConfirm(null)} className="mt-5 flex justify-end gap-2">
+              <ActionForm action={confirm === "resend" ? resendActivationAction : setSuspendedAction} onSuccess={() => setConfirm(null)} className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
                 <input type="hidden" name="partnerId" value={partner.id} />
                 {confirm !== "resend" && <input type="hidden" name="suspend" value={confirm === "suspend" ? "1" : "0"} />}
                 <Dialog.Close type="button" className={buttonStyles.ghost}>

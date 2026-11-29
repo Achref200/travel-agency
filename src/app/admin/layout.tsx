@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import "@fontsource-variable/inter/wght.css";
 import { siteConfig } from "@/config/site";
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: `Admin · ${siteConfig.name}`,
   robots: { index: false, follow: false },
 };
+
+/** Panels draw edge to edge on iPhone; the tab bar and sheets pad themselves by the safe areas. */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function AdminRootLayout({
   children,

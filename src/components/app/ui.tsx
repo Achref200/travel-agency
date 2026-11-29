@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-3 md:mb-8 md:gap-4">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] font-bold leading-tight text-ink">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-base text-muted">{description}</p>}
+        <h1 className="text-[1.5rem] font-bold leading-tight text-ink md:text-[1.75rem]">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[0.95rem] text-muted md:mt-2 md:text-base">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -27,12 +27,12 @@ export function Panel({ title, actions, children, className, flush }: { title?: 
   return (
     <section className={cn("rounded-md border border-line bg-surface", className)}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 border-b border-line-soft px-6 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3.5 md:px-6 md:py-4">
           {title && <h2 className="text-base font-semibold text-ink">{title}</h2>}
           {actions}
         </div>
       )}
-      <div className={flush ? "" : "p-6"}>{children}</div>
+      <div className={flush ? "" : "p-4 md:p-6"}>{children}</div>
     </section>
   );
 }
@@ -141,8 +141,9 @@ export function Amount({ cents, formatted, signed }: { cents: number; formatted:
 // ── Buttons (server-safe) ──────────────────────────────────────────────────
 
 const BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap";
-const MD = "h-10 px-4 text-sm";
+  "inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-[color,background-color,border-color,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap";
+/** 44px on phones (thumb-sized), 40px from 768px. */
+const MD = "h-11 px-4 text-sm md:h-10";
 
 export const buttonStyles = {
   /** Main action of a screen. */

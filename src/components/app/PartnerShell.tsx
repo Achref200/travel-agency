@@ -15,7 +15,7 @@ export function PartnerShell({
   pending,
   children,
 }: {
-  user: { name: string; email: string; theme: PanelTheme; locale: string; emailNotifications?: boolean };
+  user: { name: string; email: string; theme: PanelTheme; locale: string };
   company: string;
   code: string;
   pending: number;
@@ -64,15 +64,15 @@ export function PartnerShell({
         { href: "/partner/statement", label: "Statement", icon: ReceiptText },
         { href: "/partner/profile", label: "Profile", icon: UserRound },
       ]}
-      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}`, theme: user.theme, locale: user.locale, emailNotifications: user.emailNotifications }}
+      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}`, theme: user.theme, locale: user.locale }}
       profileLinks={[
         { href: "/partner/profile", label: "Profile and security" },
         { href: "/partner/statement", label: "Statement" },
-        { href: "/partner/notifications", label: "All notifications" },
       ]}
       notificationsHref="/partner/notifications"
       loginPath="/partner/login"
       searchPlaceholder="Search hotels, experiences, your reservations…"
+      supportContact={{ label: "Call the desk", href: `tel:${siteConfig.contact.phone}`, display: siteConfig.contact.phoneDisplay }}
       sidebarFooter={
         <div className="rounded-sm bg-white/[0.06] px-3 py-2.5">
           <p className="truncate text-sm font-semibold text-white">{company}</p>

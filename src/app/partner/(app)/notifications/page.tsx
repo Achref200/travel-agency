@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { requirePartner } from "@/server/auth/session";
 import { listNotifications } from "@/server/notifications";
 import { markNotificationsReadAction } from "../../actions";
+import { NotificationSettings } from "@/components/app/NotificationSettings";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -23,13 +24,14 @@ export default async function NotificationsPage() {
         actions={
           unread ? (
             <form action={markNotificationsReadAction}>
-              <button type="submit" className="h-10 rounded-sm border border-ink px-4 text-sm font-medium hover:bg-soft">
+              <button type="submit" className="h-11 rounded-sm border border-ink px-4 text-sm font-medium hover:bg-soft active:scale-[0.98] md:h-10">
                 Mark all as read
               </button>
             </form>
           ) : undefined
         }
       />
+      <NotificationSettings email={actor.email} emailNotifications={actor.emailNotifications ?? true} />
       <Panel flush>
         {items.length === 0 ? (
           <EmptyState title="Nothing yet">You will be notified here when Marwen Travel confirms a reservation or records a payment.</EmptyState>

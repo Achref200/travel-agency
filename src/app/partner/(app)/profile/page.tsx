@@ -8,6 +8,7 @@ import { requirePartner } from "@/server/auth/session";
 import { listOwnSessions } from "@/server/partners/partners";
 import { changePasswordAction, revokeSessionAction, updateProfileAction } from "../../actions";
 import { MessageDesk } from "@/components/partner/MessageDesk";
+import { NotificationSettings } from "@/components/app/NotificationSettings";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -32,6 +33,7 @@ export default async function ProfilePage() {
     <>
       <PageHeader title="Profile" description="Your contact details, password and signed-in devices." actions={<MessageDesk email={actor.email} />} />
 
+      <NotificationSettings email={actor.email} emailNotifications={actor.emailNotifications ?? true} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Company">
           <Details

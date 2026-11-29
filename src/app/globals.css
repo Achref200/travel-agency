@@ -582,7 +582,13 @@
     display: none;
   }
 
-  /* Tables become cards: lead cell first, the rest wrap below. */
+  /* Tables become cards: lead cell first, the rest wrap below. A card is
+     never wider than the screen: long values (ids, browsers) break. */
+  .data-table,
+  .data-table tbody {
+    display: block;
+    width: 100%;
+  }
   .data-table thead {
     display: none;
   }
@@ -596,9 +602,12 @@
   }
   .data-table td {
     display: block;
+    min-width: 0;
+    max-width: 100%;
     padding: 0;
     border: 0;
     text-align: start;
+    overflow-wrap: anywhere;
   }
   .data-table td:first-child {
     flex: 1 1 100%;
@@ -639,4 +648,32 @@
   45% { transform: translateX(-8px); }
   60% { transform: translateX(6px); }
   75% { transform: translateX(-3px); }
+}
+
+/* Bottom sheets on phones (Sheet, ConfirmAction, row dialogs): slide up from
+   the bottom; from 640px the side panel / centred dialog motion applies. */
+@media (max-width: 639px) {
+  .sheet-panel[data-state="open"],
+  [dir="rtl"] .sheet-panel[data-state="open"],
+  .dialog-sheet[data-state="open"] { animation: sheet-up 340ms var(--ease-luxe); }
+  .sheet-panel[data-state="closed"],
+  [dir="rtl"] .sheet-panel[data-state="closed"],
+  .dialog-sheet[data-state="closed"] { animation: sheet-down 220ms ease-in; }
+}
+@media (min-width: 640px) {
+  .dialog-sheet[data-state="open"] { animation: pop-in 180ms var(--ease-luxe); }
+  .dialog-sheet[data-state="closed"] { animation: fade-out 120ms ease-in; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+
+/* Panels on touch screens: no double-tap zoom delay, no grey tap flash. */
+@media (pointer: coarse) {
+  button, a, [role="button"], label, summary, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}
+
+/* Signed-in panels on phones: toasts float above the bottom tab bar. The
+   html attribute only exists inside the panels (AppShell sets it). */
+@media (max-width: 767px) {
+  html[data-panel-theme] [data-sonner-toaster][data-y-position="bottom"] { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
 }

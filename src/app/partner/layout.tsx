@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter/wght.css";
 import { siteConfig } from "@/config/site";
 import { Toaster } from "@/components/app/Toaster";
@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: { default: `Partner space · ${siteConfig.name}`, template: `%s · ${siteConfig.name} partners` },
   robots: { index: false, follow: false },
 };
+
+/** Panels draw edge to edge on iPhone; the tab bar and sheets pad themselves by the safe areas. */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function PartnerRootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -123,14 +123,17 @@ for (const width of WIDTHS) {
     const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
     const page = await signIn(context, kind);
     for (const path of pages) await auditAt(page, path, width);
-    // Mobile: the navigation drawer, open.
+    // Phones: each sheet the app bar and tab bar open — the "More" sections
+    // sheet (back office), the account sheet, and the drawer where a space
+    // still has one.
     if (width < 768) {
-      await page.goto(BASE + pages[0], { waitUntil: "load", timeout: 60_000 });
-      const toggle = page.getByRole("button", { name: "Open menu" });
-      if (await toggle.count()) {
+      for (const [name, tag] of [["More sections", "more open"], ["Account", "account open"], ["Open menu", "menu open"]]) {
+        await page.goto(BASE + pages[0], { waitUntil: "load", timeout: 60_000 });
+        const toggle = page.getByRole("button", { name, exact: name !== "More sections" }).first();
+        if (!(await toggle.isVisible())) continue;
         await toggle.click();
-        await page.waitForTimeout(400);
-        for (const i of await checkLayout(page)) findings.push({ url: BASE + pages[0], width, ...i, detail: `${i.detail} [menu open]` });
+        await page.waitForTimeout(500);
+        for (const i of await checkLayout(page)) findings.push({ url: BASE + pages[0], width, ...i, detail: `${i.detail} [${tag}]` });
       }
     }
     await context.close();

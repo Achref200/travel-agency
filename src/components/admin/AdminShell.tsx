@@ -51,7 +51,7 @@ export function AdminShell({
   counts,
   children,
 }: {
-  user: { name: string; email: string; role: string; theme: PanelTheme; locale: string; emailNotifications?: boolean };
+  user: { name: string; email: string; role: string; theme: PanelTheme; locale: string };
   permissions: readonly string[];
   counts: AdminCounts;
   children: ReactNode;
@@ -132,14 +132,20 @@ export function AdminShell({
         { href: "/admin/vouchers", label: "Vouchers", icon: QrCode },
         { href: "/admin/partners", label: "Partners", icon: Building2, count: counts.applications, match: "/admin/partners" },
       ]}
-      user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff", theme: user.theme, locale: user.locale, emailNotifications: user.emailNotifications }}
+      user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff", theme: user.theme, locale: user.locale }}
       profileLinks={[
-        { href: "/admin/notifications", label: "All notifications" },
         ...(can("team.manage") ? [{ href: "/admin/team", label: "Team" }] : []),
       ]}
       notificationsHref="/admin/notifications"
       loginPath="/admin/login"
       searchPlaceholder="Search reservations, partners, vouchers…"
+      moreFooter={
+        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3.5 text-base text-ink active:bg-soft">
+          <span className="flex items-center gap-2.5">
+            <ExternalLink className="size-4 text-muted" aria-hidden /> View website
+          </span>
+        </a>
+      }
       sidebarFooter={
         <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-muted hover:bg-soft hover:text-ink">
           <ExternalLink className="size-4" aria-hidden /> View website

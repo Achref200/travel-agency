@@ -93,7 +93,8 @@ export function CommandPalette({ placeholder, tone = "light" }: { placeholder: s
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="sheet-overlay fixed inset-0 z-50 bg-black/40" />
-        <Dialog.Content className="menu-pop fixed inset-x-0 top-[12vh] z-50 mx-auto w-[calc(100vw-1.5rem)] max-w-xl overflow-hidden rounded-md border border-line bg-surface shadow-card focus:outline-none">
+        {/* Phones: full screen, like Spotlight (keyboard and results both fit). From 640px: a centred box. */}
+        <Dialog.Content className="menu-pop fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-surface focus:outline-none sm:inset-x-0 sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:block sm:h-auto sm:w-[calc(100vw-1.5rem)] sm:max-w-xl sm:rounded-md sm:border sm:border-line sm:shadow-card">
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <Dialog.Description className="sr-only">Search reservations, partners, vouchers and the catalogue</Dialog.Description>
           <div className="flex items-center gap-3 border-b border-line-soft px-4">
@@ -112,8 +113,9 @@ export function CommandPalette({ placeholder, tone = "light" }: { placeholder: s
               aria-activedescendant={shown[active] ? `cmd-${active}` : undefined}
             />
             {loading && <Loader2 className="size-4 animate-spin text-muted" aria-hidden />}
+            <Dialog.Close className="-me-1 h-10 shrink-0 px-2 text-sm font-medium text-brand sm:hidden">Cancel</Dialog.Close>
           </div>
-          <ul id="command-results" ref={listRef} role="listbox" className="max-h-[55vh] overflow-y-auto p-2">
+          <ul id="command-results" ref={listRef} role="listbox" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:max-h-[55vh] sm:flex-none">
             {query.trim().length < 2 ? (
               <li className="px-3 py-8 text-center text-sm text-muted">Type at least two letters — a reference, a name, a code, a hotel.</li>
             ) : shown.length === 0 && !loading ? (
@@ -130,7 +132,7 @@ export function CommandPalette({ placeholder, tone = "light" }: { placeholder: s
                     aria-selected={i === active}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(hit)}
-                    className={cn("flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-start", i === active ? "bg-soft" : "")}
+                    className={cn("flex w-full items-center gap-3 rounded-sm px-3 py-3 text-start active:bg-soft sm:py-2.5", i === active ? "bg-soft" : "")}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-ink">{hit.title}</span>

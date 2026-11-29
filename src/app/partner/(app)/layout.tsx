@@ -8,7 +8,7 @@ export default async function PartnerAppLayout({ children }: { children: React.R
   const actor = await requirePartner();
   const pending = await prisma.partnerBooking.count({ where: { partnerId: actor.partnerId!, status: "PENDING" } });
   return (
-    <PartnerShell user={{ name: actor.name, email: actor.email, theme: actor.theme, locale: actor.locale, emailNotifications: actor.emailNotifications }} company={actor.companyName ?? actor.name} code={actor.partnerCode ?? ""} pending={pending}>
+    <PartnerShell user={{ name: actor.name, email: actor.email, theme: actor.theme, locale: actor.locale }} company={actor.companyName ?? actor.name} code={actor.partnerCode ?? ""} pending={pending}>
       <div className="mx-auto max-w-6xl">{children}</div>
     </PartnerShell>
   );
