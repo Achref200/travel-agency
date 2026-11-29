@@ -43,7 +43,7 @@ export default async function MessagesPage({
               New contact messages are sent automatically to {siteConfig.contact.phoneDisplay} and {siteConfig.contact.email}.
             </p>
             <p className="mt-2 text-xs text-faint">
-              WhatsApp: {setup.whatsapp ? "configured" : "needs API credentials"} · Email: {setup.email ? "configured" : "needs RESEND_API_KEY"}
+              WhatsApp: {setup.whatsapp ? "configured" : "needs API credentials"} · Email: {setup.email ? "configured" : "not configured (see Administration → System check)"}
             </p>
           </div>
           <form action={resendAllMessages}>

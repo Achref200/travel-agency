@@ -103,10 +103,15 @@ export function Details({ items }: { items: [label: string, value: ReactNode][] 
 
 // ── Tables ────────────────────────────────────────────────────────────────
 
+/**
+ * Data table on desktop; on phones each row becomes a card (see .data-table
+ * in globals.css): the first cell leads, the rest wrap below it, amounts
+ * align to the end. No sideways scrolling on a phone.
+ */
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[680px] border-collapse text-sm">{children}</table>
+    <div className="md:overflow-x-auto">
+      <table className="data-table w-full border-collapse text-sm md:min-w-[680px]">{children}</table>
     </div>
   );
 }
@@ -166,10 +171,23 @@ export function ButtonLink({ href, variant = "secondary", children, ...rest }: {
 
 // ── Filters & pagination (plain GET forms: shareable URLs, no client JS) ────
 
+/**
+ * Filters for a list. On phones only the first field (search) shows; the
+ * others fold behind a "Filters" toggle so results are on the first screen.
+ * CSS only (:has on an unnamed checkbox, never submitted): stays a server
+ * component and works without JavaScript.
+ */
 export function FilterBar({ children, action }: { children: ReactNode; action: string }) {
   return (
-    <form action={action} method="get" className="flex flex-wrap items-end gap-3 border-b border-line-soft px-6 py-4">
+    <form action={action} method="get" className="filter-bar flex flex-wrap items-end gap-3 border-b border-line-soft px-4 py-4 md:px-6">
+      <input type="checkbox" id={`filters-${action.replace(/\W+/g, "-")}`} className="filter-toggle peer sr-only" />
       {children}
+      <label
+        htmlFor={`filters-${action.replace(/\W+/g, "-")}`}
+        className={cn(buttonStyles.ghost, "cursor-pointer md:hidden")}
+      >
+        More filters
+      </label>
       <button type="submit" className={buttonStyles.secondary}>
         Apply filters
       </button>
@@ -182,7 +200,7 @@ export function FilterBar({ children, action }: { children: ReactNode; action: s
 
 export function FilterField({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex min-w-[9.5rem] flex-col gap-1.5 text-xs font-medium text-muted">
+    <label className="filter-field flex min-w-[9.5rem] flex-col gap-1.5 text-xs font-medium text-muted">
       {label}
       {children}
     </label>

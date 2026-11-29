@@ -457,3 +457,44 @@ export function contactAutoReplyEmail(to: string, name: string, locale: string):
     },
   };
 }
+
+/** Email copy of an in-app notification (see server/notifications). */
+export function notificationEmail(to: string, n: { kind: string; title: string; body?: string | null; href?: string | null }): OutgoingEmail {
+  return {
+    to,
+    subject: n.title,
+    template: `notify.${n.kind}`,
+    content: {
+      preheader: n.body ?? n.title,
+      heading: n.title,
+      blocks: [
+        ...(n.body ? [{ type: "text" as const, text: n.body }] : []),
+        ...(n.href ? [{ type: "button" as const, label: "Open in Marwen Travel", href: absoluteUrl(n.href) }] : []),
+        { type: "note" as const, text: "You receive this because email notifications are on for your account. You can turn them off from the profile menu, in the panel." },
+      ],
+    },
+  };
+}
+
+/** A partner's message to the desk. Reply-To is the partner: replying from the mailbox answers them. */
+export function partnerMessageEmail(
+  to: string,
+  m: { from: string; company: string; code: string; email: string; subject: string; message: string; reference: string | null },
+): OutgoingEmail {
+  return {
+    to,
+    replyTo: m.email,
+    subject: `${m.company} (${m.code}): ${m.subject}`,
+    template: "partner.message",
+    content: {
+      preheader: m.message.slice(0, 120),
+      heading: m.subject,
+      greeting: `${m.from} from ${m.company} (${m.code}) writes:`,
+      blocks: [
+        { type: "text", text: m.message },
+        ...(m.reference ? [{ type: "button" as const, label: `Open ${m.reference}`, href: absoluteUrl(`/admin/reservations/${m.reference}`) }] : []),
+        { type: "note", text: `Reply to this email to answer ${m.from} directly (${m.email}).` },
+      ],
+    },
+  };
+}

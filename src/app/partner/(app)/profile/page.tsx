@@ -7,6 +7,7 @@ import { PASSWORD_MIN_LENGTH } from "@/server/auth/password";
 import { requirePartner } from "@/server/auth/session";
 import { listOwnSessions } from "@/server/partners/partners";
 import { changePasswordAction, revokeSessionAction, updateProfileAction } from "../../actions";
+import { MessageDesk } from "@/components/partner/MessageDesk";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -29,7 +30,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Profile" description="Your contact details, password and signed-in devices." />
+      <PageHeader title="Profile" description="Your contact details, password and signed-in devices." actions={<MessageDesk email={actor.email} />} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Company">

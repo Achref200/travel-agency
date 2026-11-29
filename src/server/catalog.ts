@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { contentImage, contentImages } from "@/lib/images";
 import { localize, plainText, type Localized } from "@/lib/utils";
 import { roomPrice, ROOM_TYPES, type RoomType } from "@/data/hotels";
 import { toCents } from "@/server/money";
@@ -40,7 +41,7 @@ export type CatalogTour = {
 
 const loc = (v: unknown, locale: string) => localize(v as Localized, locale);
 const locList = (v: unknown, locale: string) => (Array.isArray(v) ? (v as Localized[]).map((x) => localize(x, locale)) : []);
-const imageList = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : []);
+const imageList = (v: unknown) => contentImages(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : []);
 
 export async function listCatalogHotels(locale = "en"): Promise<CatalogHotel[]> {
   const rows = await prisma.hotel.findMany({ where: { published: true }, orderBy: { order: "asc" } });
@@ -49,7 +50,7 @@ export async function listCatalogHotels(locale = "en"): Promise<CatalogHotel[]> 
     name: loc(h.name, locale).trim(),
     location: h.location,
     description: plainText(loc(h.description, locale)),
-    image: h.image,
+    image: contentImage(h.image),
     images: imageList(h.images),
     stars: h.stars,
     amenities: locList(h.amenities, locale),
@@ -69,7 +70,7 @@ export async function listCatalogTours(locale = "en"): Promise<CatalogTour[]> {
     summary: plainText(loc(t.summary, locale)),
     description: plainText(loc(t.description, locale)),
     category: loc(t.category, locale),
-    image: t.image,
+    image: contentImage(t.image),
     durationHours: t.durationHours,
     highlights: locList(t.highlights, locale),
     priceCents: toCents(t.price),
@@ -113,7 +114,7 @@ export async function listCatalogVehicles(locale = "en"): Promise<CatalogVehicle
     className: loc(v.className, locale),
     passengers: v.passengers,
     luggage: v.luggage,
-    image: v.image,
+    image: contentImage(v.image),
     features: locList(v.features, locale),
   }));
 }

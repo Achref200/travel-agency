@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { contentImage, contentImages } from "@/lib/images";
 import type { Localized } from "@/lib/utils";
 import type { Tour, PriceType } from "@/data/tours";
 import type { Route, RouteCategory } from "@/data/locations";
@@ -52,7 +53,7 @@ const locArr = (v: unknown) => v as Localized[];
 /** Gallery JSON is admin-authored, so tolerate null/legacy shapes. */
 function imageList(v: unknown): string[] {
   if (!Array.isArray(v)) return [];
-  return v.filter((item): item is string => typeof item === "string" && item.trim() !== "");
+  return contentImages(v.filter((item): item is string => typeof item === "string" && item.trim() !== ""));
 }
 
 function hotelAddress(v: unknown): HotelAddress | null {
@@ -74,7 +75,7 @@ export const getTours = cached("tours", async (): Promise<Tour[]> => {
     price: r.price,
     priceType: r.priceType as PriceType,
     durationHours: r.durationHours,
-    image: r.image,
+    image: contentImage(r.image),
     bestSeller: r.bestSeller,
   }));
 });
@@ -117,7 +118,7 @@ export const getVehicles = cached("vehicles", async (): Promise<Vehicle[]> => {
     className: loc(r.className),
     passengers: r.passengers,
     luggage: r.luggage,
-    image: r.image,
+    image: contentImage(r.image),
     features: locArr(r.features),
   }));
 });
@@ -139,7 +140,7 @@ export const getGalleryImages = cached("gallery", async (): Promise<GalleryImage
     orderBy: { order: "asc" },
   });
   return rows.map((r) => ({
-    src: r.src,
+    src: contentImage(r.src),
     alt: loc(r.alt),
     wide: r.wide,
     tall: r.tall,
@@ -154,7 +155,7 @@ export const getTeam = cached("team", async (): Promise<Member[]> => {
   return rows.map((r) => ({
     name: r.name,
     role: loc(r.role),
-    image: r.image,
+    image: contentImage(r.image),
   }));
 });
 
@@ -177,7 +178,7 @@ export const getHotels = cached("hotels", async (): Promise<Hotel[]> => {
     name: loc(r.name),
     location: r.location,
     description: loc(r.description),
-    image: r.image,
+    image: contentImage(r.image),
     images: imageList(r.images),
     address: hotelAddress(r.address),
     amenities: locArr(r.amenities),

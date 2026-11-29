@@ -91,13 +91,13 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
     <div className="mx-auto max-w-7xl">
       <PageHeader title="Reservations" description="Review a request without leaving the list: Review opens it in a side panel." />
 
-      <nav className="mb-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-line" aria-label="Status">
+      <nav className="rail-track mb-6 flex gap-x-6 overflow-x-auto whitespace-nowrap shadow-[inset_0_-1px_0_var(--color-line)]" aria-label="Status">
         {tabs.map(([key, label, n]) => (
           <Link
             key={key}
             href={withParams("/admin/reservations", { ...sp, page: undefined }, { status: key })}
             aria-current={current === key ? "page" : undefined}
-            className={cn("-mb-px border-b-2 pb-3 text-sm font-semibold", current === key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink")}
+            className={cn("shrink-0 border-b-2 pb-3 text-sm font-semibold", current === key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink")}
           >
             {label} {n !== null && <span className="font-normal text-muted">{n}</span>}
           </Link>

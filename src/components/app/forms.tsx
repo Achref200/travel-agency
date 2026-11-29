@@ -35,6 +35,8 @@ export function ActionForm({
   className,
   resetOnSuccess,
   onSuccess,
+  onResult,
+  quiet,
   ready = true,
 }: {
   action: Action;
@@ -42,11 +44,19 @@ export function ActionForm({
   className?: string;
   resetOnSuccess?: boolean;
   onSuccess?: () => void;
+  /** Receives every outcome (success or failure), e.g. to show a result overlay. */
+  onResult?: (result: ActionResult) => void;
+  /** Skip the toast: the caller presents the outcome itself (onResult). */
+  quiet?: boolean;
   /** Extra condition for enabling submit (e.g. "a valid price was quoted"). */
   ready?: boolean;
 }) {
   const ref = useRef<HTMLFormElement>(null);
   const valid = useFormValidity(ref);
+  const onResultRef = useRef(onResult);
+  useEffect(() => {
+    onResultRef.current = onResult;
+  });
 
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(async (prev, form) => {
     let result: ActionResult;
@@ -56,7 +66,8 @@ export function ActionForm({
       unstable_rethrow(error);
       result = { ok: false, error: NETWORK_ERROR };
     }
-    announce(result);
+    if (!quiet) announce(result);
+    onResultRef.current?.(result);
     return result;
   }, null);
 

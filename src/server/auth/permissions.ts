@@ -14,7 +14,7 @@ const STAFF = ["content.manage", "partners.read", "bookings.decide", "vouchers.r
 export const ROLE_PERMISSIONS = {
   ADMIN: [...STAFF, "partners.manage", "ledger.write", "settings.manage", "audit.read", "team.manage"],
   STAFF,
-  PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own", "preferences.own"],
+  PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own", "preferences.own", "desk.message"],
 } as const satisfies Record<Role, readonly string[]>;
 
 export type Permission = (typeof ROLE_PERMISSIONS)[Role][number];
@@ -40,6 +40,8 @@ export type Actor = {
   /** Panel preferences (see server/preferences). */
   theme: ThemePreference;
   locale: string;
+  /** Email copies of in-app notifications (default on). */
+  emailNotifications?: boolean;
 };
 
 export function can(actor: Pick<Actor, "role"> | null | undefined, permission: Permission): boolean {

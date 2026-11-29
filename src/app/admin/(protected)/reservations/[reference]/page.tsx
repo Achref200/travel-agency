@@ -37,7 +37,7 @@ export default async function AdminReservationPage({ params }: { params: Promise
         <div>
           <p className="text-sm text-muted">
             {b.reference} requested {when(b.createdAt)} by{" "}
-            <Link href={`/admin/partners/${b.partnerId}`} className="font-semibold text-ink underline-offset-4 hover:underline">
+            <Link href={`/admin/partners/${b.partnerId}`} className="whitespace-nowrap font-semibold text-ink underline-offset-4 hover:underline">
               {b.partner.companyName}
             </Link>
           </p>

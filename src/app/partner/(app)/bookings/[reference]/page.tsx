@@ -10,6 +10,8 @@ import { requirePartner } from "@/server/auth/session";
 import { LEDGER_LABELS } from "@/server/ledger";
 import { formatMoney } from "@/server/money";
 import { withdrawBookingAction } from "../../../actions";
+import { ArrivalResult } from "@/components/app/ArrivalResult";
+import { MessageDesk } from "@/components/partner/MessageDesk";
 
 export const metadata: Metadata = { title: "Reservation" };
 
@@ -40,6 +42,14 @@ export default async function PartnerBookingPage({ params, searchParams }: { par
       </Link>
 
       {requested && b.status === "PENDING" && (
+        <ArrivalResult
+          param="requested"
+          tone="success"
+          title="Request sent"
+          body={`${formatMoney(b.quotedCents, b.currency)} is held, not charged. Marwen Travel confirms within the day.`}
+        />
+      )}
+      {requested && b.status === "PENDING" && (
         <div className="mb-6 rounded-md border border-line bg-soft px-5 py-4 text-sm text-ink" role="status">
           Request sent. {formatMoney(b.quotedCents, b.currency)} is held on your balance until Marwen Travel confirms. You will get an email and a notification either way.
         </div>
@@ -54,6 +64,7 @@ export default async function PartnerBookingPage({ params, searchParams }: { par
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          <MessageDesk email={actor.email} reference={b.reference} label="Ask the desk" />
           {voucherUsable && (
             <ButtonLink href={`/partner/bookings/${b.reference}/voucher`} variant="primary" prefetch={false}>
               <Download className="size-4" aria-hidden /> Download voucher

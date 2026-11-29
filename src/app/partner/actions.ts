@@ -12,6 +12,7 @@ import { DomainError } from "@/server/db";
 import { formatMoney } from "@/server/money";
 import { markAllRead } from "@/server/notifications";
 import { revokeOwnSession, updateOwnProfile } from "@/server/partners/partners";
+import { messageDesk } from "@/server/desk-messages";
 
 async function ip(): Promise<string> {
   const h = await headers();
@@ -189,4 +190,14 @@ export async function markNotificationsReadAction(): Promise<void> {
   const actor = await requirePartner();
   await markAllRead(actor.userId);
   revalidatePath("/partner", "layout");
+}
+
+// ── Desk messages ──────────────────────────────────────────────────────────
+
+export async function messageDeskAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requirePartner();
+  return runAction(async () => {
+    await messageDesk(actor, { subject: formText(form, "subject"), message: formText(form, "message"), reference: formText(form, "reference") });
+    return `Message sent. The desk replies by email to ${actor.email}.`;
+  });
 }

@@ -172,7 +172,7 @@ export async function verifyApplicationEmail(token: string): Promise<VerifyResul
     title: `New partner application: ${application.companyName}`,
     body: `${application.fullName} · ${application.city}, ${application.country}`,
     href: `/admin/partners/applications/${application.id}`,
-  });
+  }, prisma, { skipOpsInbox: true });
   await sendEmail(applicationReceivedAdminEmail(application));
   await sendEmail(applicationReceivedEmail(application.email, application.fullName, application.companyName));
   await audit({ actor: null, action: "application.email_verified", entity: "PartnerApplication", entityId: application.id });

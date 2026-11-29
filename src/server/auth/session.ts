@@ -105,8 +105,9 @@ export const getActor = cache(async (): Promise<Actor | null> => {
     partnerId: session.user.partner?.id ?? null,
     partnerCode: session.user.partner?.code ?? null,
     companyName: session.user.partner?.companyName ?? null,
-    theme: session.user.theme ?? "SYSTEM",
+    theme: session.user.theme ?? "LIGHT",
     locale: session.user.locale ?? "en",
+    emailNotifications: session.user.emailNotifications ?? true,
   };
 });
 

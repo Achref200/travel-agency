@@ -7,6 +7,7 @@ import { CatalogToolbar } from "@/components/partner/CatalogToolbar";
 import { requirePartner } from "@/server/auth/session";
 import { listCatalogHotels } from "@/server/catalog";
 import { formatMoney } from "@/server/money";
+import { CatalogTabs } from "@/components/partner/CatalogTabs";
 
 export const metadata: Metadata = { title: "Hotels" };
 
@@ -42,6 +43,7 @@ export default async function PartnerHotelsPage({ searchParams }: { searchParams
 
   return (
     <>
+      <CatalogTabs current="hotels" />
       <PageHeader title="Hotels" description="Partner rates per room and night, confirmed by Marwen Travel within the day." />
       <CatalogToolbar
         action="/partner/catalog/hotels"

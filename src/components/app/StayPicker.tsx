@@ -14,7 +14,8 @@ export const toIso = (date: Date) =>
 
 const classNames = {
   root: "relative w-full",
-  months: "flex flex-col gap-8 sm:flex-row",
+  // Wrap, not row: the second month drops below whenever the column is too narrow for two.
+  months: "flex flex-wrap gap-8",
   month: "w-full",
   month_caption: "flex h-10 items-center justify-center text-base font-semibold text-ink",
   nav: "absolute inset-x-0 top-0 flex h-10 items-center justify-between",

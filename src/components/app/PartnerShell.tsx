@@ -15,7 +15,7 @@ export function PartnerShell({
   pending,
   children,
 }: {
-  user: { name: string; email: string; theme: PanelTheme; locale: string };
+  user: { name: string; email: string; theme: PanelTheme; locale: string; emailNotifications?: boolean };
   company: string;
   code: string;
   pending: number;
@@ -57,7 +57,14 @@ export function PartnerShell({
         </Link>
       }
       sections={sections}
-      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}`, theme: user.theme, locale: user.locale }}
+      bottomNav={[
+        { href: "/partner", label: "Overview", icon: LayoutDashboard, exact: true },
+        { href: "/partner/catalog/hotels", label: "Book", icon: BedDouble, match: "/partner/catalog" },
+        { href: "/partner/bookings", label: "Reservations", icon: BookOpenCheck, count: pending },
+        { href: "/partner/statement", label: "Statement", icon: ReceiptText },
+        { href: "/partner/profile", label: "Profile", icon: UserRound },
+      ]}
+      user={{ name: user.name, email: user.email, roleLabel: `${company} · ${code}`, theme: user.theme, locale: user.locale, emailNotifications: user.emailNotifications }}
       profileLinks={[
         { href: "/partner/profile", label: "Profile and security" },
         { href: "/partner/statement", label: "Statement" },

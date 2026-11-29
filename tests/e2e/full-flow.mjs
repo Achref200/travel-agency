@@ -216,21 +216,34 @@ try {
 
   await check("scanning the QR as staff shows a valid voucher", async () => {
     await admin.goto(`${BASE}/v/${voucher.code}?s=${signature}`, { waitUntil: "networkidle" });
+    // The verdict arrives as an iOS-style card (success: green check), then stays on the page.
+    const card = admin.getByRole("alertdialog");
+    await card.getByText("Valid voucher").waitFor();
+    await shot(admin, "voucher-valid-card");
+    await card.getByRole("button", { name: "OK" }).click();
+    await card.waitFor({ state: "detached" });
     await expectText(admin, "Valid voucher");
     await shot(admin, "voucher-valid", true);
   });
 
   await check("voucher is marked as used once", async () => {
     await admin.getByRole("button", { name: "Mark as used" }).click();
-    await expectText(admin, "marked as used");
+    // Success card, not a replay of the refreshed "Already used" verdict.
+    const card = admin.getByRole("alertdialog");
+    await card.getByText("Voucher accepted").waitFor();
+    if (await card.getByText("Do not accept").count()) throw new Error("a failure card replaced the success card");
+    await shot(admin, "voucher-accepted-card");
     await admin.reload({ waitUntil: "networkidle" });
-    await expectText(admin, "Already used");
+    // A second scan: the failure card with the reason.
+    const again = admin.getByRole("alertdialog");
+    await again.getByText("Already used").waitFor();
+    await shot(admin, "voucher-already-used-card");
     await shot(admin, "voucher-used");
   });
 
   await check("a forged QR for the same code is refused", async () => {
     await admin.goto(`${BASE}/v/${voucher.code}?s=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA`, { waitUntil: "networkidle" });
-    await expectText(admin, "Forged or altered QR code");
+    await admin.getByRole("alertdialog").getByText("Forged or altered QR code").waitFor();
     await shot(admin, "voucher-forged");
   });
 

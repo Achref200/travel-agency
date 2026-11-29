@@ -7,6 +7,7 @@ import { CatalogToolbar } from "@/components/partner/CatalogToolbar";
 import { requirePartner } from "@/server/auth/session";
 import { listCatalogTours } from "@/server/catalog";
 import { formatMoney } from "@/server/money";
+import { CatalogTabs } from "@/components/partner/CatalogTabs";
 
 export const metadata: Metadata = { title: "Experiences" };
 
@@ -41,6 +42,7 @@ export default async function PartnerExperiencesPage({ searchParams }: { searchP
 
   return (
     <>
+      <CatalogTabs current="experiences" />
       <PageHeader title="Experiences" description="Tours, cruises and day trips with a private guide or driver." />
       <CatalogToolbar
         action="/partner/catalog/experiences"

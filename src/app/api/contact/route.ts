@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     title: `New message from ${safeName(data.name) || data.email}`,
     body: (data.subject || data.message).slice(0, 140),
     href: "/admin/messages",
-  }).catch((error) => console.error("contact_notify_failed", error));
+  }, undefined, { skipOpsInbox: true }).catch((error) => console.error("contact_notify_failed", error));
 
   const contactLead = {
     name: data.name,

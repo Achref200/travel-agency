@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
-import { ActionForm, SubmitButton } from "@/components/app/forms";
 import { Details, PageHeader, Panel, StatusBadge, VOUCHER_STATUS } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
 import { PRODUCT_LABEL, scheduleRows } from "@/server/booking-schedule";
 import { requireBackOffice } from "@/server/auth/session";
 import { lookupVoucher } from "@/server/vouchers/vouchers";
-import { redeemVoucherAction } from "../../platform-actions";
+import { UnknownCode, VoucherCheck } from "@/components/admin/VoucherCheck";
 
 export const metadata: Metadata = { title: "Verify voucher" };
 export const dynamic = "force-dynamic";
@@ -29,6 +28,7 @@ export default async function VerifyVoucherPage({ searchParams }: { searchParams
       <div className="mx-auto max-w-2xl">
         <PageHeader title="Verify a voucher" />
         <Verdict tone="bad" title={code ? `No voucher has the code ${code.toUpperCase()}` : "Enter a voucher code"} body={code ? "Do not accept it. Check the code for typos." : undefined} />
+        {code && <UnknownCode code={code.toUpperCase()} />}
         <LookupForm />
       </div>
     );
@@ -50,15 +50,7 @@ export default async function VerifyVoucherPage({ searchParams }: { searchParams
       <PageHeader title={`Voucher ${voucher.code}`} />
       <Verdict {...verdict} />
 
-      {valid && (
-        <ActionForm action={redeemVoucherAction} className="mt-5">
-          <input type="hidden" name="code" value={voucher.code} />
-          {s && <input type="hidden" name="s" value={s} />}
-          <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Marking as used">
-            Mark as used
-          </SubmitButton>
-        </ActionForm>
-      )}
+      <VoucherCheck verdict={verdict} canRedeem={valid} code={voucher.code} signature={s} guest={b.leadGuestName} />
 
       <Panel title="Reservation" className="mt-6">
         <Details

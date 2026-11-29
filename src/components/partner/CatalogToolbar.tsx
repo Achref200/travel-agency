@@ -20,8 +20,9 @@ export function CatalogToolbar({ action, q, placeholder, selects }: { action: st
         <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
         <input name="q" defaultValue={q} placeholder={placeholder} className={`${pill} w-full ps-10`} />
       </label>
+      <div className="rail-track -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
       {selects.map((s) => (
-        <label key={s.name}>
+        <label key={s.name} className="relative shrink-0">
           <span className="sr-only">{s.label}</span>
           <select name={s.name} defaultValue={s.value} className={`${pill} pe-8`}>
             {s.options.map((o) => (
@@ -32,6 +33,7 @@ export function CatalogToolbar({ action, q, placeholder, selects }: { action: st
           </select>
         </label>
       ))}
+      </div>
       <noscript>
         <button className={pill}>Apply</button>
       </noscript>

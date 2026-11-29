@@ -34,7 +34,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
 
       <BalanceTicket balance={balance} />
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <CountLink href="/partner/bookings?status=PENDING" label="Awaiting decision" value={counts.PENDING} />
         <CountLink href="/partner/bookings?status=APPROVED" label="Confirmed" value={counts.APPROVED} />
         <CountLink href="/partner/bookings?status=REJECTED" label="Not confirmed" value={counts.REJECTED} />

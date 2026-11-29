@@ -96,7 +96,7 @@ export function getLeadNotificationSetup() {
       process.env.WHATSAPP_ACCESS_TOKEN &&
         process.env.WHATSAPP_PHONE_NUMBER_ID,
     ),
-    email: Boolean(process.env.RESEND_API_KEY),
+    email: activeTransport() !== "none",
   };
 }
 

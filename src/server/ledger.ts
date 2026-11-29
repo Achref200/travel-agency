@@ -185,7 +185,7 @@ async function announceEntry(partnerId: string, entry: { type: LedgerType; amoun
     title: `${label}: ${formatMoney(entry.amountCents, entry.currency)}`,
     body: entry.description,
     href: "/partner/statement",
-  });
+  }, prisma, { email: false }); // the statement email below carries it
   await sendEmail(ledgerEntryEmail(partner.user.email, { ...entry, typeLabel: label }, balanceCents));
 }
 

@@ -86,6 +86,14 @@
    Base
    -------------------------------------------------------------------------- */
 @layer base {
+  /* Every grid starts as one column that may shrink (minmax(0, 1fr)). Without
+     a template, a grid's implicit column sizes itself to its widest content
+     (a chart, a table) and pushes the page sideways on phones. Any grid-cols-*
+     utility overrides this: utilities outrank the base layer. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   :root {
     color-scheme: light;
   }
@@ -544,4 +552,91 @@
 :root {
   --font-body: "Inter Variable";
   --font-arabic: "Noto Kufi Arabic Variable";
+}
+
+/* Phones: iPhone Safari zooms the whole page into any form field whose text
+   is under 16px. Unlayered on purpose so it wins over text-sm utilities. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Panels on phones (admin and partner): lists read like an app.
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Filters: only the first field (search) until "More filters" is opened. */
+  .filter-bar:not(:has(> .filter-toggle:checked)) > .filter-field ~ .filter-field {
+    display: none;
+  }
+  .filter-bar > .filter-field {
+    flex: 1 1 100%;
+  }
+  .filter-bar > .filter-field > :is(input, select) {
+    width: 100%;
+  }
+  .filter-bar:has(> .filter-toggle:checked) label[for^="filters-"] {
+    display: none;
+  }
+
+  /* Tables become cards: lead cell first, the rest wrap below. */
+  .data-table thead {
+    display: none;
+  }
+  .data-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+  .data-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+  .data-table td:first-child {
+    flex: 1 1 100%;
+  }
+  .data-table td.text-right {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Result overlay (components/app/ResultOverlay): iOS-style confirmation.
+   Without motion preference the marks are simply drawn, no animation.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .result-backdrop { animation: fade-in 160ms ease-out; }
+  .result-card { animation: result-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .result-card.result-shake {
+    animation: result-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1), result-shake 480ms ease-in-out 620ms;
+  }
+  .result-ring {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: result-draw 450ms ease-out 80ms forwards;
+  }
+  .result-mark {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: result-draw 320ms ease-out 430ms forwards;
+  }
+}
+@keyframes result-pop { from { opacity: 0; transform: scale(0.86); } }
+@keyframes result-draw { to { stroke-dashoffset: 0; } }
+@keyframes result-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-12px); }
+  30% { transform: translateX(10px); }
+  45% { transform: translateX(-8px); }
+  60% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
 }

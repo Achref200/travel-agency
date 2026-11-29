@@ -51,7 +51,7 @@ export function AdminShell({
   counts,
   children,
 }: {
-  user: { name: string; email: string; role: string; theme: PanelTheme; locale: string };
+  user: { name: string; email: string; role: string; theme: PanelTheme; locale: string; emailNotifications?: boolean };
   permissions: readonly string[];
   counts: AdminCounts;
   children: ReactNode;
@@ -126,7 +126,13 @@ export function AdminShell({
         </Link>
       }
       sections={sections}
-      user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff", theme: user.theme, locale: user.locale }}
+      bottomNav={[
+        { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+        { href: "/admin/reservations", label: "Reservations", icon: BookOpenCheck, count: counts.reservations },
+        { href: "/admin/vouchers", label: "Vouchers", icon: QrCode },
+        { href: "/admin/partners", label: "Partners", icon: Building2, count: counts.applications, match: "/admin/partners" },
+      ]}
+      user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff", theme: user.theme, locale: user.locale, emailNotifications: user.emailNotifications }}
       profileLinks={[
         { href: "/admin/notifications", label: "All notifications" },
         ...(can("team.manage") ? [{ href: "/admin/team", label: "Team" }] : []),

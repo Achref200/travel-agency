@@ -9,6 +9,7 @@ import { getBalance } from "@/server/ledger";
 import { formatMoney } from "@/server/money";
 import { previewQuoteAction, requestBookingAction } from "../../../actions";
 import { bookingBounds } from "../_bounds";
+import { CatalogTabs } from "@/components/partner/CatalogTabs";
 
 export const metadata: Metadata = { title: "Transfers" };
 
@@ -21,6 +22,7 @@ export default async function PartnerTransfersPage({ searchParams }: { searchPar
 
   return (
     <>
+      <CatalogTabs current="transfers" />
       <PageHeader title="Transfers" description="Private airport and city transfers. One price per vehicle and direction, whatever the number of passengers." />
 
       {priced.length === 0 || vehicles.length === 0 ? (

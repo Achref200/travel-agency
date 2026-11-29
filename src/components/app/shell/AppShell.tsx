@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 import { CommandPalette } from "./CommandPalette";
 import { NotificationsBell } from "./NotificationsBell";
 import { Sidebar, type NavSection } from "./Sidebar";
+import { BottomNav, type BottomNavItem } from "./BottomNav";
 
 export type PanelTheme = "LIGHT" | "DARK" | "SYSTEM";
-export type ShellUser = { name: string; email: string; roleLabel: string; theme: PanelTheme; locale: string };
+export type ShellUser = { name: string; email: string; roleLabel: string; theme: PanelTheme; locale: string; emailNotifications?: boolean };
 
 const THEMES: { value: PanelTheme; label: string }[] = [
   { value: "LIGHT", label: "Light" },
@@ -42,6 +43,7 @@ export function AppShell({
   loginPath,
   searchPlaceholder,
   sidebarFooter,
+  bottomNav,
   children,
 }: {
   tone: "light" | "navy";
@@ -54,12 +56,15 @@ export function AppShell({
   loginPath: string;
   searchPlaceholder: string;
   sidebarFooter?: ReactNode;
+  /** Phone tab bar (main destinations); the drawer keeps the rest. */
+  bottomNav?: BottomNavItem[];
   children: ReactNode;
 }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState<PanelTheme>(user.theme);
   const [locale, setLocale] = useState(user.locale);
+  const [mailCopies, setMailCopies] = useState(user.emailNotifications ?? true);
 
   // Portalled menus, sheets and dialogs live under <body>: put the theme on
   // <html> too, and take it off when leaving the panels for the public site.
@@ -71,7 +76,7 @@ export function AppShell({
     };
   }, [theme]);
 
-  const savePreference = async (change: { theme?: PanelTheme; locale?: string }, undo: () => void, done: string) => {
+  const savePreference = async (change: { theme?: PanelTheme; locale?: string; emailNotifications?: boolean }, undo: () => void, done: string) => {
     const res = await fetch("/api/me/preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -89,6 +94,15 @@ export function AppShell({
     const previous = theme;
     setTheme(next);
     void savePreference({ theme: next }, () => setTheme(previous), "Appearance saved");
+  };
+  const toggleMailCopies = () => {
+    const next = !mailCopies;
+    setMailCopies(next);
+    void savePreference(
+      { emailNotifications: next },
+      () => setMailCopies(!next),
+      next ? `Notifications will also be emailed to ${user.email}` : "Notifications stay in the panel only",
+    );
   };
   const chooseLocale = (next: string) => {
     if (next === locale) return;
@@ -177,13 +191,20 @@ export function AppShell({
               ))}
               <p className="max-w-52 px-2.5 pb-1.5 pt-2 text-xs leading-snug text-muted">Panel translations are on the way. Your choice is saved and applied when they are published.</p>
             </MenuSub>
+            <MenuChoice checked={mailCopies} onSelect={toggleMailCopies}>
+              <span className="flex flex-col">
+                <span>Email me my notifications</span>
+                <span className="text-xs text-muted">{user.email}</span>
+              </span>
+            </MenuChoice>
             <MenuSeparator />
             <MenuItem onSelect={signOut} danger>
               <LogOut className="size-4" aria-hidden /> Sign out
             </MenuItem>
           </Menu>
         </header>
-        <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10">{children}</main>
+        <main className={cn("min-w-0 flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-10", bottomNav && "pb-24 md:pb-8")}>{children}</main>
+        {bottomNav && <BottomNav items={bottomNav} />}
       </div>
     </div>
   );

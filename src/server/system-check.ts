@@ -4,6 +4,7 @@ import { join } from "node:path";
 import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 import { CLOUD_NAME } from "@/lib/cloudinary";
+import { isOurImage } from "@/lib/images";
 import { activeTransport, fromAddress } from "@/server/email/transport";
 
 /**
@@ -128,7 +129,38 @@ async function checkImages(): Promise<Check[]> {
   }
 }
 
+/** Content photos that are not ours (AGENTS.md rule 1): shown as a placeholder until re-uploaded. */
+async function checkContentImages(): Promise<Check[]> {
+  try {
+    const [hotels, tours, vehicles, gallery, team] = await Promise.all([
+      prisma.hotel.findMany({ select: { slug: true, image: true } }),
+      prisma.tour.findMany({ select: { slug: true, image: true } }),
+      prisma.vehicle.findMany({ select: { slug: true, image: true } }),
+      prisma.galleryImage.findMany({ select: { id: true, src: true } }),
+      prisma.teamMember.findMany({ select: { name: true, image: true } }),
+    ]);
+    const outside = [
+      ...hotels.filter((h) => !isOurImage(h.image)).map((h) => `hotel ${h.slug}`),
+      ...tours.filter((t) => !isOurImage(t.image)).map((t) => `tour ${t.slug}`),
+      ...vehicles.filter((v) => !isOurImage(v.image)).map((v) => `vehicle ${v.slug}`),
+      ...gallery.filter((g) => !isOurImage(g.src)).map(() => "a gallery photo"),
+      ...team.filter((m) => m.image && !isOurImage(m.image)).map((m) => `team ${m.name}`),
+    ];
+    if (outside.length === 0) return [ok("img.content", "Images", "Content photos", "All hosted on Cloudinary.")];
+    return [
+      warn(
+        "img.content",
+        "Images",
+        `${outside.length} photo${outside.length > 1 ? "s" : ""} hosted on another website`,
+        `Shown as "photo coming soon" until re-uploaded in the admin: ${outside.slice(0, 8).join(", ")}${outside.length > 8 ? "…" : ""}.`,
+      ),
+    ];
+  } catch (e) {
+    return [warn("img.content", "Images", "Could not check content photos", message(e))];
+  }
+}
+
 export async function runSystemChecks(): Promise<Check[]> {
-  const groups = await Promise.all([checkSite(), checkDatabase(), checkEmail(), checkImages()]);
+  const groups = await Promise.all([checkSite(), checkDatabase(), checkEmail(), checkImages(), checkContentImages()]);
   return groups.flat();
 }

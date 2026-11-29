@@ -28,7 +28,7 @@ async function run(kind) {
   }
 
   // Start from the defaults whatever an earlier run left behind.
-  const reset = await page.request.post(`${BASE}/api/me/preferences`, { data: { theme: "SYSTEM", locale: "en" } });
+  const reset = await page.request.post(`${BASE}/api/me/preferences`, { data: { theme: "LIGHT", locale: "en" } });
   if (!reset.ok()) throw new Error(`${kind}: reset answered HTTP ${reset.status()}`);
   await page.reload({ waitUntil: "networkidle" });
 
@@ -62,7 +62,7 @@ async function run(kind) {
   await pick("Language", "Français");
   step(`${kind}: language choice saved`);
   await pick("Language", "English");
-  await pick("Appearance", "Same as device");
+  await pick("Appearance", "Light");
   step(`${kind}: restored`);
 }
 

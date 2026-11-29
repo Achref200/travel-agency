@@ -22,6 +22,7 @@ export async function resetOperationalData() {
   await prisma.user.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.emailLog.deleteMany();
+  await prisma.contactMessage.deleteMany();
   await prisma.blackoutPeriod.deleteMany();
   await seedDatabase(prisma, null);
   await ensureCatalogFixtures();
@@ -95,7 +96,7 @@ export async function makeAdmin(email = "ops@marwen.test"): Promise<Actor> {
   const user = await prisma.user.create({
     data: { email, name: "Ops", role: "ADMIN", passwordHash: hashPassword("Admin pass 2027") },
   });
-  return { userId: user.id, sessionId: "test", role: "ADMIN", email, name: "Ops", partnerId: null, partnerCode: null, companyName: null, theme: "SYSTEM", locale: "en" };
+  return { userId: user.id, sessionId: "test", role: "ADMIN", email, name: "Ops", partnerId: null, partnerCode: null, companyName: null, theme: "LIGHT", locale: "en" };
 }
 
 export async function makePartner(name: string, depositCents: number, admin: Actor): Promise<Actor> {
@@ -109,7 +110,7 @@ export async function makePartner(name: string, depositCents: number, admin: Act
   if (depositCents > 0) {
     await recordManualEntry(admin, partner.id, { type: "DEPOSIT", amountCents: depositCents, description: "Opening deposit", externalRef: "BANK-1" });
   }
-  return { userId: user.id, sessionId: "test", role: "PARTNER", email, name, partnerId: partner.id, partnerCode: partner.code, companyName: partner.companyName, theme: "SYSTEM", locale: "en" };
+  return { userId: user.id, sessionId: "test", role: "PARTNER", email, name, partnerId: partner.id, partnerCode: partner.code, companyName: partner.companyName, theme: "LIGHT", locale: "en" };
 }
 
 /** A date `n` days from today (Istanbul), as YYYY-MM-DD. */

@@ -26,13 +26,13 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         title="Partner applications"
         description="Requests appear under “To review” only after the applicant confirmed their email address."
       />
-      <nav className="mb-6 flex flex-wrap gap-x-6 border-b border-line" aria-label="Status">
+      <nav className="rail-track mb-6 flex gap-x-6 overflow-x-auto whitespace-nowrap shadow-[inset_0_-1px_0_var(--color-line)]" aria-label="Status">
         {TABS.map(([key, label]) => (
           <Link
             key={key}
             href={`/admin/partners/applications?status=${key}`}
             aria-current={status === key ? "page" : undefined}
-            className={cn("-mb-px border-b-2 pb-3 text-sm font-semibold", status === key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink")}
+            className={cn("shrink-0 border-b-2 pb-3 text-sm font-semibold", status === key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink")}
           >
             {label}
           </Link>

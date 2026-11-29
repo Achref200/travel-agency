@@ -17,7 +17,7 @@ import {
 } from "@/server/email/templates";
 import { getBalance } from "@/server/ledger";
 import { DEFAULT_CURRENCY, formatMoney } from "@/server/money";
-import { notifyAdmins, notifyUser } from "@/server/notifications";
+import { emailNotification, notifyAdmins, notifyUser } from "@/server/notifications";
 import { getBookingRules } from "@/server/settings";
 import { assertCan, type Actor } from "@/server/auth/permissions";
 import { issueVoucher, revokeVoucherForBooking } from "@/server/vouchers/vouchers";
@@ -266,15 +266,7 @@ export async function requestBooking(actor: Actor, input: BookingRequestInput) {
       }),
     );
     await audit({ actor, action: "booking.requested", entity: "PartnerBooking", entityId: row.id, data: { reference: row.reference, quotedCents: row.quotedCents } }, tx);
-    await notifyAdmins(
-      {
-        kind: "booking.requested",
-        title: `${actor.companyName} requests ${row.productName}`,
-        body: `${row.reference} · ${formatDateOnly(row.startDate)} · ${formatMoney(row.quotedCents, row.currency)}`,
-        href: `/admin/reservations/${row.reference}`,
-      },
-      tx,
-    );
+    await notifyAdmins(requestNotice(actor, row), tx);
     return row;
   }, TX_OPTIONS);
 
@@ -284,7 +276,18 @@ export async function requestBooking(actor: Actor, input: BookingRequestInput) {
     sendEmail(bookingRequestedAdminEmail(booking, { ...partner, email: partner.user.email }, availableCents)),
     sendEmail(bookingRequestedPartnerEmail(partner.user.email, booking)),
   ]);
+  // contact@ already has the detailed request email above.
+  await emailNotification({ kind: "admins" }, requestNotice(actor, booking), { skipOpsInbox: true });
   return booking;
+}
+
+function requestNotice(actor: Actor, row: { productName: string; reference: string; startDate: Date; quotedCents: number; currency: string }) {
+  return {
+    kind: "booking.requested",
+    title: `${actor.companyName} requests ${row.productName}`,
+    body: `${row.reference} · ${formatDateOnly(row.startDate)} · ${formatMoney(row.quotedCents, row.currency)}`,
+    href: `/admin/reservations/${row.reference}`,
+  };
 }
 
 const bookingWithPartner = { partner: { include: { user: { select: { id: true, email: true } } } }, voucher: true } as const;
@@ -377,7 +380,7 @@ export async function rejectBooking(actor: Actor, reference: string, reason: str
     title: `Not confirmed: ${found.productName}`,
     body: why ?? reference,
     href: `/partner/bookings/${reference}`,
-  });
+  }, prisma, { email: false }); // the decline email carries it
   await sendEmail(bookingRejectedEmail(found.partner.user.email, found, why));
 }
 
@@ -433,13 +436,18 @@ export async function cancelBooking(actor: Actor, reference: string, reason: str
     if (isAdmin) {
       await notifyUser(found.partner.userId, { kind: "booking.cancelled", title: `Cancelled: ${current.productName}`, body: why ?? reference, href: `/partner/bookings/${reference}` }, tx);
     } else {
-      await notifyAdmins({ kind: "booking.withdrawn", title: `${actor.companyName} withdrew ${reference}`, body: current.productName, href: `/admin/reservations/${reference}` }, tx);
+      await notifyAdmins(withdrawNotice(actor, reference, current.productName), tx);
     }
     return refundedCents;
   }, TX_OPTIONS);
 
   if (isAdmin) await sendEmail(bookingCancelledEmail(found.partner.user.email, found, why, refunded));
+  else await emailNotification({ kind: "admins" }, withdrawNotice(actor, reference, found.productName));
   return { refundedCents: refunded };
+}
+
+function withdrawNotice(actor: Actor, reference: string, productName: string) {
+  return { kind: "booking.withdrawn", title: `${actor.companyName} withdrew ${reference}`, body: productName, href: `/admin/reservations/${reference}` };
 }
 
 // ── Queries ────────────────────────────────────────────────────────────────

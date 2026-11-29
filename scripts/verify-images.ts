@@ -80,6 +80,12 @@ async function verify(reference: ImageReference): Promise<Result> {
     return { ...reference, status: "invalid", detail: "empty image source" };
   }
   if (reference.src.startsWith("/")) return verifyLocalAsset(reference);
+  // AGENTS.md rule 1: remote images must be ours (Cloudinary). A third-party
+  // URL can answer today and hang or vanish tomorrow — it is invalid even when
+  // it currently responds.
+  if (/^https?:\/\//i.test(reference.src) && !/^https:\/\/res\.cloudinary\.com\//i.test(reference.src)) {
+    return { ...reference, status: "invalid", detail: "not on Cloudinary — re-upload it in the admin" };
+  }
   if (/^https?:\/\//i.test(reference.src)) return verifyRemoteAsset(reference);
   return { ...reference, status: "invalid", detail: "expected a local path or HTTP(S) URL" };
 }

@@ -14,7 +14,7 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
 
   return (
     <AdminShell
-      user={{ name: actor.name, email: actor.email, role: actor.role, theme: actor.theme, locale: actor.locale }}
+      user={{ name: actor.name, email: actor.email, role: actor.role, theme: actor.theme, locale: actor.locale, emailNotifications: actor.emailNotifications }}
       permissions={ROLE_PERMISSIONS[actor.role]}
       counts={{ applications, reservations }}
     >

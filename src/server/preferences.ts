@@ -18,8 +18,9 @@ export const preferencesSchema = z
   .object({
     theme: z.enum(["LIGHT", "DARK", "SYSTEM"]).optional(),
     locale: z.enum(PANEL_LOCALES).optional(),
+    emailNotifications: z.boolean().optional(),
   })
-  .refine((p) => p.theme !== undefined || p.locale !== undefined, "Nothing to change");
+  .refine((p) => p.theme !== undefined || p.locale !== undefined || p.emailNotifications !== undefined, "Nothing to change");
 
 export type PreferencesInput = z.input<typeof preferencesSchema>;
 
@@ -29,6 +30,6 @@ export async function updatePreferences(actor: Actor, input: PreferencesInput) {
   return prisma.user.update({
     where: { id: actor.userId },
     data,
-    select: { theme: true, locale: true },
+    select: { theme: true, locale: true, emailNotifications: true },
   });
 }

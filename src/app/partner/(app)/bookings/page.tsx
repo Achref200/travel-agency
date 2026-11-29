@@ -32,7 +32,7 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
   const actor = await requirePartner();
   const sp = await searchParams;
   const status = STATUSES.find((s) => s === sp.status) as BookingStatus | undefined;
-  const productType = (["HOTEL", "TOUR"] as const).find((t) => t === sp.type) as ProductType | undefined;
+  const productType = (["HOTEL", "TOUR", "TRANSFER"] as const).find((t) => t === sp.type) as ProductType | undefined;
   const sort = (sp.sort && sp.sort in BOOKING_SORTS ? sp.sort : "newest") as BookingSort;
 
   const result = await listBookings({
@@ -65,9 +65,10 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
           </FilterField>
           <FilterField label="Type">
             <select name="type" defaultValue={productType ?? ""} className={filterInput}>
-              <option value="">Hotels and experiences</option>
+              <option value="">All services</option>
               <option value="HOTEL">Hotels</option>
               <option value="TOUR">Experiences</option>
+              <option value="TRANSFER">Transfers</option>
             </select>
           </FilterField>
           <FilterField label="Check-in from">
@@ -115,7 +116,11 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
                   <Td>{b.leadGuestName}</Td>
                   <Td className="max-w-[15rem]">
                     <span className="block truncate">{b.productName}</span>
-                    <span className="text-xs text-muted">{b.nights ? `${b.nights} night${b.nights > 1 ? "s" : ""}, ${b.rooms} room${b.rooms > 1 ? "s" : ""}` : "Experience"}</span>
+                    <span className="text-xs text-muted">{b.nights
+                      ? `${b.nights} night${b.nights > 1 ? "s" : ""}, ${b.rooms} room${b.rooms > 1 ? "s" : ""}`
+                      : b.productType === "TRANSFER"
+                        ? `Transfer${b.pickupTime ? ` · pick-up ${b.pickupTime}` : ""}${b.returnDate ? " · return" : ""}`
+                        : "Experience"}</span>
                   </Td>
                   <Td className="tabular-nums">{formatDateOnly(b.startDate)}</Td>
                   <Td>
