@@ -11,6 +11,8 @@ import { NotificationsBell } from "./NotificationsBell";
 import { Sidebar, type NavSection } from "./Sidebar";
 import { BottomNav, type BottomNavItem } from "./BottomNav";
 import { ProfileSheet } from "./ProfileSheet";
+import Link from "next/link";
+import { BrandDisc } from "@/components/app/BrandMark";
 
 export type PanelTheme = "LIGHT" | "DARK" | "SYSTEM";
 export type ShellUser = { name: string; email: string; roleLabel: string; theme: PanelTheme; locale: string };
@@ -47,6 +49,7 @@ export function AppShell({
   bottomNav,
   moreFooter,
   supportContact,
+  homeHref,
   children,
 }: {
   tone: "light" | "navy";
@@ -65,6 +68,8 @@ export function AppShell({
   moreFooter?: ReactNode;
   /** Phone number shown in the phone account sheet (the desktop sidebar shows it in its footer). */
   supportContact?: { label: string; href: string; display: string };
+  /** Home of the space: the logo in the phone app bar leads there. */
+  homeHref?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -147,6 +152,11 @@ export function AppShell({
           >
             <MenuIcon className="size-5" />
           </button>
+          {bottomNav && homeHref && (
+            <Link href={homeHref} aria-label="Home" className="-ms-0.5 rounded-full md:hidden">
+              <BrandDisc className="size-9" />
+            </Link>
+          )}
           <div className="min-w-0 flex-1">
             <CommandPalette placeholder={searchPlaceholder} />
           </div>

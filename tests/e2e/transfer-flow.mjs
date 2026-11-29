@@ -17,7 +17,7 @@ const step = (s) => console.log(`✓ ${s}`);
 try {
   await page.goto(`${BASE}/partner/login`, { waitUntil: "networkidle" });
   await page.getByLabel("Email").fill(process.env.DEMO_PARTNER_EMAIL ?? "achref@demo.marwen.local");
-  await page.getByLabel("Password").fill(process.env.DEMO_PARTNER_PASSWORD ?? "Partner demo 2027");
+  await page.getByLabel("Password", { exact: true }).fill(process.env.DEMO_PARTNER_PASSWORD ?? "Partner demo 2027");
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL(/\/partner(\?|$)/, { timeout: 20_000 });
   step("signed in as the demo partner");

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
-import { siteConfig } from "@/config/site";
 import { PASSWORD_MIN_LENGTH } from "@/server/auth/password";
 import { isBackOffice } from "@/server/auth/permissions";
 import { peekUserToken } from "@/server/auth/tokens";
 import { setTeamPasswordAction } from "../account-actions";
+import { PasswordInput } from "@/components/app/PasswordInput";
+import { AuthFrame } from "@/components/app/AuthFrame";
 
 export const metadata: Metadata = { title: "Set your password" };
 export const dynamic = "force-dynamic";
@@ -16,12 +17,12 @@ export default async function TeamSetPasswordPage({ searchParams }: { searchPara
   const valid = row && isBackOffice(row.user.role);
 
   return (
-    <div className="grid min-h-dvh place-items-center px-6 py-16">
-      <div className="w-full max-w-sm">
-        <p className="mb-8 text-xl font-bold">
-          {siteConfig.name}
-          <span className="text-gold">.</span> <span className="text-base font-normal text-muted">Back office</span>
-        </p>
+    <AuthFrame
+      space="Back office"
+      headline="Every reservation, voucher and euro, decided in one place."
+      text="Approve partner requests, verify vouchers on arrival and keep each partner balance exact. For the Marwen Travel team."
+    >
+      <div>
         {!valid ? (
           <>
             <h1 className="text-2xl font-bold">This link no longer works</h1>
@@ -40,10 +41,10 @@ export default async function TeamSetPasswordPage({ searchParams }: { searchPara
               <input type="hidden" name="token" value={token} />
               <input type="hidden" name="username" value={row.user.email} autoComplete="username" />
               <Field label="Password" name="password" hint={`At least ${PASSWORD_MIN_LENGTH} characters, with letters and numbers.`}>
-                <input name="password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required autoFocus className="input" />
+                <PasswordInput name="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required autoFocus />
               </Field>
               <Field label="Repeat password" name="confirm">
-                <input name="confirm" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required className="input" />
+                <PasswordInput name="confirm" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required />
               </Field>
               <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Saving">
                 Save and open the back office
@@ -52,6 +53,6 @@ export default async function TeamSetPasswordPage({ searchParams }: { searchPara
           </>
         )}
       </div>
-    </div>
+    </AuthFrame>
   );
 }

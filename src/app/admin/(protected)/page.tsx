@@ -105,8 +105,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <Kpi label="Confirmed revenue" value={formatMoney(k.confirmedCents - k.refundedCents)} current={k.confirmedCents - k.refundedCents} previous={p.confirmedCents - p.refundedCents} />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+        <Kpi featured label="Confirmed revenue" value={formatMoney(k.confirmedCents - k.refundedCents)} current={k.confirmedCents - k.refundedCents} previous={p.confirmedCents - p.refundedCents} />
         <Kpi label="Reservations requested" value={String(k.requested)} current={k.requested} previous={p.requested} />
         <Kpi
           label="Approval rate"

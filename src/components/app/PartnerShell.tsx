@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BedDouble, BookOpenCheck, CarFront, Compass, LayoutDashboard, Phone, ReceiptText, UserRound } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { AppShell, type PanelTheme } from "@/components/app/shell/AppShell";
+import { BrandDisc } from "@/components/app/BrandMark";
 import type { NavSection } from "@/components/app/shell/Sidebar";
 
 /** Partner space frame: book first, then the partner's own records. */
@@ -46,14 +47,18 @@ export function PartnerShell({
   return (
     <AppShell
       tone="navy"
+      homeHref="/partner"
       storageKey="partner-nav"
       brand={
-        <Link href="/partner" className="block leading-tight">
-          <span className="text-[1.05rem] font-bold text-white" dir="ltr">
-            {siteConfig.name}
-            <span className="text-gold">.</span>
+        <Link href="/partner" className="flex items-center gap-2.5 leading-tight">
+          <BrandDisc className="size-8" />
+          <span>
+            <span className="block text-[1.05rem] font-bold text-white" dir="ltr">
+              {siteConfig.name}
+              <span className="text-gold">.</span>
+            </span>
+            <span className="block text-xs text-white/55">Partner space</span>
           </span>
-          <span className="block text-xs text-white/55">Partner space</span>
         </Link>
       }
       sections={sections}

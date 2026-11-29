@@ -5,6 +5,7 @@ import { buttonStyles } from "@/components/app/ui";
 import { PASSWORD_MIN_LENGTH } from "@/server/auth/password";
 import { peekUserToken } from "@/server/auth/tokens";
 import { setPasswordAction } from "../../actions";
+import { PasswordInput } from "@/components/app/PasswordInput";
 
 export const metadata: Metadata = { title: "Choose your password" };
 export const dynamic = "force-dynamic";
@@ -43,10 +44,10 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
         <input type="hidden" name="token" value={token} />
         <input type="hidden" name="username" value={row.user.email} autoComplete="username" />
         <Field label="Password" name="password" hint={`At least ${PASSWORD_MIN_LENGTH} characters, with letters and numbers. A short sentence works well.`}>
-          <input name="password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required autoFocus className="input" />
+          <PasswordInput name="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required autoFocus />
         </Field>
         <Field label="Repeat password" name="confirm">
-          <input name="confirm" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required className="input" />
+          <PasswordInput name="confirm" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required />
         </Field>
         <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Saving">
           {firstTime ? "Activate and sign in" : "Save and sign in"}

@@ -35,7 +35,7 @@ function TabFace({ icon: Icon, label, count, active }: { icon: LucideIcon; label
         ) : null}
       </span>
       <span className="max-w-full truncate px-1">{label}</span>
-      {active && <span aria-hidden className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-brand" />}
+      {active && <span aria-hidden className="absolute inset-x-6 top-0 h-[3px] rounded-b-full bg-gold" />}
     </>
   );
 }

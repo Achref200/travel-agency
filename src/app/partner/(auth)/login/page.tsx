@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { getActor, HOME_PATH } from "@/server/auth/session";
 import { signInAction } from "../../actions";
+import { PasswordInput } from "@/components/app/PasswordInput";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -23,7 +24,7 @@ export default async function PartnerLoginPage({ searchParams }: { searchParams:
           <input name="email" type="email" autoComplete="username" required autoFocus className="input" />
         </Field>
         <Field label="Password" name="password">
-          <input name="password" type="password" autoComplete="current-password" required className="input" />
+          <PasswordInput name="password" autoComplete="current-password" required />
         </Field>
         <SubmitButton variant="primaryLg" className="w-full" pendingLabel="Signing in">
           Sign in

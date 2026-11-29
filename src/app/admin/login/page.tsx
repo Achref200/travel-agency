@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Lock } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { Loader2 } from "lucide-react";
+import { AuthFrame } from "@/components/app/AuthFrame";
+import { PasswordInput } from "@/components/app/PasswordInput";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -41,63 +43,48 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center px-6">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <span className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-ink text-canvas">
-            <Lock className="size-5" />
-          </span>
-          <h1 className="mt-4 text-2xl font-semibold">{siteConfig.name} Admin</h1>
-          <p className="mt-1 text-sm text-muted">Sign in to manage content</p>
-        </div>
+    <AuthFrame
+      space="Back office"
+      headline="Every reservation, voucher and euro, decided in one place."
+      text="Approve partner requests, verify vouchers on arrival and keep each partner balance exact. For the Marwen Travel team."
+      footer={<span>Sign-ins are recorded in the audit log</span>}
+    >
+      <h1 className="text-2xl font-semibold tracking-tight">Sign in to the back office</h1>
+      <p className="mt-2 text-sm text-muted">Use your Marwen Travel team account.</p>
 
-        <form
-          onSubmit={onSubmit}
-          className="space-y-4 rounded-2xl border border-line bg-surface p-6"
+      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <label className="block">
+          <span className="mb-2 block text-sm font-semibold text-ink">Email</span>
+          <input name="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus className="input" />
+        </label>
+        <label className="block">
+          <span className="mb-2 block text-sm font-semibold text-ink">Password</span>
+          <PasswordInput name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+
+        {error && (
+          <p role="alert" className="rounded-sm border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading || !/^\S+@\S+\.\S+$/.test(email) || password.length === 0}
+          aria-busy={loading}
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand text-base font-medium text-white transition-[background-color,transform] hover:bg-brand-hover active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
         >
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-faint">
-              Email
-            </span>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoFocus
-              className="input"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-faint">
-              Password
-            </span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="input"
-            />
-          </label>
+          {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {loading ? "Signing in" : "Sign in"}
+        </button>
+      </form>
 
-          {error && (
-            <p role="alert" className="rounded-sm border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading || !/^\S+@\S+\.\S+$/.test(email) || password.length === 0}
-            aria-busy={loading}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-brand text-base font-medium text-white transition-colors hover:bg-brand-hover disabled:pointer-events-none disabled:opacity-40"
-          >
-            {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            {loading ? "Signing in" : "Sign in"}
-          </button>
-        </form>
-      </div>
-    </div>
+      <p className="mt-6 text-sm text-muted">
+        A travel agency partner?{" "}
+        <Link href="/partner/login" className="font-medium text-ink underline-offset-4 hover:underline">
+          Sign in to the partner space
+        </Link>
+      </p>
+    </AuthFrame>
   );
 }

@@ -41,7 +41,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
         <CountLink href="/partner/bookings?status=CANCELLED" label="Cancelled" value={counts.CANCELLED} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel title="Check-ins in the next 14 days" flush>
           {upcoming.length === 0 ? (
             <EmptyState title="No confirmed check-ins in the next two weeks" />

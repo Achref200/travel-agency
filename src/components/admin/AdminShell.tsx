@@ -28,6 +28,7 @@ import {
 import { resources } from "@/lib/admin/resources";
 import { siteConfig } from "@/config/site";
 import { AppShell, type PanelTheme } from "@/components/app/shell/AppShell";
+import { BrandDisc } from "@/components/app/BrandMark";
 import type { NavSection } from "@/components/app/shell/Sidebar";
 
 const CONTENT_ICONS: Record<string, NavSection["items"][number]["icon"]> = {
@@ -114,15 +115,19 @@ export function AdminShell({
 
   return (
     <AppShell
-      tone="light"
+      tone="navy"
+      homeHref="/admin"
       storageKey="admin-nav"
       brand={
-        <Link href="/admin" className="block leading-tight">
-          <span className="text-[1.05rem] font-bold" dir="ltr">
-            {siteConfig.name}
-            <span className="text-gold">.</span>
+        <Link href="/admin" className="flex items-center gap-2.5 leading-tight">
+          <BrandDisc className="size-8" />
+          <span>
+            <span className="block text-[1.05rem] font-bold text-white" dir="ltr">
+              {siteConfig.name}
+              <span className="text-gold">.</span>
+            </span>
+            <span className="block text-xs text-white/55">Back office</span>
           </span>
-          <span className="block text-xs text-muted">Back office</span>
         </Link>
       }
       sections={sections}
@@ -147,7 +152,7 @@ export function AdminShell({
         </a>
       }
       sidebarFooter={
-        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-muted hover:bg-soft hover:text-ink">
+        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-white/70 hover:bg-white/[0.08] hover:text-white">
           <ExternalLink className="size-4" aria-hidden /> View website
         </a>
       }

@@ -9,6 +9,7 @@ import { listOwnSessions } from "@/server/partners/partners";
 import { changePasswordAction, revokeSessionAction, updateProfileAction } from "../../actions";
 import { MessageDesk } from "@/components/partner/MessageDesk";
 import { NotificationSettings } from "@/components/app/NotificationSettings";
+import { PasswordInput } from "@/components/app/PasswordInput";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -73,13 +74,13 @@ export default async function ProfilePage() {
           <ActionForm action={changePasswordAction} className="space-y-5" resetOnSuccess>
             <input type="hidden" name="username" value={actor.email} autoComplete="username" />
             <Field label="Current password" name="current">
-              <input name="current" type="password" autoComplete="current-password" required className="input" />
+              <PasswordInput name="current" autoComplete="current-password" required />
             </Field>
             <Field label="New password" name="next" hint={`At least ${PASSWORD_MIN_LENGTH} characters, with letters and numbers.`}>
-              <input name="next" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required className="input" />
+              <PasswordInput name="next" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required />
             </Field>
             <Field label="Repeat new password" name="confirm">
-              <input name="confirm" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required className="input" />
+              <PasswordInput name="confirm" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required />
             </Field>
             <SubmitButton pendingLabel="Changing">Change password</SubmitButton>
           </ActionForm>
