@@ -189,9 +189,11 @@ async function requestTranslations(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, from, to }),
   });
-  const data = await res.json();
-  if (!res.ok || !data.ok) throw new Error(data?.error ?? "failed");
-  return data.translations as globalThis.Record<string, string>;
+  const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; translations?: globalThis.Record<string, string> } | null;
+  if (res.status === 401) throw new Error("Your session has ended. Sign in again, then translate.");
+  // The server explains why (allowance used up, service busy…); show that.
+  if (!res.ok || !data?.ok) throw new Error(data?.message ?? "Translation failed. Please try again.");
+  return data.translations ?? {};
 }
 
 function TranslateControl({
@@ -260,8 +262,8 @@ function LocalizedField({ field, value }: { field: AdminField; value: unknown })
         LOCALES.filter((l) => l !== from),
       );
       setVals((v) => ({ ...v, ...out }));
-    } catch {
-      setErr("Translation failed. Please try again.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Translation failed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -321,8 +323,8 @@ function LocalizedListField({ field, value }: { field: AdminField; value: unknow
         LOCALES.filter((l) => l !== from),
       );
       setVals((v) => ({ ...v, ...out }));
-    } catch {
-      setErr("Translation failed. Please try again.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Translation failed. Please try again.");
     } finally {
       setBusy(false);
     }

@@ -1,63 +1,26 @@
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/config/site";
 import { getBackOffice } from "@/server/auth/session";
+import { TRANSLATE_MESSAGES, TranslateError, translateText, type Fetcher } from "@/server/translate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MYMEMORY = "https://api.mymemory.translated.net/get";
-// MyMemory rejects anonymous requests longer than 500 bytes; keep a safe margin.
-const MAX_CHUNK = 450;
+const LOCALES = ["en", "fr", "tr", "ar"];
 
-/** Split long text into <=MAX_CHUNK pieces at sentence/word boundaries. */
-function chunk(text: string): string[] {
-  if (text.length <= MAX_CHUNK) return [text];
-  const parts: string[] = [];
-  let rest = text;
-  while (rest.length > MAX_CHUNK) {
-    let cut = rest.lastIndexOf(". ", MAX_CHUNK);
-    if (cut < 0) cut = rest.lastIndexOf(" ", MAX_CHUNK);
-    if (cut < 0) cut = MAX_CHUNK;
-    parts.push(rest.slice(0, cut + 1));
-    rest = rest.slice(cut + 1);
-  }
-  if (rest) parts.push(rest);
-  return parts;
-}
+/**
+ * Identify the site to MyMemory so it gets its own daily allowance instead of
+ * the shared one of Hostinger's IP. `MYMEMORY_EMAIL` overrides the business
+ * inbox from the site config.
+ */
+const contactEmail = () => process.env.MYMEMORY_EMAIL || siteConfig.contact.email || null;
 
-async function translateChunk(text: string, from: string, to: string): Promise<string> {
-  const url = `${MYMEMORY}?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(
-    `${from}|${to}`,
-  )}`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": "travel-platform-admin" },
-    // Never cache — content changes constantly.
+const fetcher: Fetcher = (url) =>
+  fetch(url, {
+    headers: { "User-Agent": "marwen-travel-admin" },
     cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error("upstream");
-  const data = (await res.json()) as {
-    responseStatus?: number | string;
-    responseData?: { translatedText?: string };
-  };
-  const out = data?.responseData?.translatedText;
-  if (typeof out !== "string" || !out) throw new Error("empty");
-  return out;
-}
-
-/** Translate a full string, preserving line breaks (used by list fields). */
-async function translateText(text: string, from: string, to: string): Promise<string> {
-  const lines = text.split("\n");
-  const translatedLines = await Promise.all(
-    lines.map(async (line) => {
-      const trimmed = line.trim();
-      if (!trimmed) return line;
-      const pieces = chunk(trimmed);
-      const done = [];
-      for (const p of pieces) done.push(await translateChunk(p, from, to));
-      return done.join(" ");
-    }),
-  );
-  return translatedLines.join("\n");
-}
 
 export async function POST(req: Request) {
   const session = await getBackOffice();
@@ -73,22 +36,28 @@ export async function POST(req: Request) {
   }
 
   const text = (body.text ?? "").toString();
-  const from = (body.from ?? "en").toString().slice(0, 5);
-  const targets = Array.isArray(body.to) ? body.to.map((t) => String(t).slice(0, 5)) : [];
+  const from = (body.from ?? "en").toString();
+  const targets = Array.isArray(body.to) ? body.to.map(String).filter((t) => LOCALES.includes(t) && t !== from) : [];
 
-  if (!text.trim() || targets.length === 0) {
-    return NextResponse.json({ ok: false, error: "missing_input" }, { status: 400 });
+  if (!text.trim()) {
+    return NextResponse.json({ ok: false, error: "missing_input", message: "Fill the source language first." }, { status: 400 });
+  }
+  if (!LOCALES.includes(from) || targets.length === 0) {
+    return NextResponse.json({ ok: false, error: "unsupported_language", message: "Only English, French, Turkish and Arabic can be translated." }, { status: 400 });
+  }
+  if (text.length > 5_000) {
+    return NextResponse.json({ ok: false, error: "too_long", message: "This text is too long to translate at once (5,000 characters max)." }, { status: 400 });
   }
 
+  // Languages one after another: a burst of parallel calls is what trips the
+  // service's rate limit. A field is a few seconds at most.
+  const translations: Record<string, string> = {};
   try {
-    const entries = await Promise.all(
-      targets
-        .filter((to) => to && to !== from)
-        .map(async (to) => [to, await translateText(text, from, to)] as const),
-    );
-    return NextResponse.json({ ok: true, translations: Object.fromEntries(entries) });
+    for (const to of targets) translations[to] = await translateText(text, from, to, contactEmail(), fetcher);
+    return NextResponse.json({ ok: true, translations });
   } catch (error) {
-    console.error("translate_failed", error);
-    return NextResponse.json({ ok: false, error: "translate_failed" }, { status: 502 });
+    const reason = error instanceof TranslateError ? error.reason : "network";
+    console.error("translate_failed", reason, error instanceof Error ? error.message : error);
+    return NextResponse.json({ ok: false, error: reason, message: TRANSLATE_MESSAGES[reason] }, { status: 502 });
   }
 }
