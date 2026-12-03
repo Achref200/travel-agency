@@ -11,7 +11,7 @@ import { formatDateOnly } from "@/server/availability";
 import { listBookings, upcomingStays } from "@/server/bookings";
 import { can } from "@/server/auth/permissions";
 import { requireBackOffice } from "@/server/auth/session";
-import { formatMoney } from "@/server/money";
+import { CURRENCIES, DEFAULT_CURRENCY, formatMoney } from "@/server/money";
 import { ago, toQuickReservations } from "./_quick";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -57,17 +57,20 @@ const ACTIVITY: Record<string, string> = {
   "settings.blackout_removed": "removed a closed period",
 };
 
-export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ period?: string; denied?: string }> }) {
+export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ period?: string; denied?: string; currency?: string }> }) {
   const actor = await requireBackOffice();
   const sp = await searchParams;
   const period = (sp.period && sp.period in PERIODS ? sp.period : "30d") as PeriodKey;
   const days = PERIODS[period];
+  // Money figures are shown for one currency at a time; USD and EUR never add up.
+  const currency = CURRENCIES.find((c) => c === sp.currency) ?? DEFAULT_CURRENCY;
+  const money = (cents: number) => formatMoney(cents, currency);
 
   const [{ current: k, previous: p }, weeks, partners, products, activity, checks, queue, arrivals] = await Promise.all([
-    kpis(actor, days),
-    weeklyRevenue(actor, 12),
-    topPartners(actor, days),
-    topProducts(actor, days),
+    kpis(actor, days, currency),
+    weeklyRevenue(actor, currency, 12),
+    topPartners(actor, days, currency),
+    topProducts(actor, days, currency),
     recentActivity(actor, 12),
     diagnostics(actor),
     listBookings({ status: "PENDING", sort: "oldest", pageSize: 6 }),
@@ -84,11 +87,24 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         title={`Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, ${actor.name.split(" ")[0]}`}
         description={queue.total ? `${queue.total} reservation request${queue.total > 1 ? "s" : ""} waiting for a decision.` : "No reservation is waiting for a decision."}
         actions={
+          <div className="flex flex-wrap gap-2">
+          <nav className="flex rounded-full border border-line bg-surface p-1" aria-label="Currency">
+            {CURRENCIES.map((c) => (
+              <Link
+                key={c}
+                href={`/admin?period=${period}&currency=${c}`}
+                aria-current={currency === c ? "page" : undefined}
+                className={cn("rounded-full px-3 py-1.5 text-sm font-medium", currency === c ? "bg-brand text-white" : "text-muted hover:text-ink")}
+              >
+                {c}
+              </Link>
+            ))}
+          </nav>
           <nav className="flex rounded-full border border-line bg-surface p-1" aria-label="Period">
             {(Object.keys(PERIODS) as PeriodKey[]).map((key) => (
               <Link
                 key={key}
-                href={`/admin?period=${key}`}
+                href={`/admin?period=${key}&currency=${currency}`}
                 aria-current={period === key ? "page" : undefined}
                 className={cn("rounded-full px-3 py-1.5 text-sm font-medium", period === key ? "bg-brand text-white" : "text-muted hover:text-ink")}
               >
@@ -96,6 +112,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
               </Link>
             ))}
           </nav>
+          </div>
         }
       />
 
@@ -106,7 +123,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       )}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
-        <Kpi featured label="Confirmed revenue" value={formatMoney(k.confirmedCents - k.refundedCents)} current={k.confirmedCents - k.refundedCents} previous={p.confirmedCents - p.refundedCents} />
+        <Kpi featured label="Confirmed revenue" value={money(k.confirmedCents - k.refundedCents)} current={k.confirmedCents - k.refundedCents} previous={p.confirmedCents - p.refundedCents} />
         <Kpi label="Reservations requested" value={String(k.requested)} current={k.requested} previous={p.requested} />
         <Kpi
           label="Approval rate"
@@ -116,7 +133,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           hint={`${k.confirmed} confirmed, ${k.declined} declined`}
         />
         <Kpi label="Average decision time" value={hours(k.avgDecisionHours)} current={k.avgDecisionHours} previous={p.avgDecisionHours} goodWhen="down" />
-        <Kpi label="Deposits received" value={formatMoney(k.depositsCents)} current={k.depositsCents} previous={p.depositsCents} hint={`${k.activePartners} active partner${k.activePartners === 1 ? "" : "s"}`} />
+        <Kpi label="Deposits received" value={money(k.depositsCents)} current={k.depositsCents} previous={p.depositsCents} hint={`${k.activePartners} active partner${k.activePartners === 1 ? "" : "s"}`} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -194,7 +211,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           <BarChart
             label="Net confirmed revenue per week, last 12 weeks"
             data={weeks.map((w) => ({ label: new Date(`${w.week}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), value: w.cents }))}
-            format={(v) => formatMoney(v).replace(/\.00$/, "")}
+            format={(v) => money(v).replace(/\.00$/, "")}
           />
         </Panel>
         <Panel title={`Top partners · ${PERIOD_LABELS[period]}`} flush>
@@ -209,7 +226,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
                       {t.companyName} <span className="font-normal text-muted">{t.code}</span>
                     </span>
-                    <span className="text-sm font-semibold tabular-nums">{formatMoney(t.cents)}</span>
+                    <span className="text-sm font-semibold tabular-nums">{money(t.cents)}</span>
                   </Link>
                 </li>
               ))}
@@ -253,7 +270,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                       {t.count} reservation{t.count > 1 ? "s" : ""}
                     </span>
                   </span>
-                  <span className="text-sm font-semibold tabular-nums">{formatMoney(t.cents)}</span>
+                  <span className="text-sm font-semibold tabular-nums">{money(t.cents)}</span>
                 </li>
               ))}
             </ul>

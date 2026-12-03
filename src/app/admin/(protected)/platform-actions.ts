@@ -7,7 +7,7 @@ import { requireBackOffice } from "@/server/auth/session";
 import { approveBooking, cancelBooking, rejectBooking } from "@/server/bookings";
 import { DomainError } from "@/server/db";
 import { recordManualEntry, reverseEntry } from "@/server/ledger";
-import { formatMoney, parseAmountToCents } from "@/server/money";
+import { DEFAULT_CURRENCY, formatMoney, isCurrency, parseAmountToCents } from "@/server/money";
 import { markAllRead } from "@/server/notifications";
 import { approveApplication, rejectApplication } from "@/server/partners/applications";
 import { adminUpdatePartner, resendActivation, setPartnerSuspended } from "@/server/partners/partners";
@@ -48,15 +48,18 @@ export async function recordEntryAction(_: ActionResult | null, form: FormData):
     const cents = parseAmountToCents(formText(form, "amount"));
     if (cents === null || cents <= 0) throw new DomainError("invalid_amount", "Enter a positive amount, e.g. 1500 or 1500.50.");
     const type = formText(form, "type") as "DEPOSIT" | "ADJUSTMENT" | "WITHDRAWAL";
+    const currency = formText(form, "currency") || DEFAULT_CURRENCY;
+    if (!isCurrency(currency)) throw new DomainError("invalid_currency", "Choose USD or EUR.");
     await recordManualEntry(actor, formText(form, "partnerId"), {
       type,
+      currency,
       amountCents: cents,
       direction: formText(form, "direction") === "debit" ? "debit" : "credit",
       description: formText(form, "description"),
       externalRef: formText(form, "externalRef"),
     });
     refresh();
-    return `${formatMoney(cents)} recorded. The partner was notified.`;
+    return `${formatMoney(cents, currency)} recorded in the ${currency} wallet. The partner was notified.`;
   });
 }
 
@@ -133,9 +136,9 @@ export async function rejectBookingAction(_: ActionResult | null, form: FormData
 export async function cancelBookingAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const actor = await requireBackOffice();
   return runAction(async () => {
-    const { refundedCents } = await cancelBooking(actor, formText(form, "reference"), formText(form, "reason") || null);
+    const { refundedCents, currency } = await cancelBooking(actor, formText(form, "reference"), formText(form, "reason") || null);
     refresh();
-    return refundedCents > 0 ? `Cancelled. ${formatMoney(refundedCents)} refunded and the voucher revoked.` : "Cancelled. Nothing had been charged.";
+    return refundedCents > 0 ? `Cancelled. ${formatMoney(refundedCents, currency)} refunded and the voucher revoked.` : "Cancelled. Nothing had been charged.";
   });
 }
 

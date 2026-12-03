@@ -4,7 +4,23 @@
  * so they are converted exactly once, at the boundary, with `toCents`.
  */
 
-export const DEFAULT_CURRENCY = "EUR";
+/**
+ * Currencies Marwen sells in. Each product is priced in one of them, and a
+ * partner holds one prepaid balance ("wallet") per currency: a USD booking is
+ * paid only from USD, a EUR booking only from EUR. Nothing is ever converted.
+ */
+export const CURRENCIES = ["USD", "EUR"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+export const DEFAULT_CURRENCY: Currency = "USD";
+
+export function isCurrency(value: unknown): value is Currency {
+  return typeof value === "string" && (CURRENCIES as readonly string[]).includes(value);
+}
+
+/** Read a stored currency code; anything unexpected falls back to the default. */
+export function toCurrency(value: unknown): Currency {
+  return isCurrency(value) ? value : DEFAULT_CURRENCY;
+}
 
 export function toCents(amount: number): number {
   if (!Number.isFinite(amount)) throw new Error(`Invalid amount: ${amount}`);
@@ -21,7 +37,7 @@ export function parseAmountToCents(input: string): number | null {
   return Number.isSafeInteger(cents) ? sign * cents : null;
 }
 
-export function formatMoney(cents: number, currency = DEFAULT_CURRENCY, locale = "en-GB"): string {
+export function formatMoney(cents: number, currency: string = DEFAULT_CURRENCY, locale = "en-GB"): string {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,

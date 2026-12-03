@@ -114,6 +114,8 @@ model Tour {
   highlights    Json // Localized[]
   price         Float
   priceType     String   @default("person") // "group" | "person"
+  /// ISO 4217, "USD" or "EUR". Prices in this row are in this currency.
+  currency      String   @default("USD") @db.Char(3)
   durationHours Int      @default(1)
   image         String   @db.Text
   bestSeller    Boolean  @default(false)
@@ -130,6 +132,8 @@ model Route {
   fromLabel String
   toLabel   String
   price     Float
+  /// ISO 4217, "USD" or "EUR". Prices in this row are in this currency.
+  currency  String   @default("USD") @db.Char(3)
   category  String   @default("airport") // airport|hotel|hospital|district|mall
   published Boolean  @default(true)
   order     Int      @default(0)
@@ -221,6 +225,8 @@ model Hotel {
   priceCouple    Float    @default(0)
   priceTriple    Float    @default(0)
   priceQuadruple Float    @default(0)
+  /// ISO 4217, "USD" or "EUR". Prices in this row are in this currency.
+  currency       String   @default("USD") @db.Char(3)
   stars          Int      @default(0)
   published      Boolean  @default(true)
   order          Int      @default(0)

@@ -40,6 +40,14 @@ const published: AdminField = {
   label: "Published",
   type: "boolean",
 };
+/** Every price on the row is in this currency. USD is listed first, so it is the default. */
+const currency: AdminField = {
+  name: "currency",
+  label: "Currency",
+  type: "select",
+  options: ["USD", "EUR"],
+  help: "All prices on this item are in this currency. Partners pay it from their balance in the same currency.",
+};
 const order: AdminField = {
   name: "order",
   label: "Sort order",
@@ -57,6 +65,7 @@ export const resources: AdminResource[] = [
     columns: [
       { name: "slug", label: "Slug" },
       { name: "price", label: "Price" },
+      { name: "currency", label: "Currency" },
       { name: "published", label: "Published" },
     ],
     fields: [
@@ -67,6 +76,7 @@ export const resources: AdminResource[] = [
       { name: "category", label: "Category label", type: "localized" },
       { name: "highlights", label: "Highlights (one per line)", type: "localizedList" },
       { name: "price", label: "Price", type: "number", required: true },
+      currency,
       { name: "priceType", label: "Price type", type: "select", options: ["person", "group"] },
       { name: "durationHours", label: "Duration (hours)", type: "number" },
       { name: "image", label: "Image URL", type: "image" },
@@ -85,12 +95,14 @@ export const resources: AdminResource[] = [
       { name: "fromLabel", label: "From" },
       { name: "toLabel", label: "To" },
       { name: "price", label: "Price" },
+      { name: "currency", label: "Currency" },
       { name: "category", label: "Category" },
     ],
     fields: [
       { name: "fromLabel", label: "From", type: "text", required: true },
       { name: "toLabel", label: "To", type: "text", required: true },
       { name: "price", label: "Price", type: "number", required: true },
+      currency,
       { name: "category", label: "Category", type: "select", options: ["airport", "hotel", "hospital", "district", "mall"] },
       published,
       order,
@@ -200,6 +212,7 @@ export const resources: AdminResource[] = [
       { name: "name", label: "Name" },
       { name: "location", label: "Location" },
       { name: "priceCouple", label: "Couple / night" },
+      { name: "currency", label: "Currency" },
       { name: "published", label: "Published" },
     ],
     fields: [
@@ -211,6 +224,7 @@ export const resources: AdminResource[] = [
       { name: "image", label: "Cover image", type: "image" },
       { name: "images", label: "Gallery (rooms, reception, pool…)", type: "imageList", help: "Shown as a photo grid on the hotel page. Drag order with the arrows." },
       { name: "amenities", label: "Amenities (one per line)", type: "localizedList" },
+      currency,
       { name: "priceSingle", label: "Single room / night", type: "number" },
       { name: "priceCouple", label: "Couple room / night", type: "number" },
       { name: "priceTriple", label: "Triple room / night", type: "number" },

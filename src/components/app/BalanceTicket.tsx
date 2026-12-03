@@ -1,5 +1,5 @@
 import { formatMoney } from "@/server/money";
-import type { Balance } from "@/server/ledger";
+import { visibleWallets, type Balance, type Wallets } from "@/server/wallets";
 
 /**
  * The balance, written as the sum it is: balance − held = available.
@@ -11,9 +11,9 @@ import type { Balance } from "@/server/ledger";
 export function BalanceTicket({ balance, partnerLabel }: { balance: Balance; partnerLabel?: string }) {
   const m = (c: number) => formatMoney(c, balance.currency);
   return (
-    <section aria-label="Balance" className="@container relative overflow-hidden rounded-md bg-sea text-white">
+    <section aria-label={`${balance.currency} balance`} className="@container relative overflow-hidden rounded-md bg-sea text-white">
       <div className="grid grid-cols-2 gap-px @2xl:grid-cols-[1fr_auto_1fr_auto_1.15fr]">
-        <Figure label="Balance" value={m(balance.balanceCents)} note={`${m(balance.depositedCents)} deposited in total`} />
+        <Figure label={`${balance.currency} balance`} value={m(balance.balanceCents)} note={`${m(balance.depositedCents)} deposited in total`} />
         <Operator symbol="−" />
         <Figure label="Held for pending requests" value={m(balance.heldCents)} note="Released if a request is not confirmed" />
         <Operator symbol="=" />
@@ -21,7 +21,7 @@ export function BalanceTicket({ balance, partnerLabel }: { balance: Balance; par
           {/* perforation notches */}
           <span aria-hidden className="absolute -top-2.5 left-[-10px] hidden size-5 rounded-full bg-canvas @2xl:block" />
           <span aria-hidden className="absolute -bottom-2.5 left-[-10px] hidden size-5 rounded-full bg-canvas @2xl:block" />
-          <p className="text-sm text-gold-soft">Available to book</p>
+          <p className="text-sm text-gold-soft">Available to book in {balance.currency}</p>
           <p className={`mt-1 text-3xl font-semibold tabular-nums tracking-tight ${balance.availableCents <= 0 ? "text-gold" : ""}`}>
             {m(balance.availableCents)}
           </p>
@@ -46,6 +46,20 @@ function Operator({ symbol }: { symbol: string }) {
   return (
     <div aria-hidden className="hidden items-center px-1 text-2xl font-light text-white/40 @2xl:flex">
       {symbol}
+    </div>
+  );
+}
+
+/**
+ * One ticket per wallet. Balances in different currencies are never added
+ * together: a USD reservation can only be paid from the USD wallet.
+ */
+export function WalletTickets({ wallets, partnerLabel }: { wallets: Wallets; partnerLabel?: string }) {
+  return (
+    <div className="space-y-4">
+      {visibleWallets(wallets).map((w) => (
+        <BalanceTicket key={w.currency} balance={w} partnerLabel={partnerLabel} />
+      ))}
     </div>
   );
 }

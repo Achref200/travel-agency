@@ -16,7 +16,7 @@ import {
   bookingRequestedPartnerEmail,
 } from "@/server/email/templates";
 import { getBalance } from "@/server/ledger";
-import { DEFAULT_CURRENCY, formatMoney } from "@/server/money";
+import { formatMoney, toCurrency, type Currency } from "@/server/money";
 import { emailNotification, notifyAdmins, notifyUser } from "@/server/notifications";
 import { getBookingRules } from "@/server/settings";
 import { assertCan, type Actor } from "@/server/auth/permissions";
@@ -97,7 +97,8 @@ export type Quote = {
   nights: number | null;
   unitPriceCents: number;
   totalCents: number;
-  currency: string;
+  /** The product's currency: the reservation is held and charged in it. */
+  currency: Currency;
   /** Transfers only. */
   transfer?: { vehicleName: string; returnDate: Date | null };
 };
@@ -137,7 +138,7 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
       nights,
       unitPriceCents: unit,
       totalCents: unit * nights * data.rooms,
-      currency: DEFAULT_CURRENCY,
+      currency: hotel.currency,
     };
   }
 
@@ -158,7 +159,7 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
     nights: null,
     unitPriceCents: tour.priceCents,
     totalCents: tour.priceType === "group" ? tour.priceCents : tour.priceCents * people,
-    currency: DEFAULT_CURRENCY,
+    currency: tour.currency,
   };
 }
 
@@ -204,7 +205,7 @@ async function quoteTransfer(data: TransferInput, startDate: Date, today: Date, 
     nights: null,
     unitPriceCents: route.priceCents,
     totalCents: route.priceCents * (returnDate ? 2 : 1),
-    currency: DEFAULT_CURRENCY,
+    currency: route.currency,
     transfer: { vehicleName: vehicle.name, returnDate },
   };
 }
@@ -223,11 +224,12 @@ export async function requestBooking(actor: Actor, input: BookingRequestInput) {
 
   const booking = await prisma.$transaction(async (tx) => {
     await lockPartner(tx, partnerId);
-    const { availableCents } = await getBalance(partnerId, tx);
+    // Only the wallet in the product's currency can pay: balances never mix.
+    const { availableCents } = await getBalance(partnerId, q.currency, tx);
     if (availableCents < q.totalCents) {
       throw new DomainError(
         "insufficient_balance",
-        `This reservation costs ${formatMoney(q.totalCents)} but your available balance is ${formatMoney(availableCents)}. Top up your balance with Marwen Travel first.`,
+        `This reservation costs ${formatMoney(q.totalCents, q.currency)} but your available ${q.currency} balance is ${formatMoney(availableCents, q.currency)}. Top up your ${q.currency} balance with Marwen Travel first.`,
       );
     }
     const row = await withUniqueCode(() =>
@@ -271,7 +273,7 @@ export async function requestBooking(actor: Actor, input: BookingRequestInput) {
   }, TX_OPTIONS);
 
   const partner = await prisma.partner.findUniqueOrThrow({ where: { id: partnerId }, include: { user: true } });
-  const { availableCents } = await getBalance(partnerId);
+  const { availableCents } = await getBalance(partnerId, q.currency);
   await Promise.all([
     sendEmail(bookingRequestedAdminEmail(booking, { ...partner, email: partner.user.email }, availableCents)),
     sendEmail(bookingRequestedPartnerEmail(partner.user.email, booking)),
@@ -319,9 +321,10 @@ export async function approveBooking(actor: Actor, reference: string, finalCents
     if (!Number.isInteger(amount) || amount <= 0) throw new DomainError("invalid_amount", "Enter a valid final price.");
     if (amount > current.quotedCents) {
       // The quote is already held; only the difference needs fresh balance.
-      const { availableCents } = await getBalance(current.partnerId, tx);
+      const currency = toCurrency(current.currency);
+      const { availableCents } = await getBalance(current.partnerId, currency, tx);
       if (availableCents < amount - current.quotedCents) {
-        throw new DomainError("insufficient_balance", `The partner only has ${formatMoney(availableCents)} available beyond this hold.`);
+        throw new DomainError("insufficient_balance", `The partner only has ${formatMoney(availableCents, currency)} available in ${currency} beyond this hold.`);
       }
     }
 
@@ -443,7 +446,7 @@ export async function cancelBooking(actor: Actor, reference: string, reason: str
 
   if (isAdmin) await sendEmail(bookingCancelledEmail(found.partner.user.email, found, why, refunded));
   else await emailNotification({ kind: "admins" }, withdrawNotice(actor, reference, found.productName));
-  return { refundedCents: refunded };
+  return { refundedCents: refunded, currency: toCurrency(found.currency) };
 }
 
 function withdrawNotice(actor: Actor, reference: string, productName: string) {

@@ -23,20 +23,20 @@ beforeEach(async () => {
 describe("the €5000 scenario", () => {
   it("deposit 5000, book 500 then 1200: both sides see the same numbers", async () => {
     achref = await makePartner("Achref", 500_000, admin);
-    expect(await getBalance(achref.partnerId!)).toMatchObject({ balanceCents: 500_000, availableCents: 500_000, depositedCents: 500_000 });
+    expect(await getBalance(achref.partnerId!, "USD")).toMatchObject({ balanceCents: 500_000, availableCents: 500_000, depositedCents: 500_000 });
 
     // €130 × 3 nights = €390, priced on the server.
     const first = await requestBooking(achref, hotelRequest());
     expect(first.quotedCents).toBe(39_000);
     expect(first.status).toBe("PENDING");
-    expect(await getBalance(achref.partnerId!)).toMatchObject({ balanceCents: 500_000, heldCents: 39_000, availableCents: 461_000 });
+    expect(await getBalance(achref.partnerId!, "USD")).toMatchObject({ balanceCents: 500_000, heldCents: 39_000, availableCents: 461_000 });
 
     await approveBooking(admin, first.reference, 50_000); // Marwen confirms at €500
-    expect(await getBalance(achref.partnerId!)).toMatchObject({ balanceCents: 450_000, heldCents: 0, availableCents: 450_000, spentCents: 50_000 });
+    expect(await getBalance(achref.partnerId!, "USD")).toMatchObject({ balanceCents: 450_000, heldCents: 0, availableCents: 450_000, spentCents: 50_000 });
 
     const second = await requestBooking(achref, hotelRequest({ startDate: inDays(20), endDate: inDays(23), rooms: 3, adults: 6 }));
     await approveBooking(admin, second.reference, 120_000);
-    const balance = await getBalance(achref.partnerId!);
+    const balance = await getBalance(achref.partnerId!, "USD");
     expect(balance).toMatchObject({ balanceCents: 330_000, spentCents: 170_000, depositedCents: 500_000 });
 
     const statement = await getStatement(achref.partnerId!);
@@ -62,7 +62,7 @@ describe("the €5000 scenario", () => {
       requestBooking(racer, hotelRequest({ startDate: inDays(40), endDate: inDays(43) })),
     ]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect((await getBalance(racer.partnerId!)).availableCents).toBe(11_000);
+    expect((await getBalance(racer.partnerId!, "USD")).availableCents).toBe(11_000);
   });
 });
 
@@ -101,7 +101,7 @@ describe("decisions", () => {
     const p = await makePartner("Rejected", 100_000, admin);
     const b = await requestBooking(p, hotelRequest());
     await rejectBooking(admin, b.reference, "Hotel is fully booked for these dates");
-    expect(await getBalance(p.partnerId!)).toMatchObject({ heldCents: 0, availableCents: 100_000 });
+    expect(await getBalance(p.partnerId!, "USD")).toMatchObject({ heldCents: 0, availableCents: 100_000 });
     const mail = await prisma.emailLog.findFirstOrThrow({ where: { to: p.email, template: "booking.rejected" } });
     expect(mail.previewHtml).toContain("Hotel is fully booked");
     await expect(approveBooking(admin, b.reference)).rejects.toMatchObject({ code: "not_pending" });
@@ -116,7 +116,7 @@ describe("decisions", () => {
     await expect(voucherPdfForBooking(b, booking.reference)).rejects.toMatchObject({ code: "not_found" });
 
     await cancelBooking(a, booking.reference, null);
-    expect((await getBalance(a.partnerId!)).availableCents).toBe(100_000);
+    expect((await getBalance(a.partnerId!, "USD")).availableCents).toBe(100_000);
   });
 
   it("partners cannot cancel a confirmed reservation themselves", async () => {
@@ -131,7 +131,7 @@ describe("decisions", () => {
     const b = await requestBooking(p, hotelRequest()); // 390 held, 10 left
     await expect(approveBooking(admin, b.reference, 41_000)).rejects.toMatchObject({ code: "insufficient_balance" });
     await approveBooking(admin, b.reference, 40_000);
-    expect((await getBalance(p.partnerId!)).balanceCents).toBe(0);
+    expect((await getBalance(p.partnerId!, "USD")).balanceCents).toBe(0);
   });
 });
 
@@ -181,7 +181,7 @@ describe("single-use vouchers", () => {
     await expect(cancelBooking(admin, b.reference, null)).rejects.toMatchObject({ code: "reason_required" });
     const { refundedCents } = await cancelBooking(admin, b.reference, "Hotel closed for renovation");
     expect(refundedCents).toBe(39_000);
-    expect((await getBalance(p.partnerId!)).balanceCents).toBe(100_000);
+    expect((await getBalance(p.partnerId!, "USD")).balanceCents).toBe(100_000);
 
     expect(await redeemVoucher(admin, voucher.code, null)).toMatchObject({ ok: false, reason: "revoked" });
     // The nonce rotated, so the QR on the printed copy no longer verifies.
@@ -207,7 +207,7 @@ describe("ledger corrections", () => {
     await requestBooking(p, hotelRequest()); // 390 held
     await expect(recordManualEntry(admin, p.partnerId!, { type: "WITHDRAWAL", amountCents: 20_000, description: "Refund to partner" })).rejects.toMatchObject({ code: "insufficient_balance" });
     await recordManualEntry(admin, p.partnerId!, { type: "WITHDRAWAL", amountCents: 11_000, description: "Refund to partner" });
-    expect((await getBalance(p.partnerId!)).availableCents).toBe(0);
+    expect((await getBalance(p.partnerId!, "USD")).availableCents).toBe(0);
   });
 
   it("a mistaken deposit is reversed by a linked entry, never edited or deleted", async () => {
@@ -216,7 +216,7 @@ describe("ledger corrections", () => {
     await reverseEntry(admin, wrong.id, "Amount typed wrong");
     await recordManualEntry(admin, p.partnerId!, { type: "DEPOSIT", amountCents: 100_000, description: "Bank transfer" });
 
-    expect((await getBalance(p.partnerId!)).balanceCents).toBe(100_000);
+    expect((await getBalance(p.partnerId!, "USD")).balanceCents).toBe(100_000);
     expect(await prisma.ledgerEntry.count({ where: { partnerId: p.partnerId! } })).toBe(3);
     await expect(reverseEntry(admin, wrong.id, "again")).rejects.toMatchObject({ code: "already_reversed" });
   });

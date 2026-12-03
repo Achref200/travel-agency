@@ -6,7 +6,7 @@ import { ActionForm, Field, SubmitButton, type ActionResult } from "./forms";
 import { StayPicker } from "./StayPicker";
 
 type RoomOption = { value: string; label: string; capacity: number; rate: string; available: boolean };
-type RouteOption = { id: string; label: string; group: string; price: string };
+type RouteOption = { id: string; label: string; group: string; price: string; currency: string };
 type VehicleOption = { slug: string; name: string; className: string; passengers: number; luggage: number };
 
 export type QuotePreview = { ok: true; total: string; nights: number | null; unit: string; note?: string } | { ok: false; error: string };
@@ -24,6 +24,7 @@ export function BookingRequestForm({
   vehicles,
   priceNote,
   bounds,
+  currency,
   available,
   action,
   preview,
@@ -37,7 +38,10 @@ export function BookingRequestForm({
   vehicles?: VehicleOption[];
   priceNote?: string;
   bounds: { first: string; last: string; blocked: string[] };
-  available: string;
+  /** The product's currency (hotels, experiences). Transfers take it from the chosen route. */
+  currency?: string;
+  /** Formatted available balance per wallet currency, e.g. { USD: "$1,200.00" }. */
+  available: Record<string, string>;
   action: (state: ActionResult | null, form: FormData) => Promise<ActionResult>;
   preview: (form: FormData) => Promise<QuotePreview>;
 }) {
@@ -46,6 +50,8 @@ export function BookingRequestForm({
   const [withReturn, setWithReturn] = useState(false);
   const [routeId, setRouteId] = useState(productSlug);
   const route = routes?.find((r) => r.id === routeId);
+  // Only the wallet in the product's currency can pay for it.
+  const walletCurrency = route?.currency ?? currency ?? routes?.[0]?.currency ?? Object.keys(available)[0];
   const formRef = useRef<HTMLDivElement>(null);
   const [dates, setDates] = useState({ start: "", end: "" });
   const [quote, setQuote] = useState<QuotePreview | null>(null);
@@ -250,8 +256,8 @@ export function BookingRequestForm({
 
           <dl className="mt-5 space-y-2 border-t border-line-soft pt-5 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Available balance</dt>
-              <dd className="font-semibold tabular-nums text-ink">{available}</dd>
+              <dt className="text-muted">Available {walletCurrency} balance</dt>
+              <dd className="font-semibold tabular-nums text-ink">{available[walletCurrency] ?? "—"}</dd>
             </div>
           </dl>
 

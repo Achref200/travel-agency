@@ -6,7 +6,8 @@ import { Check, ChevronLeft, Clock } from "lucide-react";
 import { BookingRequestForm } from "@/components/app/BookingRequestForm";
 import { requirePartner } from "@/server/auth/session";
 import { getCatalogTour } from "@/server/catalog";
-import { getBalance } from "@/server/ledger";
+import { getWallets } from "@/server/ledger";
+import { availableByCurrency } from "@/server/wallets";
 import { formatMoney } from "@/server/money";
 import { previewQuoteAction, requestBookingAction } from "../../../../actions";
 import { bookingBounds } from "../../_bounds";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PartnerExperiencePage({ params }: { params: Promise<{ slug: string }> }) {
   const actor = await requirePartner();
   const { slug } = await params;
-  const [tour, balance, bounds] = await Promise.all([getCatalogTour(slug), getBalance(actor.partnerId!), bookingBounds()]);
+  const [tour, wallets, bounds] = await Promise.all([getCatalogTour(slug), getWallets(actor.partnerId!), bookingBounds()]);
   if (!tour) notFound();
 
   const basis = tour.priceType === "group" ? "per group" : "per person";
@@ -53,7 +54,7 @@ export default async function PartnerExperiencePage({ params }: { params: Promis
             </ul>
           )}
           <p className="mt-6 text-base text-ink">
-            Partner rate <span className="font-semibold tabular-nums">{formatMoney(tour.priceCents)}</span> {basis}
+            Partner rate <span className="font-semibold tabular-nums">{formatMoney(tour.priceCents, tour.currency)}</span> {basis}
           </p>
         </div>
       </div>
@@ -63,9 +64,10 @@ export default async function PartnerExperiencePage({ params }: { params: Promis
           productType="TOUR"
           productSlug={tour.slug}
           productName={tour.name}
-          priceNote={`${formatMoney(tour.priceCents)} ${basis}`}
+          priceNote={`${formatMoney(tour.priceCents, tour.currency)} ${basis}`}
+          currency={tour.currency}
           bounds={bounds}
-          available={formatMoney(balance.availableCents)}
+          available={availableByCurrency(wallets)}
           action={requestBookingAction}
           preview={previewQuoteAction}
         />

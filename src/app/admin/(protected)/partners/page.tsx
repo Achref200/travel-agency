@@ -5,7 +5,8 @@ import { PartnerRowActions } from "@/components/admin/PartnerRowActions";
 import { cn } from "@/lib/utils";
 import { can } from "@/server/auth/permissions";
 import { requireBackOffice } from "@/server/auth/session";
-import { formatMoney } from "@/server/money";
+import { CURRENCIES, DEFAULT_CURRENCY, formatMoney } from "@/server/money";
+import { visibleWallets } from "@/server/wallets";
 import { listPartners, LOW_BALANCE_CENTS, type PartnerListOptions } from "@/server/partners/partners";
 import { ago } from "../_quick";
 
@@ -26,24 +27,28 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
   const [partners, everyone] = await Promise.all([listPartners(actor, options), listPartners(actor)]);
   const totals = everyone.reduce(
     (acc, p) => ({
-      balance: acc.balance + p.balance.balanceCents,
-      held: acc.held + p.balance.heldCents,
       invited: acc.invited + (p.state === "invited" ? 1 : 0),
       suspended: acc.suspended + (p.state === "suspended" ? 1 : 0),
-      low: acc.low + (p.balance.availableCents < LOW_BALANCE_CENTS ? 1 : 0),
+      low: acc.low + (CURRENCIES.every((c) => p.wallets[c].availableCents < LOW_BALANCE_CENTS) ? 1 : 0),
     }),
-    { balance: 0, held: 0, invited: 0, suspended: 0, low: 0 },
+    { invited: 0, suspended: 0, low: 0 },
   );
+  // Money is summed per currency, never across currencies.
+  const perCurrency = (key: "balanceCents" | "heldCents") =>
+    CURRENCIES.map((c) => ({ c, cents: everyone.reduce((acc, p) => acc + p.wallets[c][key], 0) }))
+      .filter(({ c, cents }) => cents !== 0 || c === DEFAULT_CURRENCY)
+      .map(({ c, cents }) => formatMoney(cents, c))
+      .join(" · ");
   const canManage = can(actor, "partners.manage");
   const canWriteLedger = can(actor, "ledger.write");
   const filtered = Boolean(sp.q || options.status || options.balance);
 
   const summary: [string, string, string][] = [
     ["Partners", String(everyone.length), "/admin/partners"],
-    ["On balances", formatMoney(totals.balance), "/admin/partners?sort=balance"],
-    ["Held for requests", formatMoney(totals.held), "/admin/reservations?status=PENDING"],
+    ["On balances", perCurrency("balanceCents"), "/admin/partners?sort=balance"],
+    ["Held for requests", perCurrency("heldCents"), "/admin/reservations?status=PENDING"],
     ["Invitation pending", String(totals.invited), "/admin/partners?status=invited"],
-    ["Under €200 available", String(totals.low), "/admin/partners?balance=low"],
+    ["Under 200 in every wallet", String(totals.low), "/admin/partners?balance=low"],
   ];
 
   return (
@@ -79,8 +84,8 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           <FilterField label="Available balance">
             <select name="balance" defaultValue={options.balance ?? ""} className={filterInput}>
               <option value="">Any</option>
-              <option value="funded">€200 or more</option>
-              <option value="low">Under €200</option>
+              <option value="funded">200 or more</option>
+              <option value="low">Under 200</option>
               <option value="empty">Nothing available</option>
             </select>
           </FilterField>
@@ -132,13 +137,21 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                     <span className="mt-1 block text-xs text-muted">{p.user.lastLoginAt ? `Seen ${ago(p.user.lastLoginAt)}` : "Never signed in"}</span>
                   </Td>
                   <Td align="right">{p._count.bookings}</Td>
-                  <Td align="right">{formatMoney(p.balance.balanceCents)}</Td>
-                  <Td align="right" className={cn("font-semibold", p.balance.availableCents < LOW_BALANCE_CENTS && "text-danger")}>
-                    {formatMoney(p.balance.availableCents)}
+                  <Td align="right">
+                    {visibleWallets(p.wallets).map((w) => (
+                      <span key={w.currency} className="block tabular-nums">{formatMoney(w.balanceCents, w.currency)}</span>
+                    ))}
+                  </Td>
+                  <Td align="right" className="font-semibold">
+                    {visibleWallets(p.wallets).map((w) => (
+                      <span key={w.currency} className={cn("block tabular-nums", w.availableCents < LOW_BALANCE_CENTS && "text-danger")}>
+                        {formatMoney(w.availableCents, w.currency)}
+                      </span>
+                    ))}
                   </Td>
                   <Td align="right">
                     <PartnerRowActions
-                      partner={{ id: p.id, company: p.companyName, code: p.code, state: p.state, available: formatMoney(p.balance.availableCents) }}
+                      partner={{ id: p.id, company: p.companyName, code: p.code, state: p.state, available: visibleWallets(p.wallets).map((w) => formatMoney(w.availableCents, w.currency)).join(" · ") }}
                       canManage={canManage}
                       canWriteLedger={canWriteLedger}
                     />

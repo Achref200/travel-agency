@@ -46,7 +46,7 @@ src/components/ui|sections|layout   public site, same tokens
 | `auth/` | passwords (scrypt), DB sessions (hashed token, revocable), single-use set-password/reset tokens, permissions |
 | `partners/` | applications (MX check → email confirmation → review), partner accounts |
 | `team.ts` | admin/staff invitations, suspension (never self, never the last admin) |
-| `ledger.ts` | append-only entries in cents; balance = Σ entries; held = Σ pending quotes; statement + CSV |
+| `ledger.ts` | append-only entries in cents; one wallet per currency: balance = Σ entries, held = Σ pending quotes, both per currency; statement + CSV |
 | `bookings.ts` | quote from the live catalogue, request (balance hold under a row lock), approve (charge + voucher, one transaction), reject, cancel (refund + revoke) |
 | `availability.ts` | booking window and closed periods, evaluated in Europe/Istanbul |
 | `vouchers/` | issue, HMAC-signed QR, on-demand PDF, atomic single-use redemption |
@@ -55,6 +55,10 @@ src/components/ui|sections|layout   public site, same tokens
 ## Invariants
 
 - Money is an integer number of cents plus a currency. No `Float` in the ledger.
+- Products (hotels, experiences, transfer routes) are priced in USD (default) or
+  EUR. A partner has one wallet per currency: a reservation is held, charged and
+  refunded only in its product's currency, and wallets are never added together
+  or converted. Pure rules live in `src/server/wallets.ts`.
 - Ledger and audit rows are never updated or deleted.
 - Any check-then-write on a balance happens under `lockPartner` in one transaction.
 - Voucher redemption is a single `UPDATE … WHERE status = 'ISSUED'`; the QR

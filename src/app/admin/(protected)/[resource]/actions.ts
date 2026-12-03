@@ -49,10 +49,15 @@ function parseForm(resource: AdminResource, formData: FormData) {
           : null;
         break;
       }
+      case "select": {
+        // Only a listed option is stored (e.g. a currency must be USD or EUR).
+        const raw = String(formData.get(f.name) ?? "");
+        data[f.name] = f.options?.includes(raw) ? raw : (f.options?.[0] ?? raw);
+        break;
+      }
       case "text":
       case "textarea":
-      case "image":
-      case "select": {
+      case "image": {
         const raw = String(formData.get(f.name) ?? "");
         // Slugs must be URL-safe (lowercase, hyphenated) so detail pages resolve.
         data[f.name] = f.name === "slug" ? slugify(raw) : raw;

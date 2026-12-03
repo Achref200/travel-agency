@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { contentImage, contentImages } from "@/lib/images";
 import { localize, plainText, type Localized } from "@/lib/utils";
 import { roomPrice, ROOM_TYPES, type RoomType } from "@/data/hotels";
-import { toCents } from "@/server/money";
+import { toCents, toCurrency, type Currency } from "@/server/money";
 
 /**
  * Pricing reads go straight to the database, never through the 5-minute
@@ -24,6 +24,7 @@ export type CatalogHotel = {
   amenities: string[];
   /** Nightly rate per room type, in cents. 0 = not sold online. */
   rates: Record<RoomType, number>;
+  currency: Currency;
 };
 
 export type CatalogTour = {
@@ -37,6 +38,7 @@ export type CatalogTour = {
   highlights: string[];
   priceCents: number;
   priceType: "person" | "group";
+  currency: Currency;
 };
 
 const loc = (v: unknown, locale: string) => localize(v as Localized, locale);
@@ -55,6 +57,7 @@ export async function listCatalogHotels(locale = "en"): Promise<CatalogHotel[]> 
     stars: h.stars,
     amenities: locList(h.amenities, locale),
     rates: Object.fromEntries(ROOM_TYPES.map((t) => [t, toCents(roomPrice(h, t))])) as Record<RoomType, number>,
+    currency: toCurrency(h.currency),
   }));
 }
 
@@ -75,6 +78,7 @@ export async function listCatalogTours(locale = "en"): Promise<CatalogTour[]> {
     highlights: locList(t.highlights, locale),
     priceCents: toCents(t.price),
     priceType: t.priceType === "group" ? "group" : "person",
+    currency: toCurrency(t.currency),
   }));
 }
 
@@ -84,7 +88,7 @@ export async function getCatalogTour(slug: string, locale = "en"): Promise<Catal
 
 // ── Transfers ──────────────────────────────────────────────────────────────
 
-export type CatalogRoute = { id: string; from: string; to: string; category: string; priceCents: number };
+export type CatalogRoute = { id: string; from: string; to: string; category: string; priceCents: number; currency: Currency };
 export type CatalogVehicle = { slug: string; name: string; className: string; passengers: number; luggage: number; image: string; features: string[] };
 
 export const ROUTE_CATEGORIES: Record<string, string> = {
@@ -97,12 +101,12 @@ export const ROUTE_CATEGORIES: Record<string, string> = {
 
 export async function listCatalogRoutes(): Promise<CatalogRoute[]> {
   const rows = await prisma.route.findMany({ where: { published: true }, orderBy: [{ category: "asc" }, { order: "asc" }] });
-  return rows.map((r) => ({ id: r.id, from: r.fromLabel, to: r.toLabel, category: r.category, priceCents: toCents(r.price) }));
+  return rows.map((r) => ({ id: r.id, from: r.fromLabel, to: r.toLabel, category: r.category, priceCents: toCents(r.price), currency: toCurrency(r.currency) }));
 }
 
 export async function getCatalogRoute(id: string): Promise<CatalogRoute | null> {
   const r = await prisma.route.findFirst({ where: { id, published: true } });
-  return r ? { id: r.id, from: r.fromLabel, to: r.toLabel, category: r.category, priceCents: toCents(r.price) } : null;
+  return r ? { id: r.id, from: r.fromLabel, to: r.toLabel, category: r.category, priceCents: toCents(r.price), currency: toCurrency(r.currency) } : null;
 }
 
 /** Fleet, smallest vehicle first (the default choice should be the cheapest that fits). */

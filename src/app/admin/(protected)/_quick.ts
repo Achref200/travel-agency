@@ -2,7 +2,7 @@ import "server-only";
 import type { PartnerBooking } from "@prisma/client";
 import { formatDateOnly } from "@/server/availability";
 import { getBalances } from "@/server/ledger";
-import { formatMoney } from "@/server/money";
+import { formatMoney, toCurrency } from "@/server/money";
 import type { QuickReservation } from "@/components/admin/ReservationQuickView";
 
 const ROOMS: Record<string, string> = { single: "Single", couple: "Double", triple: "Triple", quadruple: "Quadruple" };
@@ -36,7 +36,7 @@ export async function toQuickReservations(
         notes: b.notes,
         quoted: formatMoney(b.finalCents ?? b.quotedCents, b.currency),
         quotedPlain: ((b.finalCents ?? b.quotedCents) / 100).toFixed(2),
-        available: formatMoney(balances.get(b.partnerId)?.availableCents ?? 0, b.currency),
+        available: formatMoney(balances.get(b.partnerId)?.[toCurrency(b.currency)].availableCents ?? 0, b.currency),
         requestedAgo: ago(b.createdAt),
       },
     ]),

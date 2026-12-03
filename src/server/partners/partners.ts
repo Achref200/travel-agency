@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { audit } from "@/server/audit";
 import { DomainError } from "@/server/db";
 import { getBalances } from "@/server/ledger";
+import { CURRENCIES } from "@/server/money";
 import { assertCan, type Actor } from "@/server/auth/permissions";
 import { revokeAllSessions } from "@/server/auth/session";
 import { sendActivationEmail } from "./applications";
@@ -12,7 +13,7 @@ export type PartnerListOptions = {
   q?: string;
   /** active = signed in at least once; invited = never set a password; suspended. */
   status?: "active" | "invited" | "suspended";
-  /** low = under €200 available; empty = nothing available; funded = €200 or more. */
+  /** Judged on the best-funded wallet: low = under 200 available; empty = nothing available; funded = 200 or more. */
   balance?: "low" | "empty" | "funded";
   sort?: "name" | "balance" | "available" | "last_seen" | "newest";
 };
@@ -43,13 +44,15 @@ export async function listPartners(actor: Actor, options: PartnerListOptions = {
   const balances = await getBalances(partners.map((p) => p.id));
   const rows = partners.map(({ user: { passwordHash, ...user }, ...p }) => {
     const state: "active" | "invited" | "suspended" = user.status === "SUSPENDED" ? "suspended" : passwordHash ? "active" : "invited";
-    return { ...p, user: { ...user, activated: Boolean(passwordHash) }, state, balance: balances.get(p.id)! };
+    return { ...p, user: { ...user, activated: Boolean(passwordHash) }, state, wallets: balances.get(p.id)! };
   });
 
   // Balances are computed, not stored, so these filters and sorts run on the (small) partner list in memory.
+  // Wallets never mix currencies: filters and sorts look at the partner's best-funded wallet.
+  const best = (r: (typeof rows)[number], key: "availableCents" | "balanceCents") => Math.max(...CURRENCIES.map((c) => r.wallets[c][key]));
   const filtered = rows.filter((r) => {
     if (options.status && r.state !== options.status) return false;
-    const available = r.balance.availableCents;
+    const available = best(r, "availableCents");
     if (options.balance === "empty" && available > 0) return false;
     if (options.balance === "low" && !(available > 0 && available < LOW_BALANCE_CENTS)) return false;
     if (options.balance === "funded" && available < LOW_BALANCE_CENTS) return false;
@@ -57,8 +60,8 @@ export async function listPartners(actor: Actor, options: PartnerListOptions = {
   });
   const sorters: Record<NonNullable<PartnerListOptions["sort"]>, (a: (typeof rows)[number], b: (typeof rows)[number]) => number> = {
     name: (a, b) => a.companyName.localeCompare(b.companyName),
-    balance: (a, b) => b.balance.balanceCents - a.balance.balanceCents,
-    available: (a, b) => b.balance.availableCents - a.balance.availableCents,
+    balance: (a, b) => best(b, "balanceCents") - best(a, "balanceCents"),
+    available: (a, b) => best(b, "availableCents") - best(a, "availableCents"),
     last_seen: (a, b) => (b.user.lastLoginAt?.getTime() ?? 0) - (a.user.lastLoginAt?.getTime() ?? 0),
     newest: (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
   };

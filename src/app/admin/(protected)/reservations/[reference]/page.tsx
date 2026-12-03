@@ -10,7 +10,7 @@ import { scheduleRows } from "@/server/booking-schedule";
 import { getBookingForActor } from "@/server/bookings";
 import { requireBackOffice } from "@/server/auth/session";
 import { getBalance, LEDGER_LABELS } from "@/server/ledger";
-import { formatMoney } from "@/server/money";
+import { formatMoney, toCurrency } from "@/server/money";
 import { approveBookingAction, cancelBookingAction, rejectBookingAction } from "../../platform-actions";
 
 export const metadata: Metadata = { title: "Reservation" };
@@ -23,7 +23,8 @@ export default async function AdminReservationPage({ params }: { params: Promise
   const { reference } = await params;
   const b = await getBookingForActor(actor, reference);
   if (!b) notFound();
-  const balance = await getBalance(b.partnerId);
+  // The wallet in the reservation's currency is the only one it can draw from.
+  const balance = await getBalance(b.partnerId, toCurrency(b.currency));
   const hotel = b.productType === "HOTEL";
   const quoted = formatMoney(b.quotedCents, b.currency);
 

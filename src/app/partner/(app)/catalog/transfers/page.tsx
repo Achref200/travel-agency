@@ -5,7 +5,8 @@ import { BookingRequestForm } from "@/components/app/BookingRequestForm";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { requirePartner } from "@/server/auth/session";
 import { listCatalogRoutes, listCatalogVehicles, ROUTE_CATEGORIES } from "@/server/catalog";
-import { getBalance } from "@/server/ledger";
+import { getWallets } from "@/server/ledger";
+import { availableByCurrency } from "@/server/wallets";
 import { formatMoney } from "@/server/money";
 import { previewQuoteAction, requestBookingAction } from "../../../actions";
 import { bookingBounds } from "../_bounds";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Transfers" };
 export default async function PartnerTransfersPage({ searchParams }: { searchParams: Promise<{ route?: string }> }) {
   const actor = await requirePartner();
   const sp = await searchParams;
-  const [routes, vehicles, balance, bounds] = await Promise.all([listCatalogRoutes(), listCatalogVehicles(), getBalance(actor.partnerId!), bookingBounds()]);
+  const [routes, vehicles, wallets, bounds] = await Promise.all([listCatalogRoutes(), listCatalogVehicles(), getWallets(actor.partnerId!), bookingBounds()]);
   const priced = routes.filter((r) => r.priceCents > 0);
   const preselected = priced.some((r) => r.id === sp.route) ? sp.route! : "";
 
@@ -63,11 +64,12 @@ export default async function PartnerTransfersPage({ searchParams }: { searchPar
                 id: r.id,
                 label: `${r.from} → ${r.to}`,
                 group: ROUTE_CATEGORIES[r.category] ?? "Other",
-                price: formatMoney(r.priceCents),
+                price: formatMoney(r.priceCents, r.currency),
+                currency: r.currency,
               }))}
               vehicles={vehicles}
               bounds={bounds}
-              available={formatMoney(balance.availableCents)}
+              available={availableByCurrency(wallets)}
               action={requestBookingAction}
               preview={previewQuoteAction}
             />

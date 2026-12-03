@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BalanceTicket } from "@/components/app/BalanceTicket";
+import { WalletTickets } from "@/components/app/BalanceTicket";
 import { SpendChart } from "@/components/app/SpendChart";
 import { BOOKING_STATUS, ButtonLink, EmptyState, PageHeader, Panel, StatusBadge, Table, Td, Th } from "@/components/app/ui";
 import { formatDateOnly } from "@/server/availability";
 import { bookingCounts, listBookings, upcomingStays } from "@/server/bookings";
 import { requirePartner } from "@/server/auth/session";
-import { getBalance, monthlySpend } from "@/server/ledger";
-import { formatMoney } from "@/server/money";
+import { getWallets, monthlySpend } from "@/server/ledger";
+import { visibleWallets } from "@/server/wallets";
+import { CURRENCIES, formatMoney } from "@/server/money";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function PartnerOverview({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const actor = await requirePartner();
   const partnerId = actor.partnerId!;
-  const [{ welcome }, balance, counts, upcoming, recent, spend] = await Promise.all([
+  const [{ welcome }, wallets, counts, upcoming, recent, spend] = await Promise.all([
     searchParams,
-    getBalance(partnerId),
+    getWallets(partnerId),
     bookingCounts(partnerId),
     upcomingStays(partnerId, 14),
     listBookings({ partnerId, pageSize: 6 }),
-    monthlySpend(partnerId, 6),
+    Promise.all(CURRENCIES.map(async (c) => [c, await monthlySpend(partnerId, c, 6)] as const)).then((rows) => new Map(rows)),
   ]);
+  const shownWallets = visibleWallets(wallets);
   const firstName = actor.name.split(" ")[0];
 
   return (
@@ -32,7 +34,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
         actions={<ButtonLink href="/partner/catalog" variant="primary">New reservation</ButtonLink>}
       />
 
-      <BalanceTicket balance={balance} />
+      <WalletTickets wallets={wallets} />
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <CountLink href="/partner/bookings?status=PENDING" label="Awaiting decision" value={counts.PENDING} />
@@ -67,7 +69,14 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
         </Panel>
 
         <Panel title="Confirmed spend, last 6 months">
-          <SpendChart data={spend} currency={balance.currency} />
+          <div className="space-y-6">
+            {shownWallets.map((w) => (
+              <div key={w.currency}>
+                {shownWallets.length > 1 && <p className="mb-2 text-sm font-medium text-ink">{w.currency}</p>}
+                <SpendChart data={spend.get(w.currency) ?? []} currency={w.currency} />
+              </div>
+            ))}
+          </div>
         </Panel>
       </div>
 

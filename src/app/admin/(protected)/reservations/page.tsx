@@ -140,7 +140,7 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
           <FilterField label="to">
             <input type="date" name="requestedTo" defaultValue={sp.requestedTo} className={filterInput} />
           </FilterField>
-          <FilterField label="Amount (€) min">
+          <FilterField label="Amount min">
             <input name="min" inputMode="decimal" defaultValue={sp.min} className={`${filterInput} w-24`} />
           </FilterField>
           <FilterField label="max">

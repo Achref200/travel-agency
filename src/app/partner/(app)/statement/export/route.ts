@@ -3,6 +3,7 @@ import type { LedgerType } from "@prisma/client";
 import { getActor } from "@/server/auth/session";
 import { parseDateOnly } from "@/server/availability";
 import { getStatement, LEDGER_LABELS, statementCsv } from "@/server/ledger";
+import { CURRENCIES } from "@/server/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export async function GET(req: Request) {
     from: parseDateOnly(sp.get("from")) ?? undefined,
     to: to ? new Date(to.getTime() + 86_399_999) : undefined,
     type,
+    currency: CURRENCIES.find((c) => c === sp.get("currency")),
   });
 
   const stamp = new Date().toISOString().slice(0, 10);

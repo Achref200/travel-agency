@@ -38,7 +38,7 @@ const L = (en: string) => ({ en, fr: en, tr: en, ar: en });
 export async function ensureCatalogFixtures() {
   await prisma.hotel.upsert({
     where: { slug: "bosphorus-palace-hotel" },
-    update: { priceSingle: 90, priceCouple: 130, priceTriple: 170, priceQuadruple: 210, published: true },
+    update: { priceSingle: 90, priceCouple: 130, priceTriple: 170, priceQuadruple: 210, currency: "USD", published: true },
     create: {
       slug: "bosphorus-palace-hotel",
       name: L("Bosphorus Palace Hotel"),
@@ -61,7 +61,7 @@ export async function ensureCatalogFixtures() {
   for (const t of tours) {
     await prisma.tour.upsert({
       where: { slug: t.slug },
-      update: { price: t.price, priceType: t.priceType, published: true },
+      update: { price: t.price, priceType: t.priceType, currency: "USD", published: true },
       create: {
         slug: t.slug,
         title: L(t.title),

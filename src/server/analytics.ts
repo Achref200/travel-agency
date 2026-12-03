@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { addDays, businessToday } from "@/server/availability";
 import { emailProviderConfigured } from "@/server/email/send";
 import { assertCan, type Actor } from "@/server/auth/permissions";
+import type { Currency } from "@/server/money";
 
 /**
  * Back-office analytics. Every money figure comes from the ledger (the same
@@ -26,16 +27,17 @@ export type Kpis = {
   newPartners: number;
 };
 
-export async function kpis(actor: Actor, days: number): Promise<{ current: Kpis; previous: Kpis }> {
+/** Money figures are for one currency: USD and EUR are never added together. */
+export async function kpis(actor: Actor, days: number, currency: Currency): Promise<{ current: Kpis; previous: Kpis }> {
   assertCan(actor, "partners.read");
   const now = new Date();
   const from = new Date(now.getTime() - days * 86_400_000);
   const before = new Date(from.getTime() - days * 86_400_000);
-  const [current, previous] = await Promise.all([window(from, now), window(before, from)]);
+  const [current, previous] = await Promise.all([window(from, now, currency), window(before, from, currency)]);
   return { current, previous };
 }
 
-async function window(from: Date, to: Date): Promise<Kpis> {
+async function window(from: Date, to: Date, currency: Currency): Promise<Kpis> {
   const range = { gte: from, lt: to };
   const [requested, decided, ledger, activePartners, newPartners] = await Promise.all([
     prisma.partnerBooking.count({ where: { createdAt: range } }),
@@ -43,7 +45,7 @@ async function window(from: Date, to: Date): Promise<Kpis> {
       where: { decidedAt: range, status: { in: ["APPROVED", "REJECTED", "CANCELLED"] } },
       select: { status: true, createdAt: true, decidedAt: true, finalCents: true },
     }),
-    prisma.ledgerEntry.groupBy({ by: ["type"], where: { createdAt: range }, _sum: { amountCents: true } }),
+    prisma.ledgerEntry.groupBy({ by: ["type"], where: { createdAt: range, currency }, _sum: { amountCents: true } }),
     prisma.partnerBooking.findMany({ where: { createdAt: range }, distinct: ["partnerId"], select: { partnerId: true } }),
     prisma.partner.count({ where: { createdAt: range } }),
   ]);
@@ -66,14 +68,14 @@ async function window(from: Date, to: Date): Promise<Kpis> {
 }
 
 /** Net confirmed revenue (charges − refunds) per week, oldest first. */
-export async function weeklyRevenue(actor: Actor, weeks = 12): Promise<{ week: string; cents: number }[]> {
+export async function weeklyRevenue(actor: Actor, currency: Currency, weeks = 12): Promise<{ week: string; cents: number }[]> {
   assertCan(actor, "partners.read");
   const today = new Date();
   const monday = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
   const start = new Date(monday.getTime() - (weeks - 1) * 7 * 86_400_000);
   const rows = await prisma.ledgerEntry.findMany({
-    where: { type: { in: ["BOOKING_CHARGE", "REFUND"] }, createdAt: { gte: start } },
+    where: { currency, type: { in: ["BOOKING_CHARGE", "REFUND"] }, createdAt: { gte: start } },
     select: { amountCents: true, createdAt: true },
   });
   const buckets = Array.from({ length: weeks }, (_, i) => ({ start: new Date(start.getTime() + i * 7 * 86_400_000), cents: 0 }));
@@ -84,12 +86,12 @@ export async function weeklyRevenue(actor: Actor, weeks = 12): Promise<{ week: s
   return buckets.map((b) => ({ week: b.start.toISOString().slice(0, 10), cents: b.cents }));
 }
 
-export async function topPartners(actor: Actor, days: number, take = 5) {
+export async function topPartners(actor: Actor, days: number, currency: Currency, take = 5) {
   assertCan(actor, "partners.read");
   const since = new Date(Date.now() - days * 86_400_000);
   const rows = await prisma.ledgerEntry.groupBy({
     by: ["partnerId"],
-    where: { type: { in: ["BOOKING_CHARGE", "REFUND"] }, createdAt: { gte: since } },
+    where: { currency, type: { in: ["BOOKING_CHARGE", "REFUND"] }, createdAt: { gte: since } },
     _sum: { amountCents: true },
     orderBy: { _sum: { amountCents: "asc" } },
     take,
@@ -100,12 +102,12 @@ export async function topPartners(actor: Actor, days: number, take = 5) {
     .filter((r) => r.cents > 0);
 }
 
-export async function topProducts(actor: Actor, days: number, take = 5) {
+export async function topProducts(actor: Actor, days: number, currency: Currency, take = 5) {
   assertCan(actor, "partners.read");
   const since = new Date(Date.now() - days * 86_400_000);
   const rows = await prisma.partnerBooking.groupBy({
     by: ["productName", "productType"],
-    where: { status: "APPROVED", decidedAt: { gte: since } },
+    where: { currency, status: "APPROVED", decidedAt: { gte: since } },
     _count: { _all: true },
     _sum: { finalCents: true },
     orderBy: { _sum: { finalCents: "desc" } },
@@ -140,9 +142,12 @@ export async function diagnostics(actor: Actor): Promise<Diagnostic[]> {
     prisma.emailLog.count({ where: { status: "FAILED", createdAt: { gte: weekAgo } } }),
     prisma.partnerApplication.count({ where: { status: "PENDING_REVIEW", emailVerifiedAt: { lt: new Date(Date.now() - 2 * 86_400_000) } } }),
     prisma.partnerBooking.count({ where: { status: "PENDING", startDate: { lte: addDays(today, 3) } } }),
-    prisma.ledgerEntry.groupBy({ by: ["partnerId"], _sum: { amountCents: true } }),
+    prisma.ledgerEntry.groupBy({ by: ["partnerId", "currency"], _sum: { amountCents: true } }),
   ]);
-  const lowBalance = balances.filter((b) => (b._sum.amountCents ?? 0) < 20_000).length;
+  // A partner is low when no wallet (in any currency) holds 200 or more.
+  const best = new Map<string, number>();
+  for (const b of balances) best.set(b.partnerId, Math.max(best.get(b.partnerId) ?? -Infinity, b._sum.amountCents ?? 0));
+  const lowBalance = [...best.values()].filter((cents) => cents < 20_000).length;
   const voucherSecret = (process.env.VOUCHER_SECRET ?? "").length >= 32;
 
   const out: Diagnostic[] = [
@@ -165,8 +170,8 @@ export async function diagnostics(actor: Actor): Promise<Diagnostic[]> {
       ? { id: "apps", level: "warn", title: `${staleApplications} application${staleApplications > 1 ? "s" : ""} older than 2 days`, detail: "The application page promises a reply within two working days.", href: "/admin/partners/applications" }
       : { id: "apps", level: "ok", title: "Applications on time", detail: "All reviewed within two days." },
     lowBalance
-      ? { id: "balance", level: "warn", title: `${lowBalance} partner${lowBalance > 1 ? "s" : ""} below €200`, detail: "They cannot book much more until they top up.", href: "/admin/partners?balance=low" }
-      : { id: "balance", level: "ok", title: "Balances healthy", detail: "No partner below €200." },
+      ? { id: "balance", level: "warn", title: `${lowBalance} partner${lowBalance > 1 ? "s" : ""} below 200 in every wallet`, detail: "They cannot book much more until they top up.", href: "/admin/partners?balance=low" }
+      : { id: "balance", level: "ok", title: "Balances healthy", detail: "Every partner has at least 200 in one wallet." },
   ];
   return out.sort((a, b) => ["error", "warn", "ok"].indexOf(a.level) - ["error", "warn", "ok"].indexOf(b.level));
 }

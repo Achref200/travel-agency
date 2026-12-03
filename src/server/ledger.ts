@@ -4,7 +4,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/server/audit";
 import { DomainError, lockPartner, TX_OPTIONS, type Tx } from "@/server/db";
-import { DEFAULT_CURRENCY } from "@/server/money";
+import { CURRENCIES, DEFAULT_CURRENCY, toCurrency, type Currency } from "@/server/money";
+import { buildBalance, type Balance, type Wallets } from "@/server/wallets";
 import { sendEmail } from "@/server/email/send";
 import { ledgerEntryEmail } from "@/server/email/templates";
 import { notifyUser } from "@/server/notifications";
@@ -21,56 +22,45 @@ export const LEDGER_LABELS: Record<LedgerType, string> = {
   WITHDRAWAL: "Withdrawal",
 };
 
-export type Balance = {
-  /** Sum of every ledger entry. */
-  balanceCents: number;
-  /** Quoted amount of reservations waiting for a decision. */
-  heldCents: number;
-  /** What the partner can still commit: balance − held. */
-  availableCents: number;
-  depositedCents: number;
-  spentCents: number;
-  currency: string;
-};
+export { buildBalance, visibleWallets, type Balance, type Wallets } from "@/server/wallets";
 
-export async function getBalance(partnerId: string, db: Db = prisma): Promise<Balance> {
+/** The partner's balance in one currency. Pass `tx` inside a locked transaction. */
+export async function getBalance(partnerId: string, currency: Currency, db: Db = prisma): Promise<Balance> {
   const [byType, held] = await Promise.all([
-    db.ledgerEntry.groupBy({ by: ["type"], where: { partnerId }, _sum: { amountCents: true } }),
-    db.partnerBooking.aggregate({ where: { partnerId, status: "PENDING" }, _sum: { quotedCents: true } }),
+    db.ledgerEntry.groupBy({ by: ["type"], where: { partnerId, currency }, _sum: { amountCents: true }, _count: { _all: true } }),
+    db.partnerBooking.aggregate({ where: { partnerId, currency, status: "PENDING" }, _sum: { quotedCents: true }, _count: { _all: true } }),
   ]);
-  const sum = (type: LedgerType) => byType.find((r) => r.type === type)?._sum.amountCents ?? 0;
-  const balanceCents = byType.reduce((acc, r) => acc + (r._sum.amountCents ?? 0), 0);
-  const heldCents = held._sum.quotedCents ?? 0;
-  return {
-    balanceCents,
-    heldCents,
-    availableCents: balanceCents - heldCents,
-    depositedCents: sum("DEPOSIT"),
-    spentCents: -(sum("BOOKING_CHARGE") + sum("REFUND")),
-    currency: DEFAULT_CURRENCY,
-  };
+  return buildBalance(
+    currency,
+    byType.map((r) => ({ type: r.type, cents: r._sum.amountCents ?? 0, count: r._count._all })),
+    held._sum.quotedCents ?? 0,
+    held._count._all,
+  );
 }
 
-/** Balances for many partners in two queries (admin list). */
-export async function getBalances(partnerIds: string[]): Promise<Map<string, Balance>> {
+/** Every wallet of one partner, in two queries. */
+export async function getWallets(partnerId: string, db: Db = prisma): Promise<Wallets> {
+  return (await getBalances([partnerId], db)).get(partnerId)!;
+}
+
+/** Wallets for many partners in two queries (admin list). */
+export async function getBalances(partnerIds: string[], db: Db = prisma): Promise<Map<string, Wallets>> {
   const [entries, holds] = await Promise.all([
-    prisma.ledgerEntry.groupBy({ by: ["partnerId", "type"], where: { partnerId: { in: partnerIds } }, _sum: { amountCents: true } }),
-    prisma.partnerBooking.groupBy({ by: ["partnerId"], where: { partnerId: { in: partnerIds }, status: "PENDING" }, _sum: { quotedCents: true } }),
+    db.ledgerEntry.groupBy({ by: ["partnerId", "currency", "type"], where: { partnerId: { in: partnerIds } }, _sum: { amountCents: true }, _count: { _all: true } }),
+    db.partnerBooking.groupBy({ by: ["partnerId", "currency"], where: { partnerId: { in: partnerIds }, status: "PENDING" }, _sum: { quotedCents: true }, _count: { _all: true } }),
   ]);
-  const map = new Map<string, Balance>();
+  const map = new Map<string, Wallets>();
   for (const id of partnerIds) {
-    const rows = entries.filter((e) => e.partnerId === id);
-    const sum = (type: LedgerType) => rows.find((r) => r.type === type)?._sum.amountCents ?? 0;
-    const balanceCents = rows.reduce((acc, r) => acc + (r._sum.amountCents ?? 0), 0);
-    const heldCents = holds.find((h) => h.partnerId === id)?._sum.quotedCents ?? 0;
-    map.set(id, {
-      balanceCents,
-      heldCents,
-      availableCents: balanceCents - heldCents,
-      depositedCents: sum("DEPOSIT"),
-      spentCents: -(sum("BOOKING_CHARGE") + sum("REFUND")),
-      currency: DEFAULT_CURRENCY,
-    });
+    const wallet = (currency: Currency) => {
+      const hold = holds.find((h) => h.partnerId === id && h.currency === currency);
+      return buildBalance(
+        currency,
+        entries.filter((e) => e.partnerId === id && e.currency === currency).map((r) => ({ type: r.type, cents: r._sum.amountCents ?? 0, count: r._count._all })),
+        hold?._sum.quotedCents ?? 0,
+        hold?._count._all ?? 0,
+      );
+    };
+    map.set(id, Object.fromEntries(CURRENCIES.map((c) => [c, wallet(c)])) as Wallets);
   }
   return map;
 }
@@ -78,6 +68,8 @@ export async function getBalances(partnerIds: string[]): Promise<Map<string, Bal
 export const manualEntrySchema = z
   .object({
     type: z.enum(["DEPOSIT", "ADJUSTMENT", "WITHDRAWAL"]),
+    /** Which wallet the money goes to or comes from. */
+    currency: z.enum(CURRENCIES).default(DEFAULT_CURRENCY),
     /** Always positive in the form; `direction` gives the sign for adjustments. */
     amountCents: z.number().int().positive().max(100_000_000),
     direction: z.enum(["credit", "debit"]).default("credit"),
@@ -104,11 +96,11 @@ export async function recordManualEntry(actor: Actor, partnerId: string, input: 
   const created = await prisma.$transaction(async (tx) => {
     await lockPartner(tx, partnerId);
     if (entry.signedCents < 0) {
-      const { availableCents } = await getBalance(partnerId, tx);
+      const { availableCents } = await getBalance(partnerId, entry.currency, tx);
       if (availableCents + entry.signedCents < 0) {
         throw new DomainError(
           "insufficient_balance",
-          `Only ${formatMoney(availableCents)} is available (pending reservations are held).`,
+          `Only ${formatMoney(availableCents, entry.currency)} is available in ${entry.currency} (pending reservations are held).`,
         );
       }
     }
@@ -117,13 +109,13 @@ export async function recordManualEntry(actor: Actor, partnerId: string, input: 
         partnerId,
         type: entry.type,
         amountCents: entry.signedCents,
-        currency: DEFAULT_CURRENCY,
+        currency: entry.currency,
         description: entry.description,
         externalRef: entry.externalRef || null,
         createdById: actor.userId,
       },
     });
-    await audit({ actor, action: `ledger.${entry.type.toLowerCase()}`, entity: "LedgerEntry", entityId: row.id, data: { partnerId, amountCents: row.amountCents } }, tx);
+    await audit({ actor, action: `ledger.${entry.type.toLowerCase()}`, entity: "LedgerEntry", entityId: row.id, data: { partnerId, amountCents: row.amountCents, currency: row.currency } }, tx);
     return row;
   }, TX_OPTIONS);
 
@@ -151,7 +143,7 @@ export async function reverseEntry(actor: Actor, entryId: string, reason: string
 
     await lockPartner(tx, original.partnerId);
     if (original.amountCents > 0) {
-      const { availableCents } = await getBalance(original.partnerId, tx);
+      const { availableCents } = await getBalance(original.partnerId, toCurrency(original.currency), tx);
       if (availableCents - original.amountCents < 0) {
         throw new DomainError("insufficient_balance", "Reversing this would make the available balance negative.");
       }
@@ -178,7 +170,7 @@ export async function reverseEntry(actor: Actor, entryId: string, reason: string
 
 async function announceEntry(partnerId: string, entry: { type: LedgerType; amountCents: number; currency: string; description: string; externalRef: string | null }) {
   const partner = await prisma.partner.findUniqueOrThrow({ where: { id: partnerId }, include: { user: true } });
-  const { balanceCents } = await getBalance(partnerId);
+  const { balanceCents } = await getBalance(partnerId, toCurrency(entry.currency));
   const label = LEDGER_LABELS[entry.type];
   await notifyUser(partner.userId, {
     kind: "ledger.entry",
@@ -196,13 +188,15 @@ export type StatementRow = {
   description: string;
   externalRef: string | null;
   amountCents: number;
+  currency: Currency;
+  /** Balance of this entry's wallet right after it. */
   runningCents: number;
   bookingReference: string | null;
   reversed: boolean;
   reversesId: string | null;
 };
 
-export type StatementFilter = { from?: Date; to?: Date; type?: LedgerType };
+export type StatementFilter = { from?: Date; to?: Date; type?: LedgerType; currency?: Currency };
 
 /**
  * Full statement with a running balance. The running total is computed over
@@ -215,9 +209,11 @@ export async function getStatement(partnerId: string, filter: StatementFilter = 
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     include: { booking: { select: { reference: true } }, reversal: { select: { id: true } } },
   });
-  let running = 0;
+  const running = new Map<Currency, number>();
   const rows = entries.map((e) => {
-    running += e.amountCents;
+    const currency = toCurrency(e.currency);
+    const after = (running.get(currency) ?? 0) + e.amountCents;
+    running.set(currency, after);
     return {
       id: e.id,
       createdAt: e.createdAt,
@@ -225,25 +221,26 @@ export async function getStatement(partnerId: string, filter: StatementFilter = 
       description: e.description,
       externalRef: e.externalRef,
       amountCents: e.amountCents,
-      runningCents: running,
+      currency,
+      runningCents: after,
       bookingReference: e.booking?.reference ?? null,
       reversed: Boolean(e.reversal),
       reversesId: e.reversesId,
     };
   });
   return rows
-    .filter((r) => (!filter.from || r.createdAt >= filter.from) && (!filter.to || r.createdAt <= filter.to) && (!filter.type || r.type === filter.type))
+    .filter((r) => (!filter.from || r.createdAt >= filter.from) && (!filter.to || r.createdAt <= filter.to) && (!filter.type || r.type === filter.type) && (!filter.currency || r.currency === filter.currency))
     .reverse();
 }
 
 /** Monthly spend (charges net of refunds) for the last `months` months. */
-export async function monthlySpend(partnerId: string, months = 6): Promise<{ month: string; cents: number }[]> {
+export async function monthlySpend(partnerId: string, currency: Currency, months = 6): Promise<{ month: string; cents: number }[]> {
   const since = new Date();
   since.setUTCDate(1);
   since.setUTCHours(0, 0, 0, 0);
   since.setUTCMonth(since.getUTCMonth() - (months - 1));
   const entries = await prisma.ledgerEntry.findMany({
-    where: { partnerId, type: { in: ["BOOKING_CHARGE", "REFUND"] }, createdAt: { gte: since } },
+    where: { partnerId, currency, type: { in: ["BOOKING_CHARGE", "REFUND"] }, createdAt: { gte: since } },
     select: { amountCents: true, createdAt: true },
   });
   const buckets: { month: string; cents: number }[] = [];
@@ -259,7 +256,7 @@ export async function monthlySpend(partnerId: string, months = 6): Promise<{ mon
   return buckets;
 }
 
-export function statementCsv(rows: StatementRow[], currency = DEFAULT_CURRENCY): string {
+export function statementCsv(rows: StatementRow[]): string {
   const quote = (s: string) => (/[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
   const cell = (v: unknown) => {
     // Amounts are numbers we format ourselves; only free text can carry a formula.
@@ -268,7 +265,7 @@ export function statementCsv(rows: StatementRow[], currency = DEFAULT_CURRENCY):
     // Neutralise spreadsheet formula injection (=, +, -, @ at cell start).
     return quote(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
   };
-  const header = ["Date", "Type", "Description", "Reference", "Reservation", `Amount (${currency})`, `Balance (${currency})`];
+  const header = ["Date", "Type", "Description", "Reference", "Reservation", "Currency", "Amount", "Balance"];
   const lines = [...rows].reverse().map((r) =>
     [
       r.createdAt.toISOString().replace("T", " ").slice(0, 16),
@@ -276,6 +273,7 @@ export function statementCsv(rows: StatementRow[], currency = DEFAULT_CURRENCY):
       r.description,
       r.externalRef,
       r.bookingReference,
+      r.currency,
       r.amountCents / 100,
       r.runningCents / 100,
     ]

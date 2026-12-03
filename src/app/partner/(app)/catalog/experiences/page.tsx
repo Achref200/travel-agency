@@ -119,7 +119,7 @@ export default async function PartnerExperiencesPage({ searchParams }: { searchP
                 <p className="mt-1.5 text-base text-ink">
                   {t.priceCents > 0 ? (
                     <>
-                      <span className="font-semibold tabular-nums">{formatMoney(t.priceCents)}</span> {t.priceType === "group" ? "per group" : "per person"}
+                      <span className="font-semibold tabular-nums">{formatMoney(t.priceCents, t.currency)}</span> {t.priceType === "group" ? "per group" : "per person"}
                     </>
                   ) : (
                     <span className="text-muted">Price on request</span>

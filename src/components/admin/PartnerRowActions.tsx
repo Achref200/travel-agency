@@ -8,6 +8,7 @@ import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/app/Menu"
 import { Sheet } from "@/components/app/Sheet";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { buttonStyles } from "@/components/app/ui";
+import { CURRENCIES, DEFAULT_CURRENCY } from "@/server/money";
 import { recordEntryAction, resendActivationAction, setSuspendedAction } from "@/app/admin/(protected)/platform-actions";
 
 type Props = {
@@ -68,9 +69,18 @@ export function PartnerRowActions({ partner, canManage, canWriteLedger }: Props)
                 <option value="ADJUSTMENT">Adjustment</option>
               </select>
             </Field>
-            <Field label="Amount (EUR)" name="amount">
-              <input name="amount" inputMode="decimal" required pattern="[0-9 ]+([.,][0-9]{1,2})?" placeholder="1500" className="input" />
-            </Field>
+            <div className="grid grid-cols-[1fr_7rem] gap-3">
+              <Field label="Amount" name="amount">
+                <input name="amount" inputMode="decimal" required pattern="[0-9 ]+([.,][0-9]{1,2})?" placeholder="1500" className="input" />
+              </Field>
+              <Field label="Currency" name="currency" hint="Wallet it goes to.">
+                <select name="currency" className="input" defaultValue={DEFAULT_CURRENCY}>
+                  {CURRENCIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
             <Field label="Adjustment direction" name="direction" hint="Only used for adjustments.">
               <select name="direction" className="input" defaultValue="credit">
                 <option value="credit">Credit the partner (+)</option>

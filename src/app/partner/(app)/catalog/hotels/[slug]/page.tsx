@@ -7,7 +7,8 @@ import { BookingRequestForm } from "@/components/app/BookingRequestForm";
 import { ROOM_TYPES } from "@/data/hotels";
 import { requirePartner } from "@/server/auth/session";
 import { getCatalogHotel, ROOM_CAPACITY } from "@/server/catalog";
-import { getBalance } from "@/server/ledger";
+import { getWallets } from "@/server/ledger";
+import { availableByCurrency } from "@/server/wallets";
 import { formatMoney } from "@/server/money";
 import { previewQuoteAction, requestBookingAction } from "../../../../actions";
 import { bookingBounds } from "../../_bounds";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PartnerHotelPage({ params }: { params: Promise<{ slug: string }> }) {
   const actor = await requirePartner();
   const { slug } = await params;
-  const [hotel, balance, bounds] = await Promise.all([getCatalogHotel(slug), getBalance(actor.partnerId!), bookingBounds()]);
+  const [hotel, wallets, bounds] = await Promise.all([getCatalogHotel(slug), getWallets(actor.partnerId!), bookingBounds()]);
   if (!hotel) notFound();
 
   const photos = [hotel.image, ...hotel.images.filter((i) => i !== hotel.image)].slice(0, 5);
@@ -30,7 +31,7 @@ export default async function PartnerHotelPage({ params }: { params: Promise<{ s
     value: t,
     label: ROOM_LABELS[t],
     capacity: ROOM_CAPACITY[t],
-    rate: formatMoney(hotel.rates[t]),
+    rate: formatMoney(hotel.rates[t], hotel.currency),
     available: hotel.rates[t] > 0,
   }));
 
@@ -100,7 +101,8 @@ export default async function PartnerHotelPage({ params }: { params: Promise<{ s
           productName={hotel.name.trim()}
           rooms={rooms}
           bounds={bounds}
-          available={formatMoney(balance.availableCents)}
+          currency={hotel.currency}
+          available={availableByCurrency(wallets)}
           action={requestBookingAction}
           preview={previewQuoteAction}
         />

@@ -68,9 +68,9 @@ export default async function PartnerHotelsPage({ searchParams }: { searchParams
             value: sp.max ?? "",
             options: [
               { value: "", label: "Any budget" },
-              { value: "80", label: "Up to €80 / night" },
-              { value: "120", label: "Up to €120 / night" },
-              { value: "200", label: "Up to €200 / night" },
+              { value: "80", label: "Up to 80 / night" },
+              { value: "120", label: "Up to 120 / night" },
+              { value: "200", label: "Up to 200 / night" },
             ],
           },
           {
@@ -129,7 +129,7 @@ export default async function PartnerHotelsPage({ searchParams }: { searchParams
                 <p className="mt-1.5 text-base text-ink">
                   {h.from > 0 ? (
                     <>
-                      From <span className="font-semibold tabular-nums">{formatMoney(h.from)}</span> per night
+                      From <span className="font-semibold tabular-nums">{formatMoney(h.from, h.currency)}</span> per night
                     </>
                   ) : (
                     <span className="text-muted">Rate on request</span>

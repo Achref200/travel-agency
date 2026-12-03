@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { BalanceTicket } from "@/components/app/BalanceTicket";
+import { WalletTickets } from "@/components/app/BalanceTicket";
 import { ConfirmAction } from "@/components/app/ConfirmAction";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { Amount, Badge, BOOKING_STATUS, Details, EmptyState, Panel, StatusBadge, Table, Td, Th } from "@/components/app/ui";
@@ -10,8 +10,8 @@ import { formatDateOnly } from "@/server/availability";
 import { listBookings } from "@/server/bookings";
 import { requireBackOffice } from "@/server/auth/session";
 import { can } from "@/server/auth/permissions";
-import { getBalance, getStatement, LEDGER_LABELS } from "@/server/ledger";
-import { formatMoney } from "@/server/money";
+import { getStatement, getWallets, LEDGER_LABELS } from "@/server/ledger";
+import { CURRENCIES, DEFAULT_CURRENCY, formatMoney } from "@/server/money";
 import { getPartnerForAdmin } from "@/server/partners/partners";
 import { recordEntryAction, resendActivationAction, reverseEntryAction, setSuspendedAction, updatePartnerAction } from "../../platform-actions";
 
@@ -24,7 +24,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
   const [{ id }, { approved }] = await Promise.all([params, searchParams]);
   const partner = await getPartnerForAdmin(actor, id);
   if (!partner) notFound();
-  const [balance, statement, bookings] = await Promise.all([getBalance(id), getStatement(id), listBookings({ partnerId: id, pageSize: 10 })]);
+  const [wallets, statement, bookings] = await Promise.all([getWallets(id), getStatement(id), listBookings({ partnerId: id, pageSize: 10 })]);
   const suspended = partner.user.status === "SUSPENDED";
   // Staff can read everything here; money and account changes are admin-only.
   const manage = can(actor, "partners.manage");
@@ -85,7 +85,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
         </div>
       </header>
 
-      <BalanceTicket balance={balance} />
+      <WalletTickets wallets={wallets} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
@@ -123,9 +123,9 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
                         </span>
                       </Td>
                       <Td align="right">
-                        <Amount cents={r.amountCents} formatted={formatMoney(r.amountCents)} signed />
+                        <Amount cents={r.amountCents} formatted={formatMoney(r.amountCents, r.currency)} signed />
                       </Td>
-                      <Td align="right">{formatMoney(r.runningCents)}</Td>
+                      <Td align="right" className="tabular-nums">{formatMoney(r.runningCents, r.currency)}</Td>
                       <Td align="right">
                         {r.reversed ? (
                           <span className="text-xs text-muted">Reversed</span>
@@ -134,7 +134,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
                             trigger="Reverse"
                             triggerVariant="ghost"
                             title="Reverse this entry?"
-                            description={`An opposite entry of ${formatMoney(-r.amountCents)} is added and linked to it. Both stay visible to the partner — nothing is deleted.`}
+                            description={`An opposite entry of ${formatMoney(-r.amountCents, r.currency)} is added and linked to it. Both stay visible to the partner — nothing is deleted.`}
                             confirmLabel="Reverse entry"
                             confirmVariant="danger"
                             action={reverseEntryAction}
@@ -178,7 +178,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
                       <Td>
                         <StatusBadge map={BOOKING_STATUS} status={b.status} />
                       </Td>
-                      <Td align="right">{formatMoney(b.finalCents ?? b.quotedCents)}</Td>
+                      <Td align="right">{formatMoney(b.finalCents ?? b.quotedCents, b.currency)}</Td>
                     </tr>
                   ))}
                 </tbody>
@@ -199,9 +199,18 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
                   <option value="ADJUSTMENT">Adjustment</option>
                 </select>
               </Field>
-              <Field label="Amount (EUR)" name="amount">
-                <input name="amount" inputMode="decimal" required placeholder="5000" className="input" />
-              </Field>
+              <div className="grid grid-cols-[1fr_7rem] gap-3">
+                <Field label="Amount" name="amount">
+                  <input name="amount" inputMode="decimal" required placeholder="5000" className="input" />
+                </Field>
+                <Field label="Currency" name="currency" hint="Wallet it goes to.">
+                  <select name="currency" className="input" defaultValue={DEFAULT_CURRENCY}>
+                    {CURRENCIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
               <Field label="Adjustment direction" name="direction" hint="Only used for adjustments.">
                 <select name="direction" className="input" defaultValue="credit">
                   <option value="credit">Credit the partner (+)</option>
