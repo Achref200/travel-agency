@@ -13,7 +13,7 @@ showcase that recruits partners; it shows no prices and takes no bookings.
 | Partner application | `src/app/[locale]/partners` | Public | Indexable; confirmation page `noindex` |
 | Partner space | `src/app/partner` | `PARTNER` | `no-store`, `noindex` |
 | Back office | `src/app/admin` | `ADMIN`, `STAFF` | `no-store`, `noindex` |
-| Voucher QR target | `src/app/v/[code]` | Staff | `no-store`, `noindex` |
+| Voucher QR target | `src/app/v/[code]` → standalone `src/app/admin/scan` (relative redirect) | Staff | `no-store`, `noindex` |
 
 All surfaces are one Next.js app: a second Hostinger app would double the
 MySQL connection pool against a low cap. A `partners.` subdomain can later be
