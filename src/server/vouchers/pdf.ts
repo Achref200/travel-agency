@@ -91,12 +91,10 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   const b = data.booking;
   const hotel = b.productType === "HOTEL";
 
-  // Header band
-  page.drawRectangle({ x: 0, y: height - 110, width, height: 110, color: NAVY });
-  page.drawText(siteConfig.name, { x: M, y: height - 62, size: 24, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(".", { x: M + bold.widthOfTextAtSize(siteConfig.name, 24), y: height - 62, size: 24, font: bold, color: GOLD });
+  // Title only: no branded header band (removed at the owner's request).
   const transfer = b.productType === "TRANSFER";
-  page.drawText(hotel ? "Hotel voucher" : transfer ? "Transfer voucher" : "Experience voucher", { x: M, y: height - 86, size: 10, font: bold, color: GOLD });
+  page.drawText(hotel ? "Hotel voucher" : transfer ? "Transfer voucher" : "Experience voucher", { x: M, y: height - 80, size: 16, font: bold, color: NAVY });
+  page.drawLine({ start: { x: M, y: height - 96 }, end: { x: width - M, y: height - 96 }, thickness: 0.6, color: LINE });
 
   // Code + QR
   const qrPng = await QRCode.toBuffer(data.url, { errorCorrectionLevel: "M", margin: 1, width: 360 });
