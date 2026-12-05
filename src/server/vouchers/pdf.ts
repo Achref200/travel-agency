@@ -93,7 +93,7 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
 
   // Title only: no branded header band (removed at the owner's request).
   const transfer = b.productType === "TRANSFER";
-  page.drawText(hotel ? "Hotel voucher" : transfer ? "Transfer voucher" : "Experience voucher", { x: M, y: height - 80, size: 16, font: bold, color: NAVY });
+  page.drawText(hotel ? "Hotel voucher" : transfer ? "Transfer voucher" : "Excursion voucher", { x: M, y: height - 80, size: 16, font: bold, color: NAVY });
   page.drawLine({ start: { x: M, y: height - 96 }, end: { x: width - M, y: height - 96 }, thickness: 0.6, color: LINE });
 
   // Code + QR
@@ -116,7 +116,7 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
   y = height - 360;
   const guests = `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`;
   const rows: [string, string | null][] = [
-    [hotel ? "Hotel" : transfer ? "Route" : "Experience", b.productName],
+    [hotel ? "Hotel" : transfer ? "Route" : "Excursion", b.productName],
     ["Room", hotel && b.roomType ? `${ROOMS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
     [hotel ? "Check-in" : transfer ? "Pick-up" : "Date", transfer && b.pickupTime ? `${formatDateOnly(b.startDate)} at ${b.pickupTime}` : formatDateOnly(b.startDate)],
     ["Flight", transfer ? b.flightNumber ?? null : null],

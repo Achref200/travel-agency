@@ -67,7 +67,7 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
             <select name="type" defaultValue={productType ?? ""} className={filterInput}>
               <option value="">All services</option>
               <option value="HOTEL">Hotels</option>
-              <option value="TOUR">Experiences</option>
+              <option value="TOUR">Excursions</option>
               <option value="TRANSFER">Transfers</option>
             </select>
           </FilterField>
@@ -90,7 +90,7 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
 
         {result.rows.length === 0 ? (
           <EmptyState title={status || sp.q || productType ? "No reservation matches these filters" : "No reservations yet"}>
-            {status || sp.q || productType ? "Clear the filters to see everything." : "Book a hotel or an experience for a client to get started."}
+            {status || sp.q || productType ? "Clear the filters to see everything." : "Book a hotel or an excursion for a client to get started."}
           </EmptyState>
         ) : (
           <Table>
@@ -120,7 +120,7 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
                       ? `${b.nights} night${b.nights > 1 ? "s" : ""}, ${b.rooms} room${b.rooms > 1 ? "s" : ""}`
                       : b.productType === "TRANSFER"
                         ? `Transfer${b.pickupTime ? ` · pick-up ${b.pickupTime}` : ""}${b.returnDate ? " · return" : ""}`
-                        : "Experience"}</span>
+                        : "Excursion"}</span>
                   </Td>
                   <Td className="tabular-nums">{formatDateOnly(b.startDate)}</Td>
                   <Td>

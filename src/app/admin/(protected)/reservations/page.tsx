@@ -44,7 +44,7 @@ type Search = {
   page?: string;
 };
 const STATUSES = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const;
-const TYPES = { HOTEL: "Hotels", TOUR: "Experiences", TRANSFER: "Transfers" } as const;
+const TYPES = { HOTEL: "Hotels", TOUR: "Excursions", TRANSFER: "Transfers" } as const;
 
 export default async function AdminReservationsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const actor = await requireBackOffice();
@@ -193,7 +193,7 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
                     <span className="block truncate font-medium">{b.leadGuestName}</span>
                     <span className="block truncate text-xs text-muted">
                       {b.productName.trim()}
-                      {b.nights ? ` · ${b.nights} night${b.nights > 1 ? "s" : ""}` : ""}
+                      {b.nights === 0 ? " · day use" : b.nights ? ` · ${b.nights} night${b.nights > 1 ? "s" : ""}` : ""}
                     </span>
                   </Td>
                   <Td className="whitespace-nowrap tabular-nums">{formatDateOnly(b.startDate)}</Td>

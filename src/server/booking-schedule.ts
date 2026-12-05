@@ -29,4 +29,4 @@ export function scheduleRows(b: ScheduleFields): [string, string | number | null
   return [["Date", formatDateOnly(b.startDate)]];
 }
 
-export const PRODUCT_LABEL: Record<PartnerBooking["productType"], string> = { HOTEL: "Hotel", TOUR: "Experience", TRANSFER: "Route" };
+export const PRODUCT_LABEL: Record<PartnerBooking["productType"], string> = { HOTEL: "Hotel", TOUR: "Excursion", TRANSFER: "Route" };

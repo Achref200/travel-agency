@@ -87,7 +87,7 @@ export async function globalSearch(actor: Actor, rawQuery: string): Promise<Sear
   const tourHits = tours.filter((t) => localize(t.title as Localized, "en").toLowerCase().includes(term)).slice(0, take);
   for (const t of tourHits) {
     hits.push({
-      group: "Experiences",
+      group: "Excursions",
       title: localize(t.title as Localized, "en").trim(),
       subtitle: localize(t.category as Localized, "en"),
       href: isPartner ? `/partner/catalog/experiences/${t.slug}` : `/admin/tours`,

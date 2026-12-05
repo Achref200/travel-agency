@@ -145,8 +145,8 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
   if (data.productType === "TRANSFER") return quoteTransfer(data, startDate, today, windowDays, rules);
 
   const tour = await getCatalogTour(data.productSlug);
-  if (!tour) throw new DomainError("not_found", "This experience is not available.");
-  if (tour.priceCents <= 0) throw new DomainError("on_request", "This experience is priced on request — contact Marwen Travel.");
+  if (!tour) throw new DomainError("not_found", "This excursion is not available.");
+  if (tour.priceCents <= 0) throw new DomainError("on_request", "This excursion is priced on request — contact Marwen Travel.");
   const people = data.adults + data.children;
   return {
     productType: "TOUR",

@@ -14,7 +14,7 @@ import { bookingBounds } from "../../_bounds";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const tour = await getCatalogTour((await params).slug);
-  return { title: tour?.name ?? "Experience" };
+  return { title: tour?.name ?? "Excursion" };
 }
 
 export default async function PartnerExperiencePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -29,7 +29,7 @@ export default async function PartnerExperiencePage({ params }: { params: Promis
   return (
     <>
       <Link href="/partner/catalog/experiences" className="mb-5 inline-flex items-center gap-1 text-sm text-ink underline-offset-4 hover:underline">
-        <ChevronLeft className="size-4" aria-hidden /> All experiences
+        <ChevronLeft className="size-4" aria-hidden /> All excursions
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">

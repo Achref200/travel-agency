@@ -1,7 +1,7 @@
 {
   "Nav": {
     "home": "Home",
-    "tours": "Experiences",
+    "tours": "Excursions",
     "about": "About",
     "vehicles": "Transfers",
     "hotels": "Hotels",
@@ -39,13 +39,13 @@
   },
   "Hero": {
     "title": "Your travellers land in Istanbul. We take it from there.",
-    "subtitle": "Hotels, experiences and private transfers at partner rates, confirmed by our team on the ground and delivered with a voucher that cannot be copied.",
+    "subtitle": "Hotels, excursions and private transfers at partner rates, confirmed by our team on the ground and delivered with a voucher that cannot be copied.",
     "primary": "Become a partner",
     "secondary": "Partner sign in",
     "typeLead": "Partner rates on",
     "typeWords": [
       "hotels across Istanbul",
-      "guided experiences",
+      "guided excursions",
       "private transfers"
     ],
     "cardConfirmed": "Reservation confirmed",
@@ -54,7 +54,7 @@
     "cardNights": "3 nights · 2 guests"
   },
   "Tours": {
-    "eyebrow": "Curated experiences",
+    "eyebrow": "Curated excursions",
     "title": "How about a beautiful tour?",
     "subtitle": "Private tours and day trips in and around Istanbul, available to our partner agencies.",
     "viewAll": "Explore all tours",
@@ -82,7 +82,7 @@
     "secondary": "Partner sign in"
   },
   "Footer": {
-    "tagline": "Ground partner of travel agencies in Istanbul: hotels, experiences and private transfers.",
+    "tagline": "Ground partner of travel agencies in Istanbul: hotels, excursions and private transfers.",
     "company": "Company",
     "legal": "Legal",
     "contact": "Contact",
@@ -232,7 +232,7 @@
       "description": "Book a private airport transfer in Istanbul with a fixed price, meet & greet and free cancellation. Chauffeured travel and curated tours across Türkiye, 24/7."
     },
     "tours": {
-      "title": "Istanbul Tours & Experiences",
+      "title": "Istanbul Tours & Excursions",
       "description": "Private guided tours across Istanbul and Türkiye — Bosphorus cruises, historic peninsula walks, Princes' Islands and more, with licensed local guides."
     },
     "about": {
@@ -337,7 +337,7 @@
         "body": "{count} hotels across Istanbul, from Laleli and Fatih to Taksim, at net partner rates."
       },
       "experiences": {
-        "title": "Experiences",
+        "title": "Excursions",
         "body": "Private city tours, Bosphorus cruises and day trips, guided and confirmed by our team."
       },
       "transfers": {
@@ -346,7 +346,7 @@
       },
       "more": "Explore",
       "hotelsCta": "See the hotels",
-      "experiencesCta": "See the experiences",
+      "experiencesCta": "See the excursions",
       "transfersCta": "See the fleet"
     },
     "how": {
@@ -362,7 +362,7 @@
         },
         "book": {
           "title": "Book and get vouchers",
-          "body": "Request a hotel or experience for your client. Once we confirm, a single-use voucher is issued."
+          "body": "Request a hotel or excursion for your client. Once we confirm, a single-use voucher is issued."
         }
       },
       "lead": "Three steps, all in one partner space. Nothing to install, nothing to negotiate twice.",
@@ -400,7 +400,7 @@
   "Partners": {
     "meta": {
       "title": "Become a partner",
-      "description": "Travel agencies and tour operators: book Istanbul hotels, experiences and transfers at partner rates with Marwen Travel."
+      "description": "Travel agencies and tour operators: book Istanbul hotels, excursions and transfers at partner rates with Marwen Travel."
     },
     "title": "Become a Marwen Travel partner",
     "subtitle": "For travel agencies, tour operators and corporate travel desks sending clients to Istanbul.",
@@ -408,7 +408,7 @@
       "title": "Why agencies work with us",
       "rates": {
         "title": "Partner rates, live",
-        "body": "Net rates for every hotel and experience, priced by the system so the total is always right."
+        "body": "Net rates for every hotel and excursion, priced by the system so the total is always right."
       },
       "balance": {
         "title": "One transparent balance",
@@ -490,7 +490,7 @@
     },
     "already": "Already a partner?",
     "highlights": [
-      "Net partner rates on hotels and experiences",
+      "Net partner rates on hotels and excursions",
       "One prepaid balance, a statement both sides see",
       "Single-use vouchers verified online"
     ]

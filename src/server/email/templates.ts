@@ -43,7 +43,7 @@ export function bookingRows(b: BookingForMail): EmailBlock {
     type: "rows",
     rows: [
       ["Reference", b.reference],
-      [hotel ? "Hotel" : transfer ? "Route" : "Experience", b.productName],
+      [hotel ? "Hotel" : transfer ? "Route" : "Excursion", b.productName],
       ["Room", hotel && b.roomType ? `${ROOM_LABELS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
       [hotel ? "Check-in" : transfer ? "Pick-up" : "Date", transfer && b.pickupTime ? `${formatDateOnly(b.startDate)} at ${b.pickupTime}` : formatDateOnly(b.startDate)],
       ["Flight", transfer ? b.flightNumber : null],

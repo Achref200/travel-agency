@@ -1,7 +1,7 @@
 {
   "Nav": {
     "home": "Accueil",
-    "tours": "Expériences",
+    "tours": "Excursions",
     "about": "À propos",
     "vehicles": "Transferts",
     "hotels": "Hôtels",
@@ -39,13 +39,13 @@
   },
   "Hero": {
     "title": "Vos voyageurs atterrissent à Istanbul. Nous prenons le relais.",
-    "subtitle": "Hôtels, expériences et transferts privés aux tarifs partenaires, confirmés par notre équipe sur place et remis avec un voucher impossible à copier.",
+    "subtitle": "Hôtels, excursions et transferts privés aux tarifs partenaires, confirmés par notre équipe sur place et remis avec un voucher impossible à copier.",
     "primary": "Devenir partenaire",
     "secondary": "Espace partenaire",
     "typeLead": "Tarifs partenaires sur",
     "typeWords": [
       "les hôtels d’Istanbul",
-      "les expériences guidées",
+      "les excursions guidées",
       "les transferts privés"
     ],
     "cardConfirmed": "Réservation confirmée",
@@ -54,7 +54,7 @@
     "cardNights": "3 nuits · 2 voyageurs"
   },
   "Tours": {
-    "eyebrow": "Expériences soignées",
+    "eyebrow": "Excursions soignées",
     "title": "Et si vous partiez en excursion ?",
     "subtitle": "Visites privées et excursions à Istanbul et dans ses environs, proposées à nos agences partenaires.",
     "viewAll": "Explorer toutes les excursions",
@@ -82,7 +82,7 @@
     "secondary": "Espace partenaire"
   },
   "Footer": {
-    "tagline": "Partenaire terrain des agences de voyages à Istanbul : hôtels, expériences et transferts privés.",
+    "tagline": "Partenaire terrain des agences de voyages à Istanbul : hôtels, excursions et transferts privés.",
     "company": "Société",
     "legal": "Mentions légales",
     "contact": "Contact",
@@ -232,7 +232,7 @@
       "description": "Réservez un transfert aéroport privé à Istanbul avec prix fixe, accueil personnalisé et annulation gratuite. Voyages avec chauffeur et excursions soignées à travers la Türkiye, 24/7."
     },
     "tours": {
-      "title": "Excursions & expériences à Istanbul",
+      "title": "Excursions guidées à Istanbul",
       "description": "Excursions guidées privées à Istanbul et en Türkiye — croisières sur le Bosphore, balades dans la vieille ville, îles des Princes et bien plus, avec des guides locaux agréés."
     },
     "about": {
@@ -337,7 +337,7 @@
         "body": "{count} hôtels à Istanbul, de Laleli et Fatih jusqu’à Taksim, à tarifs nets partenaires."
       },
       "experiences": {
-        "title": "Expériences",
+        "title": "Excursions",
         "body": "Visites privées, croisières sur le Bosphore et excursions à la journée, guidées et confirmées par notre équipe."
       },
       "transfers": {
@@ -346,7 +346,7 @@
       },
       "more": "Découvrir",
       "hotelsCta": "Voir les hôtels",
-      "experiencesCta": "Voir les expériences",
+      "experiencesCta": "Voir les excursions",
       "transfersCta": "Voir la flotte"
     },
     "how": {
@@ -362,7 +362,7 @@
         },
         "book": {
           "title": "Réservez et recevez les vouchers",
-          "body": "Demandez un hôtel ou une expérience pour votre client. Dès notre confirmation, un voucher à usage unique est émis."
+          "body": "Demandez un hôtel ou une excursion pour votre client. Dès notre confirmation, un voucher à usage unique est émis."
         }
       },
       "lead": "Trois étapes, un seul espace partenaire. Rien à installer, rien à renégocier.",
@@ -400,7 +400,7 @@
   "Partners": {
     "meta": {
       "title": "Devenir partenaire",
-      "description": "Agences de voyages et tour-opérateurs : réservez hôtels, expériences et transferts à Istanbul à tarifs partenaires avec Marwen Travel."
+      "description": "Agences de voyages et tour-opérateurs : réservez hôtels, excursions et transferts à Istanbul à tarifs partenaires avec Marwen Travel."
     },
     "title": "Devenez partenaire de Marwen Travel",
     "subtitle": "Pour les agences de voyages, tour-opérateurs et services voyages d’entreprise qui envoient des clients à Istanbul.",
@@ -408,7 +408,7 @@
       "title": "Pourquoi les agences travaillent avec nous",
       "rates": {
         "title": "Tarifs partenaires en direct",
-        "body": "Des tarifs nets pour chaque hôtel et expérience, calculés par le système pour un total toujours juste."
+        "body": "Des tarifs nets pour chaque hôtel et excursion, calculés par le système pour un total toujours juste."
       },
       "balance": {
         "title": "Un solde transparent",
@@ -490,7 +490,7 @@
     },
     "already": "Déjà partenaire ?",
     "highlights": [
-      "Tarifs nets partenaires sur hôtels et expériences",
+      "Tarifs nets partenaires sur hôtels et excursions",
       "Un solde prépayé, un relevé visible des deux côtés",
       "Des vouchers à usage unique vérifiés en ligne"
     ]

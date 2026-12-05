@@ -1,7 +1,7 @@
 {
   "Nav": {
     "home": "Ana Sayfa",
-    "tours": "Deneyimler",
+    "tours": "Geziler",
     "about": "Hakkımızda",
     "vehicles": "Transferler",
     "hotels": "Oteller",
@@ -39,13 +39,13 @@
   },
   "Hero": {
     "title": "Misafirleriniz İstanbul'a iner. Gerisini biz hallederiz.",
-    "subtitle": "Oteller, deneyimler ve özel transferler partner fiyatlarıyla; sahadaki ekibimiz tarafından onaylanır ve kopyalanamayan bir voucher ile teslim edilir.",
+    "subtitle": "Oteller, geziler ve özel transferler partner fiyatlarıyla; sahadaki ekibimiz tarafından onaylanır ve kopyalanamayan bir voucher ile teslim edilir.",
     "primary": "İş ortağı olun",
     "secondary": "İş ortağı girişi",
     "typeLead": "İş ortağı fiyatlarıyla",
     "typeWords": [
       "İstanbul otelleri",
-      "rehberli deneyimler",
+      "rehberli geziler",
       "özel transferler"
     ],
     "cardConfirmed": "Rezervasyon onaylandı",
@@ -54,7 +54,7 @@
     "cardNights": "3 gece · 2 misafir"
   },
   "Tours": {
-    "eyebrow": "Özenle seçilmiş deneyimler",
+    "eyebrow": "Özenle seçilmiş geziler",
     "title": "Güzel bir tura ne dersiniz?",
     "subtitle": "İş ortağı acentelerimize sunulan, İstanbul ve çevresinde özel turlar ve günübirlik geziler.",
     "viewAll": "Tüm turları keşfet",
@@ -82,7 +82,7 @@
     "secondary": "İş ortağı girişi"
   },
   "Footer": {
-    "tagline": "Seyahat acentelerinin İstanbul'daki yerel iş ortağı: oteller, deneyimler ve özel transferler.",
+    "tagline": "Seyahat acentelerinin İstanbul'daki yerel iş ortağı: oteller, geziler ve özel transferler.",
     "company": "Kurumsal",
     "legal": "Yasal",
     "contact": "İletişim",
@@ -232,7 +232,7 @@
       "description": "İstanbul'da sabit fiyatlı, karşılamalı ve ücretsiz iptalli özel havalimanı transferi ayırtın. Türkiye genelinde şoförlü seyahat ve turlar, 7/24."
     },
     "tours": {
-      "title": "İstanbul Turları ve Deneyimleri",
+      "title": "İstanbul Turları ve Gezileri",
       "description": "İstanbul ve Türkiye genelinde özel rehberli turlar — Boğaz turları, tarihi yarımada gezileri, Adalar ve daha fazlası, lisanslı yerel rehberlerle."
     },
     "about": {
@@ -337,7 +337,7 @@
         "body": "Laleli ve Fatih'ten Taksim'e kadar İstanbul'da {count} otel, net iş ortağı fiyatlarıyla."
       },
       "experiences": {
-        "title": "Deneyimler",
+        "title": "Geziler",
         "body": "Özel şehir turları, Boğaz turları ve günübirlik geziler, ekibimiz tarafından rehberli ve onaylı."
       },
       "transfers": {
@@ -346,7 +346,7 @@
       },
       "more": "Keşfedin",
       "hotelsCta": "Otelleri görün",
-      "experiencesCta": "Deneyimleri görün",
+      "experiencesCta": "Gezileri görün",
       "transfersCta": "Araçları görün"
     },
     "how": {
@@ -362,7 +362,7 @@
         },
         "book": {
           "title": "Rezervasyon yapın, voucher alın",
-          "body": "Müşteriniz için otel veya deneyim talep edin. Onayımızla birlikte tek kullanımlık bir voucher düzenlenir."
+          "body": "Müşteriniz için otel veya gezi talep edin. Onayımızla birlikte tek kullanımlık bir voucher düzenlenir."
         }
       },
       "lead": "Üç adım, tek bir partner alanı. Kurulacak bir şey yok, iki kez pazarlık yok.",
@@ -400,7 +400,7 @@
   "Partners": {
     "meta": {
       "title": "İş ortağı olun",
-      "description": "Seyahat acenteleri ve tur operatörleri: Marwen Travel ile İstanbul otellerini, deneyimlerini ve transferlerini iş ortağı fiyatlarıyla rezerve edin."
+      "description": "Seyahat acenteleri ve tur operatörleri: Marwen Travel ile İstanbul otellerini, gezilerini ve transferlerini iş ortağı fiyatlarıyla rezerve edin."
     },
     "title": "Marwen Travel iş ortağı olun",
     "subtitle": "İstanbul'a müşteri gönderen seyahat acenteleri, tur operatörleri ve kurumsal seyahat birimleri için.",
@@ -408,7 +408,7 @@
       "title": "Acenteler neden bizimle çalışıyor",
       "rates": {
         "title": "Güncel iş ortağı fiyatları",
-        "body": "Her otel ve deneyim için net fiyatlar; toplam tutar sistem tarafından hesaplanır, her zaman doğrudur."
+        "body": "Her otel ve gezi için net fiyatlar; toplam tutar sistem tarafından hesaplanır, her zaman doğrudur."
       },
       "balance": {
         "title": "Şeffaf tek bakiye",
@@ -490,7 +490,7 @@
     },
     "already": "Zaten iş ortağı mısınız?",
     "highlights": [
-      "Oteller ve deneyimlerde net iş ortağı fiyatları",
+      "Oteller ve gezilerde net iş ortağı fiyatları",
       "Tek bir ön ödemeli bakiye, iki tarafın da gördüğü ekstre",
       "Çevrim içi doğrulanan tek kullanımlık voucherlar"
     ]

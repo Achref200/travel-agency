@@ -9,7 +9,7 @@ import { listCatalogTours } from "@/server/catalog";
 import { formatMoney } from "@/server/money";
 import { CatalogTabs } from "@/components/partner/CatalogTabs";
 
-export const metadata: Metadata = { title: "Experiences" };
+export const metadata: Metadata = { title: "Excursions" };
 
 type Search = { q?: string; category?: string; length?: string; basis?: string; sort?: string };
 
@@ -43,7 +43,7 @@ export default async function PartnerExperiencesPage({ searchParams }: { searchP
   return (
     <>
       <CatalogTabs current="experiences" />
-      <PageHeader title="Experiences" description="Tours, cruises and day trips with a private guide or driver." />
+      <PageHeader title="Excursions" description="Tours, cruises and day trips with a private guide or driver." />
       <CatalogToolbar
         action="/partner/catalog/experiences"
         q={sp.q ?? ""}
@@ -85,14 +85,14 @@ export default async function PartnerExperiencesPage({ searchParams }: { searchP
         ]}
       />
       <p className="mt-5 text-sm text-muted">
-        {shown.length} of {tours.length} experience{tours.length === 1 ? "" : "s"}
+        {shown.length} of {tours.length} excursion{tours.length === 1 ? "" : "s"}
       </p>
 
       {shown.length === 0 ? (
         <div className="mt-6">
-          <EmptyState title="No experience matches these filters">
+          <EmptyState title="No excursion matches these filters">
             <Link href="/partner/catalog/experiences" className="font-medium text-ink underline underline-offset-4">
-              Show all experiences
+              Show all excursions
             </Link>
           </EmptyState>
         </div>

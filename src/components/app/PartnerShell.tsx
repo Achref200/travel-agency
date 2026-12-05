@@ -29,7 +29,7 @@ export function PartnerShell({
       label: "Book",
       items: [
         { href: "/partner/catalog/hotels", label: "Hotels", icon: BedDouble },
-        { href: "/partner/catalog/experiences", label: "Experiences", icon: Compass },
+        { href: "/partner/catalog/experiences", label: "Excursions", icon: Compass },
         { href: "/partner/catalog/transfers", label: "Transfers", icon: CarFront },
       ],
     },
@@ -76,7 +76,7 @@ export function PartnerShell({
       ]}
       notificationsHref="/partner/notifications"
       loginPath="/partner/login"
-      searchPlaceholder="Search hotels, experiences, your reservations…"
+      searchPlaceholder="Search hotels, excursions, your reservations…"
       supportContact={{ label: "Call the desk", href: `tel:${siteConfig.contact.phone}`, display: siteConfig.contact.phoneDisplay }}
       sidebarFooter={
         <div className="rounded-sm bg-white/[0.06] px-3 py-2.5">
