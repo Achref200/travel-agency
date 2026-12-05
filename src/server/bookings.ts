@@ -16,7 +16,7 @@ import {
   bookingRequestedPartnerEmail,
 } from "@/server/email/templates";
 import { getBalance } from "@/server/ledger";
-import { formatMoney, toCurrency, type Currency } from "@/server/money";
+import { formatMoney, hotelTotalCents, toCurrency, type Currency } from "@/server/money";
 import { emailNotification, notifyAdmins, notifyUser } from "@/server/notifications";
 import { getBookingRules } from "@/server/settings";
 import { assertCan, type Actor } from "@/server/auth/permissions";
@@ -137,7 +137,7 @@ export async function quote(input: BookingRequestInput, today: Date = businessTo
       endDate,
       nights,
       unitPriceCents: unit,
-      totalCents: unit * nights * data.rooms,
+      totalCents: hotelTotalCents(unit, nights, data.rooms),
       currency: hotel.currency,
     };
   }

@@ -107,8 +107,15 @@ export function checkStay({
   }
 
   const nights = daysBetween(start, end);
-  if (nights < 1) {
-    return { ok: false, code: "invalid_range", message: "Check-out must be after check-in." };
+  if (nights < 0) {
+    return { ok: false, code: "invalid_range", message: "Check-out cannot be before check-in." };
+  }
+  // Same-day use (check-in = check-out): no night is spent, so the day itself
+  // must be open, like a single-day product. It is billed as one night.
+  if (nights === 0) {
+    if (start > lastBookable) return tooFar(windowDays);
+    const rule = blackoutFor(start, rules);
+    return rule ? blocked(start, rule) : { ok: true, nights: 0 };
   }
   if (nights > maxNights) {
     return { ok: false, code: "too_long", message: `A stay can be at most ${maxNights} nights.` };

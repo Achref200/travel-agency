@@ -45,3 +45,11 @@ export function formatMoney(cents: number, currency: string = DEFAULT_CURRENCY, 
     maximumFractionDigits: 2,
   }).format(cents / 100);
 }
+
+/**
+ * Hotel total in cents: nightly rate × nights × rooms. A same-day stay
+ * (0 nights, day use) is billed as one night.
+ */
+export function hotelTotalCents(unitCents: number, nights: number, rooms: number): number {
+  return unitCents * Math.max(nights, 1) * rooms;
+}

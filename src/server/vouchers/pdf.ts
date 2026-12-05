@@ -124,7 +124,7 @@ export async function renderVoucherPdf(data: VoucherPdfData): Promise<Buffer> {
     ["Luggage", transfer && b.luggage ? `${b.luggage} bag${b.luggage > 1 ? "s" : ""}` : null],
     ["Return", transfer && b.returnDate ? `${formatDateOnly(b.returnDate)} at ${b.returnTime ?? ""}` : null],
     ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
-    ["Nights", b.nights ? String(b.nights) : null],
+    ["Nights", b.nights === 0 ? "Day use (same day)" : b.nights ? String(b.nights) : null],
     ["Lead guest", b.leadGuestName],
     ["Guests", guests],
     ["Other guests", b.guestNames],

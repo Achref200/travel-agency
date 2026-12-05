@@ -28,7 +28,7 @@ export async function toQuickReservations(
         status: b.status,
         productName: b.productName.trim(),
         partner: `${b.partner.companyName} (${b.partner.code})`,
-        dates: b.endDate ? `${formatDateOnly(b.startDate)} → ${formatDateOnly(b.endDate)} · ${b.nights} night${b.nights === 1 ? "" : "s"}` : formatDateOnly(b.startDate),
+        dates: b.endDate ? `${formatDateOnly(b.startDate)} → ${formatDateOnly(b.endDate)} · ${b.nights === 0 ? "day use" : `${b.nights} night${b.nights === 1 ? "" : "s"}`}` : formatDateOnly(b.startDate),
         room: b.roomType ? `${ROOMS[b.roomType] ?? b.roomType} × ${b.rooms}` : null,
         guests: `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`,
         leadGuest: b.leadGuestName,

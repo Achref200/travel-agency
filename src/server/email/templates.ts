@@ -51,7 +51,7 @@ export function bookingRows(b: BookingForMail): EmailBlock {
       ["Luggage", transfer && b.luggage ? b.luggage : null],
       ["Return", transfer && b.returnDate ? `${formatDateOnly(b.returnDate)} at ${b.returnTime ?? ""}` : null],
       ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
-      ["Nights", b.nights],
+      ["Nights", b.nights === 0 ? "Day use (same day)" : b.nights],
       ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],
       ["Lead guest", b.leadGuestName],
       ["Guest phone", b.leadGuestPhone],

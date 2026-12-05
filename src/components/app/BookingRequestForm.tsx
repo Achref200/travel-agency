@@ -120,7 +120,7 @@ export function BookingRequestForm({
         <section>
           <h2 className="text-[1.375rem] font-semibold text-ink">{hotel ? "Choose the stay" : transfer ? "Pick-up day" : "Choose the date"}</h2>
           <p className="mt-1 text-sm text-muted">
-            {hotel ? "Select check-in, then check-out." : transfer ? "Select the day of the outbound transfer." : "Select the day of the excursion."}{" "}
+            {hotel ? "Select check-in, then check-out. Click the same day twice for a same-day stay." : transfer ? "Select the day of the outbound transfer." : "Select the day of the excursion."}{" "}
             Crossed-out days are not open for booking.
           </p>
           <div className="mt-5 rounded-md border border-line p-5">

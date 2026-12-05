@@ -122,7 +122,13 @@ export async function previewQuoteAction(form: FormData): Promise<QuotePreview> 
     const q = await quote(bookingInput(form));
     const unit = formatMoney(q.unitPriceCents, q.currency);
     // The breakdown is described by the same quote that produced the total, never by client state.
-    const note = q.transfer ? (q.transfer.returnDate ? `Return trip, 2 × ${unit}` : "One way, per vehicle") : undefined;
+    const note = q.transfer
+      ? q.transfer.returnDate
+        ? `Return trip, 2 × ${unit}`
+        : "One way, per vehicle"
+      : q.nights === 0
+        ? `Same-day use, billed as 1 night × ${unit}`
+        : undefined;
     return { ok: true, total: formatMoney(q.totalCents, q.currency), nights: q.nights, unit, note };
   } catch (error) {
     if (error instanceof DomainError) return { ok: false, error: error.message };

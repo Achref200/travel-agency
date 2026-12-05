@@ -116,8 +116,8 @@ export default async function PartnerBookingsPage({ searchParams }: { searchPara
                   <Td>{b.leadGuestName}</Td>
                   <Td className="max-w-[15rem]">
                     <span className="block truncate">{b.productName}</span>
-                    <span className="text-xs text-muted">{b.nights
-                      ? `${b.nights} night${b.nights > 1 ? "s" : ""}, ${b.rooms} room${b.rooms > 1 ? "s" : ""}`
+                    <span className="text-xs text-muted">{b.productType === "HOTEL"
+                      ? `${b.nights === 0 ? "Day use" : `${b.nights} night${(b.nights ?? 0) > 1 ? "s" : ""}`}, ${b.rooms} room${b.rooms > 1 ? "s" : ""}`
                       : b.productType === "TRANSFER"
                         ? `Transfer${b.pickupTime ? ` · pick-up ${b.pickupTime}` : ""}${b.returnDate ? " · return" : ""}`
                         : "Excursion"}</span>

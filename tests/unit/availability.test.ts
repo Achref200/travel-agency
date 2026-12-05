@@ -69,11 +69,15 @@ describe("checkStay — hotels", () => {
     expect(checkStay({ ...base, start: d("2027-02-27"), end: d("2027-03-01") }).ok).toBe(true);
     expect(checkStay({ ...base, start: d("2027-02-27"), end: d("2027-03-02") })).toMatchObject({ ok: false, code: "too_far" });
   });
-  it.each([
-    ["2026-12-05", "2026-12-05"],
-    ["2026-12-05", "2026-12-04"],
-  ])("refuses check-out not after check-in (%s → %s)", (a, b) => {
-    expect(checkStay({ ...base, start: d(a), end: d(b) })).toMatchObject({ ok: false, code: "invalid_range" });
+  it("refuses check-out before check-in", () => {
+    expect(checkStay({ ...base, start: d("2026-12-05"), end: d("2026-12-04") })).toMatchObject({ ok: false, code: "invalid_range" });
+  });
+  it("accepts a same-day stay (0 nights) when the day itself is open", () => {
+    expect(checkStay({ ...base, start: d("2026-12-05"), end: d("2026-12-05") })).toEqual({ ok: true, nights: 0 });
+  });
+  it("refuses a same-day stay on a closed day or past the window", () => {
+    expect(checkStay({ ...base, start: d("2026-12-31"), end: d("2026-12-31") })).toMatchObject({ ok: false, code: "blackout" });
+    expect(checkStay({ ...base, start: d("2027-03-02"), end: d("2027-03-02") })).toMatchObject({ ok: false, code: "too_far" });
   });
   it("refuses stays over the night cap", () => {
     expect(checkStay({ ...base, rules: [], start: d("2027-01-05"), end: d("2027-02-05") })).toMatchObject({ ok: false, code: "too_long" });

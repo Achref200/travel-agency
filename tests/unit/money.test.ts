@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, parseAmountToCents, toCents } from "@/server/money";
+import { formatMoney, hotelTotalCents, parseAmountToCents, toCents } from "@/server/money";
 
 describe("toCents", () => {
   it.each([
@@ -36,5 +36,16 @@ describe("formatMoney", () => {
   it("formats cents with two decimals", () => {
     expect(formatMoney(500000, "EUR", "en-GB")).toBe("€5,000.00");
     expect(formatMoney(-1230, "EUR", "en-GB")).toBe("-€12.30");
+  });
+});
+
+describe("hotelTotalCents", () => {
+  it("multiplies rate, nights and rooms", () => {
+    expect(hotelTotalCents(4300, 7, 1)).toBe(30100);
+    expect(hotelTotalCents(4300, 2, 3)).toBe(25800);
+  });
+  it("bills a same-day stay (0 nights) as one night", () => {
+    expect(hotelTotalCents(4300, 0, 1)).toBe(4300);
+    expect(hotelTotalCents(4300, 0, 2)).toBe(8600);
   });
 });

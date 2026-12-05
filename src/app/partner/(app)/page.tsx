@@ -57,7 +57,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
                       <p className="truncate text-sm font-medium">{b.leadGuestName}</p>
                       <p className="truncate text-xs text-muted">
                         {b.productName}
-                        {b.nights ? `, ${b.nights} night${b.nights > 1 ? "s" : ""}` : ""}
+                        {b.nights === 0 ? ", day use" : b.nights ? `, ${b.nights} night${b.nights > 1 ? "s" : ""}` : ""}
                       </p>
                     </div>
                     <span className="text-xs text-faint">{b.voucher?.code}</span>
@@ -82,7 +82,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
 
       <Panel title="Latest reservations" className="mt-6" flush actions={<Link href="/partner/bookings" className="text-sm text-muted hover:text-ink">All reservations</Link>}>
         {recent.rows.length === 0 ? (
-          <EmptyState title="No reservations yet" action={<ButtonLink href="/partner/catalog" variant="primary">Browse hotels and experiences</ButtonLink>}>
+          <EmptyState title="No reservations yet" action={<ButtonLink href="/partner/catalog" variant="primary">Browse hotels and excursiences</ButtonLink>}>
             Requests you send appear here with their status, price and voucher.
           </EmptyState>
         ) : (

@@ -12,6 +12,9 @@ export const toDay = (iso: string) => {
 export const toIso = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+const formatDay = (iso: string) =>
+  toDay(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
 const classNames = {
   root: "relative w-full",
   // Wrap, not row: the second month drops below whenever the column is too narrow for two.
@@ -108,13 +111,14 @@ export function StayPicker({
 
   /**
    * Mirrors checkStay() on the server. A night is what gets blocked, so:
-   * - as check-in, a blocked day or the last window day is unavailable;
-   * - as check-out, a day is available if no NIGHT before it is blocked —
+   * - as check-in, a blocked day is unavailable;
+   * - the check-in day itself is a valid check-out (same-day use, 0 nights);
+   * - a later check-out is available if no NIGHT before it is blocked —
    *   checking out on 28 Dec is fine, staying the night of the 28th is not.
    */
   const isDisabled = (day: Date) => {
     if (day < first || day > last) return true;
-    if (!choosingCheckOut || day <= selected!.from!) return blockedSet.has(toIso(day)) || day >= last;
+    if (!choosingCheckOut || day <= selected!.from!) return blockedSet.has(toIso(day));
     for (let d = new Date(selected!.from!); d < day; d.setDate(d.getDate() + 1)) {
       if (blockedSet.has(toIso(d))) return true;
     }
@@ -122,14 +126,36 @@ export function StayPicker({
   };
 
   return (
-    <DayPicker
-      {...common}
-      mode="range"
-      min={1}
-      selected={selected}
-      disabled={isDisabled}
-      onSelect={(range) => onChange({ start: range?.from ? toIso(range.from) : "", end: range?.to ? toIso(range.to) : "" })}
-      className={cn(choosingCheckOut && "[&_.rdp-day]:cursor-pointer")}
-    />
+    <div>
+      <DayPicker
+        {...common}
+        mode="range"
+        selected={selected}
+        disabled={isDisabled}
+        // The check-in day is shown as chosen right away, before a check-out exists.
+        modifiers={{ checkIn: choosingCheckOut ? selected!.from! : [] }}
+        modifiersClassNames={{ checkIn: "[&>button]:bg-ink [&>button]:text-canvas [&>button]:ring-2 [&>button]:ring-ink/30 [&>button]:ring-offset-2" }}
+        // Explicit click order instead of the picker's own range rules:
+        // 1st click = check-in only; 2nd click = check-out (the same day again
+        // = same-day stay; an earlier day moves check-in); a click after a
+        // complete stay starts a new one.
+        onSelect={(_, day) => {
+          const iso = toIso(day);
+          if (!value.start || value.end) return onChange({ start: iso, end: "" });
+          if (iso < value.start) return onChange({ start: iso, end: "" });
+          onChange({ start: value.start, end: iso });
+        }}
+        className={cn(choosingCheckOut && "[&_.rdp-day]:cursor-pointer")}
+      />
+      <p className="mt-3 text-sm text-muted" aria-live="polite">
+        {!value.start
+          ? "Click your check-in day."
+          : !value.end
+            ? `Check-in ${formatDay(value.start)}. Now click the check-out day — or ${formatDay(value.start)} again for a same-day stay.`
+            : value.start === value.end
+              ? `Same-day stay on ${formatDay(value.start)} (billed as 1 night).`
+              : `${formatDay(value.start)} → ${formatDay(value.end)}`}
+      </p>
+    </div>
   );
 }

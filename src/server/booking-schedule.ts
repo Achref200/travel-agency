@@ -23,7 +23,7 @@ export function scheduleRows(b: ScheduleFields): [string, string | number | null
     return [
       ["Check-in", formatDateOnly(b.startDate)],
       ["Check-out", b.endDate ? formatDateOnly(b.endDate) : null],
-      ["Nights", b.nights],
+      ["Nights", b.nights === 0 ? "Day use (same day)" : b.nights],
     ];
   }
   return [["Date", formatDateOnly(b.startDate)]];
