@@ -236,7 +236,6 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
               items={[
                 ["Contact", partner.contactName],
                 ["Sign-in email", partner.user.email],
-                ["Phone", partner.phone],
               ]}
             />
           </Panel>
@@ -250,9 +249,6 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
               </Field>
               <Field label="Contact name" name="contactName">
                 <input name="contactName" defaultValue={partner.contactName} required className="input" />
-              </Field>
-              <Field label="Phone" name="phone">
-                <input name="phone" defaultValue={partner.phone} required className="input" />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="City" name="city">

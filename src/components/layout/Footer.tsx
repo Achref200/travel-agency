@@ -1,15 +1,14 @@
 import { useTranslations } from "next-intl";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Mail } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { mainNav, PARTNER_SIGN_IN } from "@/config/nav";
-import { siteConfig, whatsappLink, telLink } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { Logo } from "./Logo";
 import { Credentials } from "@/components/sections/Credentials";
 import {
   InstagramIcon,
   FacebookIcon,
   YoutubeIcon,
-  WhatsappIcon,
 } from "@/components/icons/social";
 
 /** Partner entry points and practical pages (labels from the Nav namespace). */
@@ -47,12 +46,6 @@ export function Footer() {
 
             <ul className="mt-6 space-y-3 text-sm">
               <li>
-                <a href={telLink()} className="inline-flex items-center gap-3 hover:text-canvas transition-colors">
-                  <Phone className="size-4 text-gold" aria-hidden />
-                  {siteConfig.contact.phoneDisplay}
-                </a>
-              </li>
-              <li>
                 <a href={`mailto:${siteConfig.contact.email}`} className="inline-flex items-center gap-3 hover:text-canvas transition-colors">
                   <Mail className="size-4 text-gold" aria-hidden />
                   {siteConfig.contact.email}
@@ -67,9 +60,6 @@ export function Footer() {
             </ul>
 
             <div className="mt-6 flex items-center gap-3">
-              <SocialLink href={whatsappLink()} label="WhatsApp">
-                <WhatsappIcon className="size-[1.125rem]" />
-              </SocialLink>
               {siteConfig.social.instagram && (
                 <SocialLink href={siteConfig.social.instagram} label="Instagram">
                   <InstagramIcon className="size-[1.125rem]" />

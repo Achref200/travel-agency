@@ -107,7 +107,6 @@ const optional = (max: number) =>
 /** Fields a partner may edit themselves. Company identity changes go through Marwen. */
 export const partnerProfileSchema = z.object({
   contactName: z.string().trim().min(2).max(120),
-  phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,40}$/, "Enter an international phone number"),
   address: optional(191),
   website: z.union([z.literal(""), z.string().trim().url().max(191)]).optional().transform((v) => v || null),
 });

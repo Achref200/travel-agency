@@ -49,7 +49,7 @@ export function LanguageSwitcher({
   }
 
   // Mobile: render clear, tappable language pills instead of a dropdown that
-  // would overflow the viewport and collide with the floating WhatsApp button.
+  // would overflow the viewport on small screens.
   if (variant === "inline") {
     return (
       <div className={className}>

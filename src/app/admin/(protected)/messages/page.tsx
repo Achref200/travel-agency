@@ -1,17 +1,14 @@
 import { prisma } from "@/lib/prisma";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
-import {
-  buildContactLeadText,
-  getLeadNotificationSetup,
-} from "@/lib/lead-notifications";
+import { getLeadNotificationSetup } from "@/lib/lead-notifications";
 import {
   resendAllMessages,
   resendMessage,
   setMessageHandled,
   deleteMessage,
 } from "./actions";
-import { Check, RotateCcw, Trash2, Mail, MessageCircle, Send } from "lucide-react";
+import { Check, RotateCcw, Trash2, Mail, Send } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +37,10 @@ export default async function MessagesPage({
           <div>
             <h2 className="font-semibold">Lead delivery</h2>
             <p className="mt-1 text-sm text-muted">
-              New contact messages are sent automatically to {siteConfig.contact.phoneDisplay} and {siteConfig.contact.email}.
+              New contact messages are sent automatically to {siteConfig.contact.email}.
             </p>
             <p className="mt-2 text-xs text-faint">
-              WhatsApp: {setup.whatsapp ? "configured" : "needs API credentials"} · Email: {setup.email ? "configured" : "not configured (see Administration → System check)"}
+              Email: {setup.email ? "configured" : "not configured (see Administration → System check)"}
             </p>
           </div>
           <form action={resendAllMessages}>
@@ -58,7 +55,7 @@ export default async function MessagesPage({
         </div>
         {params.resend && (
           <p className="mt-4 rounded-lg bg-canvas px-3 py-2 text-sm text-muted">
-            Delivery run finished: {params.sent ?? "0"} sent, {params.failed ?? "0"} failed. A record is counted as sent only when both WhatsApp and email succeed.
+            Delivery run finished: {params.sent ?? "0"} sent, {params.failed ?? "0"} failed. A record is counted as sent once the email is delivered.
           </p>
         )}
       </section>
@@ -95,7 +92,6 @@ export default async function MessagesPage({
                     <Mail className="size-3.5" />
                     {m.email}
                   </a>
-                  {m.phone && <span>{m.phone}</span>}
                   {m.subject && <span>· {m.subject}</span>}
                 </div>
                 <p className="mt-3 whitespace-pre-wrap text-sm text-ink/90">
@@ -104,24 +100,6 @@ export default async function MessagesPage({
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
-                <a
-                  href={whatsappLink(
-                    buildContactLeadText({
-                      name: m.name,
-                      email: m.email,
-                      phone: m.phone,
-                      subject: m.subject,
-                      message: m.message,
-                    }),
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Open business WhatsApp"
-                  aria-label="Open business WhatsApp"
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-success/10 hover:text-success"
-                >
-                  <MessageCircle className="size-4" />
-                </a>
                 <form action={resendMessage.bind(null, m.id)}>
                   <IconBtn label="Resend message notification">
                     <Send className="size-4" />

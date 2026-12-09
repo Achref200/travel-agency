@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Menu, X, MessageCircle, LogIn } from "lucide-react";
+import { Menu, X, Mail, LogIn } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { mainNav, PARTNER_SIGN_IN } from "@/config/nav";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -143,14 +143,9 @@ export function Header() {
               <LogIn className="size-4" aria-hidden />
               {t("signIn")}
             </a>
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 text-muted hover:text-ink"
-            >
-              <MessageCircle className="size-4" />
-              {siteConfig.contact.phoneDisplay}
+            <a href={`mailto:${siteConfig.contact.email}`} className="inline-flex items-center justify-center gap-2 text-muted hover:text-ink">
+              <Mail className="size-4" aria-hidden />
+              {siteConfig.contact.email}
             </a>
           </div>
         </div>

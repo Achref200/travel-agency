@@ -10,8 +10,8 @@ export default function PartnerAuthLayout({ children }: { children: React.ReactN
       footer={
         <span>
           Partner support{" "}
-          <a href={`tel:${siteConfig.contact.phone}`} className="underline-offset-4 hover:underline" dir="ltr">
-            {siteConfig.contact.phoneDisplay}
+          <a href={`mailto:${siteConfig.contact.email}`} className="underline-offset-4 hover:underline" dir="ltr">
+            {siteConfig.contact.email}
           </a>
         </span>
       }

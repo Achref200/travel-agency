@@ -10,7 +10,6 @@ import { siteConfig } from "@/config/site";
 import { buildAlternates } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { WhatsappFab } from "@/components/layout/WhatsappFab";
 import { Toaster } from "@/components/app/Toaster";
 import { NetworkStatus } from "@/components/app/NetworkStatus";
 import {
@@ -47,7 +46,7 @@ export async function generateMetadata({
     applicationName: siteConfig.name,
     manifest: "/manifest.webmanifest",
     alternates,
-    formatDetection: { telephone: true, email: true, address: true },
+    formatDetection: { telephone: false, email: true, address: true },
     robots: {
       index: true,
       follow: true,
@@ -101,7 +100,6 @@ export default async function LocaleLayout({
             {children}
           </main>
           <Footer />
-          <WhatsappFab label={tc("whatsapp")} />
           <Toaster position="bottom-center" />
           <NetworkStatus offline={tc("offline")} back={tc("backOnline")} />
         </NextIntlClientProvider>

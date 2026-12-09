@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { BellRing, ChevronRight, LogOut, Monitor, Moon, Phone, Sun } from "lucide-react";
+import { BellRing, ChevronRight, LogOut, Mail, Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PanelTheme } from "./AppShell";
 
@@ -114,7 +114,7 @@ export function ProfileSheet({
               <li>
                 <a href={supportContact.href} className="flex items-center justify-between gap-3 px-4 py-3.5 text-base text-ink active:bg-line-soft">
                   <span className="flex items-center gap-2.5">
-                    <Phone className="size-4 text-muted" aria-hidden /> {supportContact.label}
+                    <Mail className="size-4 text-muted" aria-hidden /> {supportContact.label}
                   </span>
                   <span className="text-sm text-muted" dir="ltr">
                     {supportContact.display}

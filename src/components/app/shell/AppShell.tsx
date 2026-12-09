@@ -66,7 +66,7 @@ export function AppShell({
   bottomNav?: BottomNavItem[];
   /** Extra row at the end of the phone "More" sheet. */
   moreFooter?: ReactNode;
-  /** Phone number shown in the phone account sheet (the desktop sidebar shows it in its footer). */
+  /** Desk contact (email) shown in the phone account sheet (the desktop sidebar shows it in its footer). */
   supportContact?: { label: string; href: string; display: string };
   /** Home of the space: the logo in the phone app bar leads there. */
   homeHref?: string;

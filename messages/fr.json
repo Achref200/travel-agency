@@ -27,8 +27,6 @@
     "loading": "Chargement…",
     "submit": "Envoyer",
     "sending": "Envoi…",
-    "callUs": "Appelez-nous",
-    "whatsapp": "WhatsApp",
     "email": "E-mail",
     "viewOnMap": "Voir sur la carte",
     "backHome": "Retour à l'accueil",
@@ -192,12 +190,11 @@
     "form": {
       "name": "Nom complet",
       "email": "E-mail",
-      "phone": "Téléphone (optionnel)",
       "subject": "Objet",
       "message": "Comment pouvons-nous vous aider ?",
       "send": "Envoyer le message",
       "success": "Merci — votre message est en route. Nous vous répondrons très vite.",
-      "error": "Une erreur s'est produite. Réessayez ou écrivez-nous sur WhatsApp.",
+      "error": "Une erreur s'est produite. Réessayez ou écrivez-nous à {email}.",
       "namePlaceholder": "Votre nom",
       "emailPlaceholder": "vous@exemple.com",
       "messagePlaceholder": "Parlez-nous de votre voyage…"
@@ -257,7 +254,7 @@
     },
     "contact": {
       "title": "Nous contacter",
-      "description": "Joignez notre conciergerie 24/7 par téléphone, e-mail ou WhatsApp pour vos réservations, itinéraires sur mesure et assistance."
+      "description": "Joignez notre conciergerie 24/7 par e-mail pour vos réservations, itinéraires sur mesure et assistance."
     },
     "booking": {
       "title": "Réserver un transfert",
@@ -299,7 +296,6 @@
       "totalNote": "Le prix final est confirmé avant tout paiement.",
       "name": "Nom complet",
       "email": "E-mail",
-      "phone": "Téléphone / WhatsApp",
       "notes": "Demandes particulières (optionnel)",
       "submit": "Demander la réservation",
       "submitting": "Envoi…",
@@ -316,7 +312,7 @@
       "title": "Réservation demandée",
       "body": "Merci, {name}. Nous avons reçu votre demande d'hôtel et la confirmerons sous peu."
     },
-    "error": "Nous n'avons pas pu envoyer votre demande. Réessayez ou contactez-nous sur WhatsApp.",
+    "error": "Nous n'avons pas pu envoyer votre demande. Réessayez ou écrivez-nous à {email}.",
     "meta": {
       "title": "Hôtels à Istanbul",
       "description": "Hôtels à Istanbul disponibles pour les agences partenaires de Marwen Travel, à tarifs partenaires."
@@ -430,7 +426,6 @@
       "companyName": "Nom de la société",
       "email": "E-mail professionnel",
       "emailHint": "Nous enverrons un lien de confirmation à cette adresse.",
-      "phone": "Téléphone",
       "country": "Pays",
       "city": "Ville",
       "businessType": "Type d’activité",

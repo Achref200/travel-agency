@@ -29,7 +29,6 @@ export const applicationSchema = z.object({
   fullName: text(120).min(2),
   companyName: text(160).min(2),
   email: z.string().trim().toLowerCase().email().max(160),
-  phone: text(40).regex(/^\+?[0-9 ()-]{7,}$/, "Enter an international phone number"),
   country: text(80).min(2),
   city: text(80).min(2),
   businessType: z.enum(BUSINESS_TYPES),
@@ -127,7 +126,8 @@ export async function submitApplication(input: ApplicationInput, ip: string | nu
     fullName: input.fullName,
     companyName: input.companyName,
     email: input.email,
-    phone: input.phone,
+    // Email is the only contact channel; the column stays for older applications.
+    phone: "",
     country: input.country,
     city: input.city,
     businessType: input.businessType,

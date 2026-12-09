@@ -103,7 +103,6 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
             items={[
               ["Name", app.fullName],
               ["Email", <span key="e">{app.email}{app.emailVerifiedAt && <span className="ms-2 text-success">confirmed {when(app.emailVerifiedAt)}</span>}</span>],
-              ["Phone", app.phone],
               ["Language", app.locale.toUpperCase()],
               ["Submitted from IP", app.ip],
             ]}

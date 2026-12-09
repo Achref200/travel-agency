@@ -49,7 +49,6 @@ const common = {
   adults: z.coerce.number().int().min(1).max(40),
   children: z.coerce.number().int().min(0).max(20).default(0),
   leadGuestName: personName,
-  leadGuestPhone: optionalText(40),
   guestNames: optionalText(1000),
   notes: optionalText(1000),
 };
@@ -248,7 +247,6 @@ export async function requestBooking(actor: Actor, input: BookingRequestInput) {
           adults: data.adults,
           children: data.children,
           leadGuestName: data.leadGuestName,
-          leadGuestPhone: data.leadGuestPhone,
           guestNames: data.guestNames,
           notes: data.notes,
           ...(data.productType === "TRANSFER"

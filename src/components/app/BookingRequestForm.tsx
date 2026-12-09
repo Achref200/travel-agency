@@ -213,14 +213,9 @@ export function BookingRequestForm({
             <h2 className="text-[1.375rem] font-semibold text-ink">Your client</h2>
             <p className="mt-1 text-sm text-muted">The voucher is issued in this name. Write it exactly as in the passport.</p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Lead guest full name" name="leadGuestName">
-              <input name="leadGuestName" required minLength={2} maxLength={120} autoComplete="off" className="input" />
-            </Field>
-            <Field label="Guest phone" name="leadGuestPhone" hint="Optional. Used only if the hotel needs to reach the guest.">
-              <input name="leadGuestPhone" type="tel" maxLength={40} className="input" />
-            </Field>
-          </div>
+          <Field label="Lead guest full name" name="leadGuestName">
+            <input name="leadGuestName" required minLength={2} maxLength={120} autoComplete="off" className="input" />
+          </Field>
           <Field label="Other guests" name="guestNames" hint="Optional. One name per line.">
             <textarea name="guestNames" rows={3} maxLength={1000} className="input" />
           </Field>

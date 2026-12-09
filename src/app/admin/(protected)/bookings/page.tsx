@@ -1,17 +1,14 @@
 import { prisma } from "@/lib/prisma";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { formatPrice, cn } from "@/lib/utils";
-import {
-  buildBookingLeadText,
-  getLeadNotificationSetup,
-} from "@/lib/lead-notifications";
+import { getLeadNotificationSetup } from "@/lib/lead-notifications";
 import {
   resendAllBookings,
   resendBooking,
   setBookingStatus,
   deleteBooking,
 } from "./actions";
-import { Check, X, RotateCcw, Trash2, MessageCircle, Send } from "lucide-react";
+import { Check, X, RotateCcw, Trash2, Send } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -47,10 +44,10 @@ export default async function BookingsPage({
           <div>
             <h2 className="font-semibold">Lead delivery</h2>
             <p className="mt-1 text-sm text-muted">
-              New bookings are sent automatically to {siteConfig.contact.phoneDisplay} and {siteConfig.contact.email}.
+              New bookings are sent automatically to {siteConfig.contact.email}.
             </p>
             <p className="mt-2 text-xs text-faint">
-              WhatsApp: {setup.whatsapp ? "configured" : "needs API credentials"} · Email: {setup.email ? "configured" : "not configured (see Administration → System check)"}
+              Email: {setup.email ? "configured" : "not configured (see Administration → System check)"}
             </p>
           </div>
           <form action={resendAllBookings}>
@@ -65,7 +62,7 @@ export default async function BookingsPage({
         </div>
         {hasResendResult && (
           <p className="mt-4 rounded-lg bg-canvas px-3 py-2 text-sm text-muted">
-            Delivery run finished: {params.sent ?? "0"} sent, {params.failed ?? "0"} failed. A record is counted as sent only when both WhatsApp and email succeed.
+            Delivery run finished: {params.sent ?? "0"} sent, {params.failed ?? "0"} failed. A record is counted as sent once the email is delivered.
           </p>
         )}
       </section>
@@ -104,7 +101,7 @@ export default async function BookingsPage({
                   {b.toLocation ? ` → ${b.toLocation}` : ""}
                 </div>
                 <div className="mt-1 text-sm text-muted">
-                  {b.fullName} · {b.email} · {b.phone}
+                  {b.fullName} · {b.email}
                 </div>
                 {b.serviceType === "hotel" ? (
                   <div className="mt-1 text-sm text-muted">
@@ -134,41 +131,6 @@ export default async function BookingsPage({
                   </div>
                 )}
                 <div className="mt-3 flex items-center justify-end gap-1">
-                  <a
-                    href={whatsappLink(
-                      buildBookingLeadText({
-                        reference: b.reference,
-                        serviceType: b.serviceType,
-                        fullName: b.fullName,
-                        phone: b.phone,
-                        email: b.email,
-                        fromLocation: b.fromLocation,
-                        toLocation: b.toLocation,
-                        pickupAt: b.pickupAt,
-                        returnAt: b.returnAt,
-                        passengers: b.passengers,
-                        luggage: b.luggage,
-                        flightNumber: b.flightNumber,
-                        roundTrip: b.roundTrip,
-                        notes: b.notes,
-                        estimatedPrice: b.estimatedPrice,
-                        locale: b.locale,
-                        hotelName: b.hotelName,
-                        roomType: b.roomType,
-                        checkIn: b.checkIn,
-                        checkOut: b.checkOut,
-                        nights: b.nights,
-                        rooms: b.rooms,
-                      }),
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open business WhatsApp"
-                    aria-label="Open business WhatsApp"
-                    className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-success/10 hover:text-success"
-                  >
-                    <MessageCircle className="size-4" />
-                  </a>
                   <form action={resendBooking.bind(null, b.id)}>
                     <IconBtn label="Resend booking notification">
                       <Send className="size-4" />

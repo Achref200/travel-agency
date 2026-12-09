@@ -124,7 +124,6 @@ function ApplyFormRound({ onAgain }: { onAgain: () => void }) {
         {field("fullName", t("form.fullName"), <input name="fullName" required minLength={2} maxLength={120} autoComplete="name" className="input" {...aria("fullName")} />)}
         {field("companyName", t("form.companyName"), <input name="companyName" required minLength={2} maxLength={160} autoComplete="organization" className="input" {...aria("companyName")} />)}
         {field("email", t("form.email"), <input name="email" type="email" required maxLength={160} autoComplete="email" className="input" {...aria("email")} />, { hint: t("form.emailHint"), wide: true })}
-        {field("phone", t("form.phone"), <input name="phone" type="tel" required maxLength={40} autoComplete="tel" placeholder="+216 …" className="input" {...aria("phone")} />)}
         {field(
           "businessType",
           t("form.businessType"),

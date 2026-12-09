@@ -28,7 +28,6 @@ export async function applyAction(_: ApplyResult | null, form: FormData): Promis
     fullName: str(form, "fullName"),
     companyName: str(form, "companyName"),
     email: str(form, "email"),
-    phone: str(form, "phone"),
     country: str(form, "country"),
     city: str(form, "city"),
     businessType: str(form, "businessType"),

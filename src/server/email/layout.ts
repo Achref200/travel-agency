@@ -95,7 +95,7 @@ export function renderEmail(content: EmailContent): { html: string; text: string
 <h1 style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px;line-height:1.25;color:${C.ink}">${esc(content.heading)}</h1>
 ${greeting}${parts.map((p) => p.html).join("\n")}
 </td></tr>
-<tr><td style="padding:20px 32px;border-top:1px solid ${C.line};font-size:12px;line-height:1.6;color:${C.muted}">${esc(siteConfig.legalName)} · ${esc(siteConfig.contact.address.city)}, ${esc(siteConfig.contact.address.country)}<br>${esc(siteConfig.contact.email)} · ${esc(siteConfig.contact.phone)}<br>This is an automated message about your account. Marwen Travel will never ask for your password.</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid ${C.line};font-size:12px;line-height:1.6;color:${C.muted}">${esc(siteConfig.legalName)} · ${esc(siteConfig.contact.address.city)}, ${esc(siteConfig.contact.address.country)}<br>${esc(siteConfig.contact.email)}<br>This is an automated message about your account. Marwen Travel will never ask for your password.</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [
@@ -104,7 +104,7 @@ ${greeting}${parts.map((p) => p.html).join("\n")}
     content.greeting,
     ...parts.map((p) => p.text),
     "",
-    `— ${siteConfig.name} · ${siteConfig.contact.email} · ${siteConfig.contact.phoneDisplay}`,
+    `— ${siteConfig.name} · ${siteConfig.contact.email}`,
   ]
     .filter((line) => line !== undefined)
     .join("\n\n")

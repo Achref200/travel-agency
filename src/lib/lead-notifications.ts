@@ -1,13 +1,12 @@
 import "server-only";
 
-import { siteConfig, whatsappDigits } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { activeTransport, transmit } from "@/server/email/transport";
 import type { VoucherData } from "@/lib/voucher";
 
 export type ContactLead = {
   name: string;
   email: string;
-  phone?: string | null;
   subject?: string | null;
   message: string;
 };
@@ -17,8 +16,8 @@ export type NotificationChannelResult = {
   error?: string;
 };
 
+/** Email is the only channel: the business inbox gets a copy of every lead. */
 export type LeadNotificationResult = {
-  whatsapp: NotificationChannelResult;
   email: NotificationChannelResult;
   ok: boolean;
 };
@@ -40,14 +39,13 @@ function dateTime(value?: string | Date | null): string | null {
       }).format(date);
 }
 
-/** Text for a new booking notification sent to the business WhatsApp line and email. */
+/** Text for a new booking notification sent to the business inbox. */
 export function buildBookingLeadText(data: VoucherData): string {
   const lines = [
     "NEW BOOKING REQUEST",
     textRow("Reference", data.reference),
     textRow("Service", data.serviceType),
     textRow("Customer", data.fullName),
-    textRow("Phone", data.phone),
     textRow("Email", data.email),
     textRow("From", data.fromLocation),
     textRow("To", data.toLocation),
@@ -74,13 +72,12 @@ export function buildBookingLeadText(data: VoucherData): string {
   return lines.filter((line): line is string => Boolean(line)).join("\n");
 }
 
-/** Text for a new contact-form notification sent to the business WhatsApp line and email. */
+/** Text for a new contact-form notification sent to the business inbox. */
 export function buildContactLeadText(data: ContactLead): string {
   const lines = [
     "NEW CONTACT MESSAGE",
     textRow("Name", data.name),
     textRow("Email", data.email),
-    textRow("Phone", data.phone),
     textRow("Subject", data.subject),
     "Message:",
     data.message,
@@ -89,15 +86,9 @@ export function buildContactLeadText(data: ContactLead): string {
   return lines.filter((line): line is string => Boolean(line)).join("\n");
 }
 
-/** Whether the server has the credentials needed for each delivery channel. */
+/** Whether the server can send the inbox copy. */
 export function getLeadNotificationSetup() {
-  return {
-    whatsapp: Boolean(
-      process.env.WHATSAPP_ACCESS_TOKEN &&
-        process.env.WHATSAPP_PHONE_NUMBER_ID,
-    ),
-    email: activeTransport() !== "none",
-  };
+  return { email: activeTransport() !== "none" };
 }
 
 function skipped(message: string): NotificationChannelResult {
@@ -109,44 +100,6 @@ function failed(error: unknown): NotificationChannelResult {
     status: "failed",
     error: error instanceof Error ? error.message : "Unknown delivery error",
   };
-}
-
-async function sendWhatsAppText(text: string): Promise<NotificationChannelResult> {
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  if (!accessToken || !phoneNumberId) {
-    return skipped(
-      "WhatsApp is not configured. Set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID.",
-    );
-  }
-
-  const version = process.env.WHATSAPP_GRAPH_API_VERSION ?? "v23.0";
-  try {
-    const response = await fetch(
-      `https://graph.facebook.com/${version}/${phoneNumberId}/messages`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: whatsappDigits,
-          type: "text",
-          text: { preview_url: false, body: text },
-        }),
-        signal: AbortSignal.timeout(15_000),
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error(`WhatsApp API returned HTTP ${response.status}`);
-    }
-    return { status: "sent" };
-  } catch (error) {
-    return failed(error);
-  }
 }
 
 async function sendEmailText(
@@ -164,19 +117,11 @@ async function deliver(
   text: string,
   subject: string,
 ): Promise<LeadNotificationResult> {
-  const [whatsapp, email] = await Promise.all([
-    sendWhatsAppText(text),
-    sendEmailText(subject, text),
-  ]);
-
-  return {
-    whatsapp,
-    email,
-    ok: whatsapp.status === "sent" && email.status === "sent",
-  };
+  const email = await sendEmailText(subject, text);
+  return { email, ok: email.status === "sent" };
 }
 
-/** Deliver a booking lead to both configured business channels. */
+/** Deliver a booking lead to the business inbox. */
 export function notifyBookingLead(data: VoucherData) {
   return deliver(
     buildBookingLeadText(data),
@@ -184,7 +129,7 @@ export function notifyBookingLead(data: VoucherData) {
   );
 }
 
-/** Deliver a contact message to both configured business channels. */
+/** Deliver a contact message to the business inbox. */
 export function notifyContactLead(data: ContactLead) {
   return deliver(
     buildContactLeadText(data),

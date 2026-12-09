@@ -107,7 +107,7 @@ export async function makePartner(name: string, depositCents: number, admin: Act
     data: { email, name, role: "PARTNER", passwordHash: hashPassword("Partner pass 2027") },
   });
   const partner = await prisma.partner.create({
-    data: { userId: user.id, code: partnerCode(), companyName: `${name} Travel`, contactName: name, phone: "+21600000000", country: "Tunisia", city: "Tunis", businessType: "travel_agency" },
+    data: { userId: user.id, code: partnerCode(), companyName: `${name} Travel`, contactName: name, phone: "", country: "Tunisia", city: "Tunis", businessType: "travel_agency" },
   });
   if (depositCents > 0) {
     await recordManualEntry(admin, partner.id, { type: "DEPOSIT", amountCents: depositCents, description: "Opening deposit", externalRef: "BANK-1" });

@@ -104,7 +104,6 @@ try {
     await visitor.fill('input[name="fullName"]', applicant.name);
     await visitor.fill('input[name="companyName"]', applicant.company);
     await visitor.fill('input[name="email"]', applicant.email);
-    await visitor.fill('input[name="phone"]', "+216 20 123 456");
     await visitor.fill('input[name="country"]', "Tunisia");
     await visitor.fill('input[name="city"]', "Sousse");
     await visitor.check('input[name="acceptTerms"]');

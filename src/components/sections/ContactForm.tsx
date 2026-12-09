@@ -2,20 +2,19 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, CheckCircle2, MessageCircle } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { useFormValidity } from "@/components/app/use-form-validity";
+import { siteConfig } from "@/config/site";
 
 export function ContactForm({ presetSubject }: { presetSubject?: string }) {
   const t = useTranslations("Contact.form");
   const desk = useTranslations("Contact.desk");
   const formRef = useRef<HTMLFormElement>(null);
   const valid = useFormValidity(formRef);
-  const tCommon = useTranslations("Common");
   const locale = useLocale();
   const [form, setForm] = useState({
     name: "",
     email: "",
-    phone: "",
     subject: presetSubject ?? "",
     message: "",
     company: "",
@@ -23,7 +22,6 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
-  const [whatsappUrl, setWhatsappUrl] = useState<string>();
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -40,12 +38,10 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error("failed");
-      setWhatsappUrl(data.whatsappUrl);
       setStatus("success");
       setForm({
         name: "",
         email: "",
-        phone: "",
         subject: presetSubject ?? "",
         message: "",
         company: "",
@@ -60,17 +56,6 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
       <div className="flex flex-col items-center rounded-md border border-line bg-surface p-8 text-center">
         <CheckCircle2 className="size-12 text-success" />
         <p className="mt-4 text-lg text-ink">{t("success")}</p>
-        {whatsappUrl && (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1fae56]"
-          >
-            <MessageCircle className="size-4" />
-            {tCommon("whatsapp")}
-          </a>
-        )}
       </div>
     );
   }
@@ -97,15 +82,7 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
             required
           />
         </Field>
-        <Field label={t("phone")}>
-          <input
-            type="tel"
-            className="input"
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-          />
-        </Field>
-        <Field label={t("subject")}>
+        <Field label={t("subject")} className="sm:col-span-2">
           <input
             className="input"
             value={form.subject}
@@ -147,7 +124,7 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
 
       {status === "error" && (
         <p className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger">
-          {t("error")}
+          {t("error", { email: siteConfig.contact.email })}
         </p>
       )}
     </form>
@@ -156,13 +133,15 @@ export function ContactForm({ presetSubject }: { presetSubject?: string }) {
 
 function Field({
   label,
+  className,
   children,
 }: {
   label: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className="block">
+    <label className={`block ${className ?? ""}`}>
       <span className="mb-1.5 block text-sm font-medium text-ink">
         {label}
       </span>

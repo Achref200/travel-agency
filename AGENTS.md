@@ -40,8 +40,9 @@ See `DEPLOY.md` for the constraints this imposes (no persistent disk, no
    database credentials must never be prefixed.
 6. **Verify images rather than assuming.** After touching image data, run
    `npm run images:verify` — a passing check, not a glance at the page.
-7. **Contact details come from `@/config/site`.** The business WhatsApp number
-   and inbox are defined once in `siteConfig.contact`; never hardcode them.
+7. **Contact details come from `@/config/site`.** The business inbox is defined
+   once in `siteConfig.contact`; never hardcode it. Email is the only contact
+   channel: no phone number or WhatsApp anywhere on the platform.
 8. **Money is integer cents, and the ledger is append-only.** Never store a
    balance, never update or delete a `LedgerEntry`: corrections are reversing
    entries. Anything that checks a balance and then writes must lock the

@@ -69,7 +69,6 @@ feature branch → pull request (CI green) → staging → verify on pre-prod �
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Images. Secrets never `NEXT_PUBLIC_`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Transactional email through a Hostinger mailbox: `smtp.hostinger.com`, `465`, `auto-reply@marwentravel.com`, its password, `Marwen Travel <auto-reply@marwentravel.com>`. Replies go to `contact@` (Reply-To). Without them, emails are only logged (Admin → Sent emails). |
 | `RESEND_API_KEY` | Optional alternative transport, used only when `SMTP_*` is unset. |
-| `WHATSAPP_*` | Optional alerts for legacy website leads. |
 
 `ADMIN_SESSION_SECRET` is **no longer used** (sessions are stored server-side
 and revocable). Delete it from hPanel after the go-live below.

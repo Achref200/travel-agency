@@ -95,7 +95,6 @@ export default async function PartnerBookingPage({ params, searchParams }: { par
                 ["Room", hotel && b.roomType ? `${ROOM_LABELS[b.roomType] ?? b.roomType} × ${b.rooms}` : null],
                 ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],
                 ["Lead guest", b.leadGuestName],
-                ["Guest phone", b.leadGuestPhone],
                 ["Other guests", b.guestNames],
                 ["Your notes", b.notes],
               ]}

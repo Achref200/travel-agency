@@ -1,15 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { contactSchema } from "@/lib/validation";
-import { whatsappLink } from "@/config/site";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { sendEmail } from "@/server/email/send";
 import { contactAutoReplyEmail } from "@/server/email/templates";
 import { notifyBackOffice } from "@/server/notifications";
-import {
-  buildContactLeadText,
-  notifyContactLead,
-} from "@/lib/lead-notifications";
+import { notifyContactLead } from "@/lib/lead-notifications";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -59,7 +55,6 @@ export async function POST(req: Request) {
       data: {
         name: data.name,
         email: data.email,
-        phone: data.phone || null,
         subject: data.subject || null,
         message: data.message,
         locale: data.locale ?? "en",
@@ -84,26 +79,18 @@ export async function POST(req: Request) {
   const contactLead = {
     name: data.name,
     email: data.email,
-    phone: data.phone || null,
     subject: data.subject || null,
     message: data.message,
   };
   const notifications = await notifyContactLead(contactLead);
   if (!notifications.ok) {
-    console.error("contact_notification_incomplete", {
-      whatsapp: notifications.whatsapp,
-      email: notifications.email,
-    });
+    console.error("contact_notification_incomplete", { email: notifications.email });
   }
 
   return NextResponse.json(
     {
       ok: true,
-      whatsappUrl: whatsappLink(buildContactLeadText(contactLead)),
-      notifications: {
-        whatsapp: notifications.whatsapp.status,
-        email: notifications.email.status,
-      },
+      notifications: { email: notifications.email.status },
     },
     { status: 201 },
   );

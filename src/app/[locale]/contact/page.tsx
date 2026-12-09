@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { IstanbulClock } from "@/components/motion/IstanbulClock";
-import { siteConfig, whatsappLink, telLink } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { getGalleryImages } from "@/lib/content";
 import { localize } from "@/lib/utils";
 import { BLUR_DATA_URL } from "@/lib/images";
@@ -41,8 +41,6 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { contact } = siteConfig;
 
   const lines = [
-    { label: tc("whatsapp"), value: contact.phoneDisplay, href: whatsappLink(), external: true },
-    { label: tc("callUs"), value: contact.phoneDisplay, href: telLink(), external: false },
     { label: tc("email"), value: contact.email, href: `mailto:${contact.email}`, external: false },
   ];
 

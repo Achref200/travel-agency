@@ -32,7 +32,7 @@ export async function messageDesk(actor: Actor, input: z.input<typeof deskMessag
   if (!actor.partnerId) throw new DomainError("not_partner", "Only partner accounts can message the desk.");
   const data = deskMessageSchema.parse(input);
   if (!rateLimit(`desk-message:${actor.partnerId}`, 10, 60 * 60_000).ok) {
-    throw new DomainError("rate_limited", "You have sent several messages in the last hour. The desk will reply by email; for anything urgent, use WhatsApp.");
+    throw new DomainError("rate_limited", "You have sent several messages in the last hour. The desk will reply by email; for anything urgent, write “Urgent” in the subject.");
   }
   // A reference must be one of the partner's own reservations.
   if (data.reference) {

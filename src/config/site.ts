@@ -64,13 +64,11 @@ export const siteConfig = {
   legacyLeadCurrency: "EUR",
   currencySymbol: "DT",
 
-  /** Contact details — used in header CTA, footer, contact page & JSON-LD. */
+  /**
+   * Contact details — used in header, footer, contact page & JSON-LD.
+   * Email is the only contact channel: no phone number or WhatsApp is shown.
+   */
   contact: {
-    phone: "+905013476409",
-    /** The same number grouped the way it is read aloud (display only; links use `phone`). */
-    phoneDisplay: "+90 501 347 64 09",
-    /** Digits only, international format — used to build wa.me links. */
-    whatsapp: "+905013476409",
     email: "contact@marwentravel.com",
     address: {
       line1: "Istanbul Airport (IST), Arrivals",
@@ -97,27 +95,6 @@ export const siteConfig = {
   /** Operating hours (shown on contact page & used for JSON-LD). */
   hours: "24/7",
 } as const;
-
-/** Business WhatsApp number as digits only — the form wa.me and the Cloud API expect. */
-export const whatsappDigits = siteConfig.contact.whatsapp.replace(/\D/g, "");
-
-/** Pre-built WhatsApp deep link with an optional greeting message. */
-export function whatsappLink(message?: string): string {
-  const base = `https://wa.me/${whatsappDigits}`;
-  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
-}
-
-/** WhatsApp deep link to a specific number (digits only), with optional text. */
-export function whatsappLinkTo(phone: string, message?: string): string {
-  const digits = phone.replace(/\D/g, "");
-  const base = `https://wa.me/${digits}`;
-  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
-}
-
-/** Pre-built tel: link (strips spaces). */
-export function telLink(): string {
-  return `tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`;
-}
 
 /** Absolute URL helper for canonical / OG tags. */
 export function absoluteUrl(path = ""): string {

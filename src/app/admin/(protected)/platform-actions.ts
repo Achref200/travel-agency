@@ -79,7 +79,6 @@ export async function updatePartnerAction(_: ActionResult | null, form: FormData
     await adminUpdatePartner(actor, formText(form, "partnerId"), {
       companyName: formText(form, "companyName"),
       contactName: formText(form, "contactName"),
-      phone: formText(form, "phone"),
       country: formText(form, "country"),
       city: formText(form, "city"),
       address: formText(form, "address"),

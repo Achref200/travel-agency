@@ -27,8 +27,6 @@
     "loading": "Yükleniyor…",
     "submit": "Gönder",
     "sending": "Gönderiliyor…",
-    "callUs": "Bizi arayın",
-    "whatsapp": "WhatsApp",
     "email": "E-posta",
     "viewOnMap": "Haritada gör",
     "backHome": "Ana sayfaya dön",
@@ -192,12 +190,11 @@
     "form": {
       "name": "Ad soyad",
       "email": "E-posta",
-      "phone": "Telefon (isteğe bağlı)",
       "subject": "Konu",
       "message": "Size nasıl yardımcı olabiliriz?",
       "send": "Mesaj gönder",
       "success": "Teşekkürler — mesajınız yola çıktı. Kısa süre içinde yanıtlayacağız.",
-      "error": "Bir şeyler ters gitti. Lütfen tekrar deneyin veya WhatsApp'tan yazın.",
+      "error": "Bir sorun oluştu. Lütfen tekrar deneyin veya {email} adresine e-posta gönderin.",
       "namePlaceholder": "Adınız",
       "emailPlaceholder": "siz@ornek.com",
       "messagePlaceholder": "Bize seyahatinizden bahsedin…"
@@ -257,7 +254,7 @@
     },
     "contact": {
       "title": "İletişim",
-      "description": "Rezervasyon, size özel rotalar ve destek için 7/24 concierge ekibimize telefon, e-posta veya WhatsApp ile ulaşın."
+      "description": "Rezervasyon, özel programlar ve destek için 7/24 hizmet veren ekibimize e-postayla ulaşın."
     },
     "booking": {
       "title": "Transfer Rezervasyonu",
@@ -299,7 +296,6 @@
       "totalNote": "Nihai fiyat, herhangi bir ödemeden önce onaylanır.",
       "name": "Ad soyad",
       "email": "E-posta",
-      "phone": "Telefon / WhatsApp",
       "notes": "Özel istekler (isteğe bağlı)",
       "submit": "Rezervasyon iste",
       "submitting": "İsteniyor…",
@@ -316,7 +312,7 @@
       "title": "Rezervasyon isteği alındı",
       "body": "Teşekkürler, {name}. Otel isteğinizi aldık ve kısa süre içinde onaylayacağız."
     },
-    "error": "İsteğinizi gönderemedik. Lütfen tekrar deneyin veya WhatsApp'tan bize ulaşın.",
+    "error": "Talebiniz gönderilemedi. Lütfen tekrar deneyin veya {email} adresine e-posta gönderin.",
     "meta": {
       "title": "İstanbul'daki oteller",
       "description": "Marwen Travel iş ortağı acentelerine iş ortağı fiyatlarıyla sunulan İstanbul otelleri."
@@ -430,7 +426,6 @@
       "companyName": "Şirket adı",
       "email": "İş e-postası",
       "emailHint": "Bu adrese bir doğrulama bağlantısı göndereceğiz.",
-      "phone": "Telefon",
       "country": "Ülke",
       "city": "Şehir",
       "businessType": "Faaliyet türü",

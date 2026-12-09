@@ -17,7 +17,6 @@ export type QuickReservation = {
   room: string | null;
   guests: string;
   leadGuest: string;
-  guestPhone: string | null;
   notes: string | null;
   quoted: string;
   quotedPlain: string;
@@ -63,7 +62,6 @@ export function ReservationQuickView({ r, canDecide, trigger }: { r: QuickReserv
         {row("Room", r.room)}
         {row("Guests", r.guests)}
         {row("Lead guest", r.leadGuest)}
-        {row("Guest phone", r.guestPhone)}
         {row("Partner notes", r.notes)}
         {row("Quoted", <span className="tabular-nums">{r.quoted}</span>)}
         {row("Partner can still spend", <span className="tabular-nums">{r.available}</span>)}

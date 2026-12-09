@@ -46,7 +46,7 @@ async function main() {
     data: { email: DEMO_EMAIL, name: "Achref Ben Ali", role: "PARTNER", passwordHash: hashPassword(DEMO_PASSWORD), passwordChangedAt: new Date() },
   });
   const partner = await prisma.partner.create({
-    data: { userId: user.id, code: partnerCode(), companyName: "Achref Voyages", contactName: "Achref Ben Ali", phone: "+216 20 000 000", country: "Tunisia", city: "Sousse", businessType: "travel_agency" },
+    data: { userId: user.id, code: partnerCode(), companyName: "Achref Voyages", contactName: "Achref Ben Ali", phone: "", country: "Tunisia", city: "Sousse", businessType: "travel_agency" },
   });
   const achref: Actor = { userId: user.id, sessionId: "demo-seed", role: "PARTNER", email: DEMO_EMAIL, name: user.name, partnerId: partner.id, partnerCode: partner.code, companyName: partner.companyName, theme: "LIGHT", locale: "en" };
 
@@ -58,7 +58,7 @@ async function main() {
 
   const confirmed = await requestBooking(achref, {
     productType: "HOTEL", productSlug: hotel.slug, roomType: "couple", rooms: 1, adults: 2, children: 0,
-    leadGuestName: "Mohamed Trabelsi", leadGuestPhone: "+216 22 111 222", notes: "Late arrival around 23:00.",
+    leadGuestName: "Mohamed Trabelsi", notes: "Late arrival around 23:00.",
     ...stay(5, 4),
   });
   await approveBooking(admin, confirmed.reference);
@@ -71,7 +71,7 @@ async function main() {
   await prisma.partnerApplication.create({
     data: {
       status: "PENDING_REVIEW", fullName: "Yassine Haddad", companyName: "Yasmine Travel", email: "yassine@yasmine-travel.example",
-      phone: "+216 50 123 456", country: "Tunisia", city: "Tunis", businessType: "travel_agency", monthlyVolume: "5k_20k",
+      phone: "", country: "Tunisia", city: "Tunis", businessType: "travel_agency", monthlyVolume: "5k_20k",
       message: "We send around 40 families a month to Istanbul and want to book hotels directly.", emailVerifiedAt: new Date(), locale: "fr",
     },
   });

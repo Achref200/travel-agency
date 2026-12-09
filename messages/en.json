@@ -27,8 +27,6 @@
     "loading": "Loading…",
     "submit": "Submit",
     "sending": "Sending…",
-    "callUs": "Call us",
-    "whatsapp": "WhatsApp",
     "email": "Email",
     "viewOnMap": "View on map",
     "backHome": "Back to home",
@@ -192,12 +190,11 @@
     "form": {
       "name": "Full name",
       "email": "Email",
-      "phone": "Phone (optional)",
       "subject": "Subject",
       "message": "How can we help?",
       "send": "Send message",
       "success": "Thank you — your message is on its way. We'll reply shortly.",
-      "error": "Something went wrong. Please try again or message us on WhatsApp.",
+      "error": "Something went wrong. Please try again or email us at {email}.",
       "namePlaceholder": "Your name",
       "emailPlaceholder": "you@example.com",
       "messagePlaceholder": "Tell us about your trip…"
@@ -257,7 +254,7 @@
     },
     "contact": {
       "title": "Contact Us",
-      "description": "Reach our 24/7 concierge by phone, email or WhatsApp for bookings, custom itineraries and support."
+      "description": "Reach our 24/7 concierge by email for bookings, custom itineraries and support."
     },
     "booking": {
       "title": "Book a Transfer",
@@ -299,7 +296,6 @@
       "totalNote": "Final price is confirmed before any payment.",
       "name": "Full name",
       "email": "Email",
-      "phone": "Phone / WhatsApp",
       "notes": "Special requests (optional)",
       "submit": "Request reservation",
       "submitting": "Requesting…",
@@ -316,7 +312,7 @@
       "title": "Reservation requested",
       "body": "Thank you, {name}. We've received your hotel request and will confirm shortly."
     },
-    "error": "We couldn't submit your request. Please try again or contact us on WhatsApp.",
+    "error": "We couldn't submit your request. Please try again or email us at {email}.",
     "meta": {
       "title": "Hotels in Istanbul",
       "description": "Hotels across Istanbul available to Marwen Travel partner agencies at partner rates."
@@ -430,7 +426,6 @@
       "companyName": "Company name",
       "email": "Work email",
       "emailHint": "We send a confirmation link to this address.",
-      "phone": "Phone",
       "country": "Country",
       "city": "City",
       "businessType": "Type of business",

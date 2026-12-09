@@ -32,7 +32,6 @@ export async function toQuickReservations(
         room: b.roomType ? `${ROOMS[b.roomType] ?? b.roomType} × ${b.rooms}` : null,
         guests: `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`,
         leadGuest: b.leadGuestName,
-        guestPhone: b.leadGuestPhone,
         notes: b.notes,
         quoted: formatMoney(b.finalCents ?? b.quotedCents, b.currency),
         quotedPlain: ((b.finalCents ?? b.quotedCents) / 100).toFixed(2),

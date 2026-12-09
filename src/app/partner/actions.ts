@@ -107,7 +107,6 @@ function bookingInput(form: FormData) {
       adults: formText(form, "adults") || "1",
       children: formText(form, "children") || "0",
       leadGuestName: formText(form, "leadGuestName"),
-      leadGuestPhone: formText(form, "leadGuestPhone"),
       guestNames: formText(form, "guestNames"),
       notes: formText(form, "notes"),
     };
@@ -122,7 +121,6 @@ function bookingInput(form: FormData) {
     adults: formText(form, "adults") || "1",
     children: formText(form, "children") || "0",
     leadGuestName: formText(form, "leadGuestName"),
-    leadGuestPhone: formText(form, "leadGuestPhone"),
     guestNames: formText(form, "guestNames"),
     notes: formText(form, "notes"),
   };
@@ -178,7 +176,6 @@ export async function updateProfileAction(_: ActionResult | null, form: FormData
   return runAction(async () => {
     await updateOwnProfile(actor, {
       contactName: formText(form, "contactName"),
-      phone: formText(form, "phone"),
       address: formText(form, "address"),
       website: formText(form, "website"),
     });

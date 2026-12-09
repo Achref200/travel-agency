@@ -25,7 +25,6 @@ type BookingForMail = Pick<
   | "adults"
   | "children"
   | "leadGuestName"
-  | "leadGuestPhone"
   | "guestNames"
   | "notes"
   | "quotedCents"
@@ -34,7 +33,7 @@ type BookingForMail = Pick<
 > &
   Partial<Pick<PartnerBooking, "pickupTime" | "flightNumber" | "luggage" | "vehicleName" | "returnDate" | "returnTime">>;
 
-type PartnerForMail = { companyName: string; code: string; contactName: string; email: string; phone: string };
+type PartnerForMail = { companyName: string; code: string; contactName: string; email: string };
 
 export function bookingRows(b: BookingForMail): EmailBlock {
   const hotel = b.productType === "HOTEL";
@@ -54,7 +53,6 @@ export function bookingRows(b: BookingForMail): EmailBlock {
       ["Nights", b.nights === 0 ? "Day use (same day)" : b.nights],
       ["Guests", `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`],
       ["Lead guest", b.leadGuestName],
-      ["Guest phone", b.leadGuestPhone],
       ["Other guests", b.guestNames],
       ["Notes", b.notes],
       [b.finalCents != null ? "Price" : "Quoted price", formatMoney(b.finalCents ?? b.quotedCents, b.currency)],
@@ -127,7 +125,6 @@ export function applicationReceivedAdminEmail(app: {
   fullName: string;
   companyName: string;
   email: string;
-  phone: string;
   country: string;
   city: string;
   businessType: string;
@@ -152,7 +149,6 @@ export function applicationReceivedAdminEmail(app: {
             ["Company", app.companyName],
             ["Contact", app.fullName],
             ["Email", app.email],
-            ["Phone", app.phone],
             ["Location", `${app.city}, ${app.country}`],
             ["Business type", app.businessType],
             ["Website", app.website],
@@ -257,7 +253,7 @@ export function bookingRequestedAdminEmail(b: BookingForMail & { id: string }, p
           type: "rows",
           rows: [
             ["Partner", `${partner.companyName} (${partner.code})`],
-            ["Contact", `${partner.contactName} · ${partner.phone}`],
+            ["Contact", partner.contactName],
             ["Available balance after hold", formatMoney(available, b.currency)],
           ],
         },
@@ -411,28 +407,28 @@ const CONTACT_REPLY: Record<string, { subject: string; heading: string; greeting
     subject: `We received your message — ${siteConfig.name}`,
     heading: "Your message reached the Istanbul desk",
     greeting: (n) => (n ? `Hello ${n},` : "Hello,"),
-    body: "Thank you for writing to us. The desk answers every day, usually within the hour. For anything urgent about a trip in progress, WhatsApp is the fastest way to reach us.",
+    body: "Thank you for writing to us. The desk answers every day, usually within the hour. For anything urgent about a trip in progress, reply to this email and write “Urgent” in the subject.",
     note: "This is an automatic confirmation. Our reply will come from a person on the team.",
   },
   fr: {
     subject: `Nous avons bien reçu votre message — ${siteConfig.name}`,
     heading: "Votre message est arrivé à l'équipe d'Istanbul",
     greeting: (n) => (n ? `Bonjour ${n},` : "Bonjour,"),
-    body: "Merci de nous avoir écrit. L'équipe répond tous les jours, généralement dans l'heure. Pour toute urgence concernant un voyage en cours, WhatsApp est le moyen le plus rapide de nous joindre.",
+    body: "Merci de nous avoir écrit. L'équipe répond tous les jours, généralement dans l'heure. Pour toute urgence concernant un voyage en cours, répondez à cet e-mail en indiquant « Urgent » dans l'objet.",
     note: "Ceci est une confirmation automatique. Notre réponse viendra d'une personne de l'équipe.",
   },
   tr: {
     subject: `Mesajınızı aldık — ${siteConfig.name}`,
     heading: "Mesajınız İstanbul masasına ulaştı",
     greeting: (n) => (n ? `Merhaba ${n},` : "Merhaba,"),
-    body: "Bize yazdığınız için teşekkür ederiz. Masa her gün, genellikle bir saat içinde yanıt verir. Devam eden bir seyahatle ilgili acil durumlarda WhatsApp bize en hızlı ulaşma yoludur.",
+    body: "Bize yazdığınız için teşekkür ederiz. Masa her gün, genellikle bir saat içinde yanıt verir. Devam eden bir seyahatle ilgili acil durumlarda bu e-postayı konu satırına “Acil” yazarak yanıtlayın.",
     note: "Bu otomatik bir onaydır. Yanıtımız ekipten bir kişiden gelecektir.",
   },
   ar: {
     subject: `تلقّينا رسالتك — ${siteConfig.name}`,
     heading: "وصلت رسالتك إلى مكتب إسطنبول",
     greeting: (n) => (n ? `مرحباً ${n}،` : "مرحباً،"),
-    body: "شكراً لتواصلك معنا. يرد المكتب كل يوم، عادةً خلال ساعة. لأي أمر عاجل يخص رحلة جارية، واتساب هو أسرع وسيلة للوصول إلينا.",
+    body: "شكراً لتواصلك معنا. يرد المكتب كل يوم، عادةً خلال ساعة. لأي أمر عاجل يخص رحلة جارية، ردّ على هذه الرسالة واكتب «عاجل» في الموضوع.",
     note: "هذا تأكيد تلقائي. سيأتيك الرد من أحد أعضاء الفريق.",
   },
 };
@@ -451,7 +447,6 @@ export function contactAutoReplyEmail(to: string, name: string, locale: string):
       greeting: c.greeting(name),
       blocks: [
         { type: "text", text: c.body },
-        { type: "button", label: "WhatsApp", href: `https://wa.me/${siteConfig.contact.whatsapp.replace(/\D/g, "")}` },
         { type: "note", text: c.note },
       ],
     },

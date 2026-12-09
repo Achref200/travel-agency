@@ -3,7 +3,7 @@ import { formatPrice } from "@/lib/utils";
 
 /**
  * A booking voucher — the shared shape used to render the on-screen receipt
- * card and to build the WhatsApp text message. Kept framework-agnostic so it
+ * card and to build the plain-text message. Kept framework-agnostic so it
  * works from both client forms and server (admin) code.
  */
 export type VoucherData = {
@@ -34,7 +34,7 @@ export type VoucherData = {
 
 /**
  * Voucher copy per locale. Kept here rather than in next-intl messages because
- * this text is built server-side for WhatsApp and email, outside any request
+ * this text is built server-side for email, outside any request
  * with a translation context.
  */
 type VoucherCopy = {
@@ -108,7 +108,7 @@ const SERVICE_EMOJI: Record<string, string> = {
   hotel: "🏨",
 };
 
-/** A slim divider that renders consistently across WhatsApp clients. */
+/** A slim divider that renders consistently in plain-text clients. */
 const DIVIDER = "━━━━━━━━━━━━━━━";
 
 function toDate(v?: string | Date | null): Date | null {
@@ -133,8 +133,8 @@ function fmtDate(v: string | Date | null | undefined, locale: string): string {
 }
 
 /**
- * Build a polished, professional WhatsApp voucher message. Uses WhatsApp
- * formatting (*bold*, _italic_) with clean labelled rows and restrained emoji
+ * Build a polished, professional plain-text voucher message. Uses light
+ * markup (*bold*, _italic_) with clean labelled rows and restrained emoji
  * for a premium, easy-to-scan receipt.
  */
 export function buildVoucherText(data: VoucherData): string {
@@ -216,7 +216,7 @@ export function buildVoucherText(data: VoucherData): string {
   lines.push(DIVIDER);
   lines.push(c.footer(siteConfig.hours));
   lines.push("");
-  lines.push(`📞  ${siteConfig.contact.phone}`);
+  lines.push(`✉️  ${siteConfig.contact.email}`);
   lines.push(c.regards);
   lines.push(`*${c.team(brand)}*`);
 

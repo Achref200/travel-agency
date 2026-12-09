@@ -57,9 +57,6 @@ export default async function ProfilePage() {
             <Field label="Contact name" name="contactName">
               <input name="contactName" defaultValue={partner.contactName} required minLength={2} maxLength={120} className="input" />
             </Field>
-            <Field label="Phone" name="phone">
-              <input name="phone" type="tel" defaultValue={partner.phone} required className="input" />
-            </Field>
             <Field label="Address" name="address">
               <input name="address" defaultValue={partner.address ?? ""} maxLength={191} className="input" />
             </Field>
