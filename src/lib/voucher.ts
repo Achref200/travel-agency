@@ -142,7 +142,7 @@ export function buildVoucherText(data: VoucherData): string {
   const brand = siteConfig.name;
   const price =
     data.estimatedPrice != null
-      ? formatPrice(data.estimatedPrice, locale, siteConfig.currency)
+      ? formatPrice(data.estimatedPrice, locale, siteConfig.legacyLeadCurrency)
       : null;
 
   const c = copyFor(locale);

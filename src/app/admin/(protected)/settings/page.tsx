@@ -4,8 +4,9 @@ import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { Badge, EmptyState, PageHeader, Panel } from "@/components/app/ui";
 import { addDays, businessToday, formatDateOnly } from "@/server/availability";
 import { requireBackOffice } from "@/server/auth/session";
-import { getBookingRules, getLoginCutoffHour, listBlackouts } from "@/server/settings";
-import { addBlackoutAction, removeBlackoutAction, setCutoffHourAction, setWindowAction } from "../platform-actions";
+import { getBookingRules, getLoginCutoffHour, getOfferedCurrencies, listBlackouts } from "@/server/settings";
+import { CURRENCIES, DEFAULT_CURRENCY } from "@/server/money";
+import { addBlackoutAction, removeBlackoutAction, setCurrenciesAction, setCutoffHourAction, setWindowAction } from "../platform-actions";
 
 export const metadata: Metadata = { title: "Booking rules" };
 
@@ -14,7 +15,7 @@ const full = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "long", 
 
 export default async function SettingsPage() {
   await requireBackOffice("settings.manage");
-  const [{ windowDays }, rules, cutoffHour] = await Promise.all([getBookingRules(), listBlackouts(), getLoginCutoffHour()]);
+  const [{ windowDays }, rules, cutoffHour, offered] = await Promise.all([getBookingRules(), listBlackouts(), getLoginCutoffHour(), getOfferedCurrencies()]);
   const lastDay = addDays(businessToday(), windowDays);
 
   return (
@@ -31,6 +32,32 @@ export default async function SettingsPage() {
             <input name="days" type="number" min={7} max={365} defaultValue={windowDays} required className="input" />
           </Field>
           <SubmitButton variant="secondary" pendingLabel="Saving">Save window</SubmitButton>
+        </ActionForm>
+      </Panel>
+
+      <Panel title="Currencies" className="mt-6">
+        <p className="mb-5 text-sm text-body">
+          Prices, balances and deposits are in <strong>{DEFAULT_CURRENCY}</strong> (Tunisian dinar). Turn on another currency only if you price some
+          products in it: partners then hold a separate balance in that currency. Nothing is converted automatically.
+        </p>
+        <ActionForm action={setCurrenciesAction} className="space-y-4">
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            {CURRENCIES.map((c) => (
+              <label key={c} className="flex items-center gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  name="currencies"
+                  value={c}
+                  defaultChecked={offered.includes(c)}
+                  disabled={c === DEFAULT_CURRENCY}
+                  className="size-4 accent-[var(--color-brand)]"
+                />
+                {c}
+                {c === DEFAULT_CURRENCY && <span className="text-muted">(always on)</span>}
+              </label>
+            ))}
+          </div>
+          <SubmitButton variant="secondary" pendingLabel="Saving">Save currencies</SubmitButton>
         </ActionForm>
       </Panel>
 

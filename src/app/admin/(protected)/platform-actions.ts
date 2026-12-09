@@ -11,7 +11,7 @@ import { DEFAULT_CURRENCY, formatMoney, isCurrency, parseAmountToCents } from "@
 import { markAllRead } from "@/server/notifications";
 import { approveApplication, rejectApplication } from "@/server/partners/applications";
 import { adminUpdatePartner, resendActivation, setPartnerSuspended } from "@/server/partners/partners";
-import { addBlackout, removeBlackout, setLoginCutoffHour, setWindowDays } from "@/server/settings";
+import { addBlackout, removeBlackout, setLoginCutoffHour, setOfferedCurrencies, setWindowDays } from "@/server/settings";
 import { approveSignIn, refuseSignIn } from "@/server/auth/login-approval";
 import { redeemVoucher } from "@/server/vouchers/vouchers";
 import { inviteMember, resendInvite, setMemberRole, setMemberSuspended } from "@/server/team";
@@ -50,7 +50,7 @@ export async function recordEntryAction(_: ActionResult | null, form: FormData):
     if (cents === null || cents <= 0) throw new DomainError("invalid_amount", "Enter a positive amount, e.g. 1500 or 1500.50.");
     const type = formText(form, "type") as "DEPOSIT" | "ADJUSTMENT" | "WITHDRAWAL";
     const currency = formText(form, "currency") || DEFAULT_CURRENCY;
-    if (!isCurrency(currency)) throw new DomainError("invalid_currency", "Choose USD or EUR.");
+    if (!isCurrency(currency)) throw new DomainError("invalid_currency", "Choose one of the offered currencies.");
     await recordManualEntry(actor, formText(form, "partnerId"), {
       type,
       currency,
@@ -289,3 +289,11 @@ export async function setCutoffHourAction(_: ActionResult | null, form: FormData
   });
 }
 
+export async function setCurrenciesAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice();
+  return runAction(async () => {
+    await setOfferedCurrencies(actor, form.getAll("currencies").map(String));
+    refresh();
+    return "Currencies updated.";
+  });
+}

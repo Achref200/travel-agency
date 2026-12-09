@@ -446,10 +446,10 @@
       "registrationNumber": "Company registration number",
       "monthlyVolume": "Expected monthly volume",
       "volumes": {
-        "lt_5k": "Under €5,000",
-        "5k_20k": "€5,000 – €20,000",
-        "20k_50k": "€20,000 – €50,000",
-        "gt_50k": "Over €50,000"
+        "lt_5k": "Under 15,000 TND",
+        "5k_20k": "15,000 – 60,000 TND",
+        "20k_50k": "60,000 – 150,000 TND",
+        "gt_50k": "Over 150,000 TND"
       },
       "message": "Anything we should know",
       "optional": "optional",

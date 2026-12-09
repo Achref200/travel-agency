@@ -8,11 +8,11 @@ import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/app/Menu"
 import { Sheet } from "@/components/app/Sheet";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { buttonStyles } from "@/components/app/ui";
-import { CURRENCIES, DEFAULT_CURRENCY } from "@/server/money";
+import { DEFAULT_CURRENCY, type Currency } from "@/server/money";
 import { recordEntryAction, resendActivationAction, setSuspendedAction } from "@/app/admin/(protected)/platform-actions";
 
 type Props = {
-  partner: { id: string; company: string; code: string; state: "active" | "invited" | "suspended"; available: string };
+  partner: { id: string; company: string; code: string; state: "active" | "invited" | "suspended"; available: string; currencies: Currency[] };
   canManage: boolean;
   canWriteLedger: boolean;
 };
@@ -75,7 +75,7 @@ export function PartnerRowActions({ partner, canManage, canWriteLedger }: Props)
               </Field>
               <Field label="Currency" name="currency" hint="Wallet it goes to.">
                 <select name="currency" className="input" defaultValue={DEFAULT_CURRENCY}>
-                  {CURRENCIES.map((c) => (
+                  {partner.currencies.map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>

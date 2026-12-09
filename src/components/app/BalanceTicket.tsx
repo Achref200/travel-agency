@@ -52,7 +52,7 @@ function Operator({ symbol }: { symbol: string }) {
 
 /**
  * One ticket per wallet. Balances in different currencies are never added
- * together: a USD reservation can only be paid from the USD wallet.
+ * together: a TND reservation can only be paid from the TND wallet.
  */
 export function WalletTickets({ wallets, partnerLabel }: { wallets: Wallets; partnerLabel?: string }) {
   return (

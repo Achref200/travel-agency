@@ -27,7 +27,7 @@ export type Kpis = {
   newPartners: number;
 };
 
-/** Money figures are for one currency: USD and EUR are never added together. */
+/** Money figures are for one currency: currencies are never added together. */
 export async function kpis(actor: Actor, days: number, currency: Currency): Promise<{ current: Kpis; previous: Kpis }> {
   assertCan(actor, "partners.read");
   const now = new Date();

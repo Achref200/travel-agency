@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getResource, defaultsFor } from "@/lib/admin/resources";
+import { getResource, defaultsFor, offerCurrencies } from "@/lib/admin/resources";
+import { getOfferedCurrencies } from "@/server/settings";
 import { ResourceForm } from "@/components/admin/ResourceForm";
 import { saveResource } from "../actions";
 
@@ -29,7 +30,7 @@ export default async function NewResourcePage({
       </Link>
       <h1 className="mt-3 text-3xl font-semibold">New {resource.singular}</h1>
       <div className="mt-8">
-        <ResourceForm resource={resource} record={defaultsFor(resource)} action={action} />
+        <ResourceForm resource={offerCurrencies(resource, await getOfferedCurrencies())} record={defaultsFor(resource)} action={action} />
       </div>
     </div>
   );

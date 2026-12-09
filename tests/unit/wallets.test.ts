@@ -1,32 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { CURRENCIES, DEFAULT_CURRENCY, formatMoney, isCurrency, toCurrency } from "@/server/money";
 import { availableByCurrency, buildBalance, visibleWallets, type Wallets } from "@/server/wallets";
-import { resources } from "@/lib/admin/resources";
+import { offerCurrencies, resources } from "@/lib/admin/resources";
 
-const wallets = (usd: Parameters<typeof buildBalance>[1], eur: Parameters<typeof buildBalance>[1], eurHeld = 0): Wallets => ({
-  USD: buildBalance("USD", usd, 0),
+const wallets = (tnd: Parameters<typeof buildBalance>[1], eur: Parameters<typeof buildBalance>[1], eurHeld = 0): Wallets => ({
+  TND: buildBalance("TND", tnd, 0),
   EUR: buildBalance("EUR", eur, eurHeld, eurHeld ? 1 : 0),
+  USD: buildBalance("USD", [], 0),
 });
 
 describe("currencies", () => {
-  it("sells in USD and EUR, USD by default", () => {
-    expect(CURRENCIES).toEqual(["USD", "EUR"]);
-    expect(DEFAULT_CURRENCY).toBe("USD");
+  it("knows TND, EUR and USD, the Tunisian dinar by default", () => {
+    expect(CURRENCIES).toEqual(["TND", "EUR", "USD"]);
+    expect(DEFAULT_CURRENCY).toBe("TND");
   });
 
-  it("accepts only known codes and falls back to USD for anything else", () => {
+  it("accepts only known codes and falls back to TND for anything else", () => {
     expect(isCurrency("EUR")).toBe(true);
-    expect(isCurrency("eur")).toBe(false);
+    expect(isCurrency("tnd")).toBe(false);
     expect(isCurrency("GBP")).toBe(false);
-    expect(toCurrency("EUR")).toBe("EUR");
-    expect(toCurrency("GBP")).toBe("USD");
-    expect(toCurrency(null)).toBe("USD");
+    expect(toCurrency("USD")).toBe("USD");
+    expect(toCurrency("GBP")).toBe("TND");
+    expect(toCurrency(null)).toBe("TND");
   });
 
-  it("formats each amount in its own currency", () => {
+  it("formats each amount in its own currency, with 2 decimals", () => {
     expect(formatMoney(12_000, "USD")).toBe("US$120.00");
     expect(formatMoney(12_000, "EUR")).toBe("€120.00");
-    expect(formatMoney(12_000)).toBe("US$120.00");
+    expect(formatMoney(125_050)).toBe("TND 1,250.50");
   });
 });
 
@@ -47,33 +48,38 @@ describe("wallets", () => {
 
   it("never lets money in one currency count towards another", () => {
     const w = wallets([], [{ type: "DEPOSIT", cents: 500_000, count: 1 }]);
-    expect(w.USD.availableCents).toBe(0);
+    expect(w.TND.availableCents).toBe(0);
     expect(w.EUR.availableCents).toBe(500_000);
   });
 
-  it("always show the USD wallet, and EUR only once it has been used", () => {
-    expect(visibleWallets(wallets([], [])).map((w) => w.currency)).toEqual(["USD"]);
-    expect(visibleWallets(wallets([], [{ type: "DEPOSIT", cents: 100, count: 1 }])).map((w) => w.currency)).toEqual(["USD", "EUR"]);
+  it("always show the TND wallet, and others only while they hold or reserve money", () => {
+    expect(visibleWallets(wallets([], [])).map((w) => w.currency)).toEqual(["TND"]);
+    expect(visibleWallets(wallets([], [{ type: "DEPOSIT", cents: 100, count: 1 }])).map((w) => w.currency)).toEqual(["TND", "EUR"]);
     // A pending EUR request alone makes the EUR wallet visible.
-    expect(visibleWallets(wallets([], [], 5_000)).map((w) => w.currency)).toEqual(["USD", "EUR"]);
-    // A deposit fully reversed still leaves history to show.
-    expect(visibleWallets(wallets([], [{ type: "DEPOSIT", cents: 0, count: 2 }])).map((w) => w.currency)).toEqual(["USD", "EUR"]);
+    expect(visibleWallets(wallets([], [], 5_000)).map((w) => w.currency)).toEqual(["TND", "EUR"]);
+    // A wallet emptied (e.g. converted to TND) is hidden; its history stays on the statement.
+    expect(visibleWallets(wallets([], [{ type: "DEPOSIT", cents: 0, count: 2 }])).map((w) => w.currency)).toEqual(["TND"]);
   });
 
   it("give the booking form the available amount of every wallet", () => {
     expect(availableByCurrency(wallets([{ type: "DEPOSIT", cents: 25_000, count: 1 }], [{ type: "DEPOSIT", cents: 10_000, count: 1 }]))).toEqual({
-      USD: "US$250.00",
+      TND: "TND 250.00",
       EUR: "€100.00",
+      USD: "US$0.00",
     });
   });
 });
 
 describe("admin product forms", () => {
-  it("ask for the currency on every priced product, defaulting to USD", () => {
+  it("ask for the currency on every priced product, defaulting to TND", () => {
     for (const key of ["hotels", "tours", "routes"]) {
       const field = resources.find((r) => r.key === key)!.fields.find((f) => f.name === "currency");
-      expect(field, key).toMatchObject({ type: "select", options: ["USD", "EUR"] });
-      expect(field!.options![0]).toBe("USD");
+      expect(field, key).toMatchObject({ type: "select", options: ["TND", "EUR", "USD"] });
+      expect(field!.options![0]).toBe("TND");
+      // Only offered currencies are shown, plus the one the product already uses.
+      const hotels = resources.find((r) => r.key === key)!;
+      expect(offerCurrencies(hotels, ["TND"]).fields.find((f) => f.name === "currency")!.options).toEqual(["TND"]);
+      expect(offerCurrencies(hotels, ["TND"], "USD").fields.find((f) => f.name === "currency")!.options).toEqual(["TND", "USD"]);
     }
   });
 });

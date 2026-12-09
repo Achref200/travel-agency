@@ -58,10 +58,10 @@ describe("transfers", () => {
     const p = await makePartner("Transfer", 50_000, admin);
     const b = await requestBooking(p, transfer({ returnDate: inDays(9), returnTime: "09:00" }));
     expect(b).toMatchObject({ productType: "TRANSFER", pickupTime: "14:30", flightNumber: "TK 1234", vehicleName: "Sedan", returnTime: "09:00", quotedCents: 9_000 });
-    expect((await getBalance(p.partnerId!, "USD")).heldCents).toBe(9_000);
+    expect((await getBalance(p.partnerId!, "TND")).heldCents).toBe(9_000);
 
     await approveBooking(admin, b.reference);
-    expect((await getBalance(p.partnerId!, "USD")).balanceCents).toBe(41_000);
+    expect((await getBalance(p.partnerId!, "TND")).balanceCents).toBe(41_000);
     const { pdf } = await voucherPdfForBooking(p, b.reference);
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
     const mail = await prisma.emailLog.findFirstOrThrow({ where: { to: p.email, template: "booking.approved" } });

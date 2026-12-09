@@ -41,9 +41,9 @@ export function buildBalance(currency: Currency, totals: TypeTotal[], heldCents:
   };
 }
 
-/** Wallets worth showing: the default currency always, others once used. */
+/** Wallets worth showing: the default currency always, others while they hold or reserve money. */
 export function visibleWallets(wallets: Wallets): Balance[] {
-  return CURRENCIES.map((c) => wallets[c]).filter((w) => w.currency === DEFAULT_CURRENCY || w.used);
+  return CURRENCIES.map((c) => wallets[c]).filter((w) => w.currency === DEFAULT_CURRENCY || w.balanceCents !== 0 || w.availableCents !== w.balanceCents);
 }
 
 

@@ -446,10 +446,10 @@
       "registrationNumber": "Şirket sicil numarası",
       "monthlyVolume": "Beklenen aylık hacim",
       "volumes": {
-        "lt_5k": "5.000 €'nun altında",
-        "5k_20k": "5.000 € – 20.000 €",
-        "20k_50k": "20.000 € – 50.000 €",
-        "gt_50k": "50.000 €'nun üzerinde"
+        "lt_5k": "15.000 TND altı",
+        "5k_20k": "15.000 – 60.000 TND",
+        "20k_50k": "60.000 – 150.000 TND",
+        "gt_50k": "150.000 TND üzeri"
       },
       "message": "Bilmemiz gereken başka bir şey",
       "optional": "isteğe bağlı",

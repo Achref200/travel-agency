@@ -5,13 +5,15 @@
  */
 
 /**
- * Currencies Marwen sells in. Each product is priced in one of them, and a
- * partner holds one prepaid balance ("wallet") per currency: a USD booking is
- * paid only from USD, a EUR booking only from EUR. Nothing is ever converted.
+ * Currencies the platform knows. Each product is priced in one of them, and a
+ * partner holds one prepaid balance ("wallet") per currency: a TND booking is
+ * paid only from TND, a EUR booking only from EUR. Nothing is converted at
+ * booking time. Which of them Marwen offers is a setting (`money.currencies`,
+ * Administration → Booking rules); the Tunisian dinar is the default.
  */
-export const CURRENCIES = ["USD", "EUR"] as const;
+export const CURRENCIES = ["TND", "EUR", "USD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
-export const DEFAULT_CURRENCY: Currency = "USD";
+export const DEFAULT_CURRENCY: Currency = "TND";
 
 export function isCurrency(value: unknown): value is Currency {
   return typeof value === "string" && (CURRENCIES as readonly string[]).includes(value);

@@ -9,6 +9,7 @@ import { Amount, Badge, BOOKING_STATUS, Details, EmptyState, Panel, StatusBadge,
 import { formatDateOnly } from "@/server/availability";
 import { listBookings } from "@/server/bookings";
 import { requireBackOffice } from "@/server/auth/session";
+import { getOfferedCurrencies } from "@/server/settings";
 import { can } from "@/server/auth/permissions";
 import { getStatement, getWallets, LEDGER_LABELS } from "@/server/ledger";
 import { CURRENCIES, DEFAULT_CURRENCY, formatMoney } from "@/server/money";
@@ -24,7 +25,9 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
   const [{ id }, { approved }] = await Promise.all([params, searchParams]);
   const partner = await getPartnerForAdmin(actor, id);
   if (!partner) notFound();
-  const [wallets, statement, bookings] = await Promise.all([getWallets(id), getStatement(id), listBookings({ partnerId: id, pageSize: 10 })]);
+  const [wallets, statement, bookings, offered] = await Promise.all([getWallets(id), getStatement(id), listBookings({ partnerId: id, pageSize: 10 }), getOfferedCurrencies()]);
+  // Offered currencies, plus any wallet still holding money so it can be returned or corrected.
+  const entryCurrencies = CURRENCIES.filter((c) => offered.includes(c) || wallets[c].balanceCents !== 0);
   const suspended = partner.user.status === "SUSPENDED";
   // Staff can read everything here; money and account changes are admin-only.
   const manage = can(actor, "partners.manage");
@@ -205,7 +208,7 @@ export default async function AdminPartnerPage({ params, searchParams }: { param
                 </Field>
                 <Field label="Currency" name="currency" hint="Wallet it goes to.">
                   <select name="currency" className="input" defaultValue={DEFAULT_CURRENCY}>
-                    {CURRENCIES.map((c) => (
+                    {entryCurrencies.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>

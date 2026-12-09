@@ -40,7 +40,7 @@ export function BookingRequestForm({
   bounds: { first: string; last: string; blocked: string[] };
   /** The product's currency (hotels, excursions). Transfers take it from the chosen route. */
   currency?: string;
-  /** Formatted available balance per wallet currency, e.g. { USD: "$1,200.00" }. */
+  /** Formatted available balance per wallet currency, e.g. { TND: "TND 1,200.00" }. */
   available: Record<string, string>;
   action: (state: ActionResult | null, form: FormData) => Promise<ActionResult>;
   preview: (form: FormData) => Promise<QuotePreview>;

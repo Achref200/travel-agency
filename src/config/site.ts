@@ -58,9 +58,11 @@ export const siteConfig = {
     /** IATA code, if accredited. */
     iata: null as string | null,
   },
-  /** Currency used across pricing. */
-  currency: "EUR",
-  currencySymbol: "€",
+  /** Currency used across pricing (partner prices, balances, deposits). */
+  currency: "TND",
+  /** Old website booking requests carried a price estimate in euros; shown with this label. */
+  legacyLeadCurrency: "EUR",
+  currencySymbol: "DT",
 
   /** Contact details — used in header CTA, footer, contact page & JSON-LD. */
   contact: {

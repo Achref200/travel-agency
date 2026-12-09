@@ -5,7 +5,7 @@ import { formatMoney } from "@/server/money";
  * written on the bars so nothing depends on hover. Server-rendered SVG-free
  * markup: it prints, it reads in screen readers as a list, and costs no JS.
  */
-export function SpendChart({ data, currency = "EUR" }: { data: { month: string; cents: number }[]; currency?: string }) {
+export function SpendChart({ data, currency = "TND" }: { data: { month: string; cents: number }[]; currency?: string }) {
   const max = Math.max(...data.map((d) => d.cents), 1);
   const monthLabel = (m: string) => new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
 

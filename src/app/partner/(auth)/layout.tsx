@@ -5,7 +5,7 @@ export default function PartnerAuthLayout({ children }: { children: React.ReactN
   return (
     <AuthFrame
       space="Partner space"
-      headline="Book Istanbul for your clients, with every euro accounted for."
+      headline="Book Istanbul for your clients, with every dinar accounted for."
       text="Your balance, your reservations and every voucher in one place, shared with the Marwen Travel team in real time."
       footer={
         <span>

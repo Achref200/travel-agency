@@ -39,7 +39,7 @@ export function plainText(value: string): string {
 export function formatPrice(
   amount: number,
   locale: string,
-  currency = "EUR",
+  currency = "TND",
 ): string {
   return new Intl.NumberFormat(locale, {
     style: "currency",

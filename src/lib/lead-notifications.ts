@@ -65,7 +65,7 @@ export function buildBookingLeadText(data: VoucherData): string {
     textRow(
       "Estimated total",
       data.estimatedPrice != null
-        ? `${data.estimatedPrice} ${siteConfig.currency}`
+        ? `${data.estimatedPrice} ${siteConfig.legacyLeadCurrency}`
         : null,
     ),
     textRow("Notes", data.notes),

@@ -7,6 +7,7 @@ import { can } from "@/server/auth/permissions";
 import { requireBackOffice } from "@/server/auth/session";
 import { CURRENCIES, DEFAULT_CURRENCY, formatMoney } from "@/server/money";
 import { visibleWallets } from "@/server/wallets";
+import { getOfferedCurrencies } from "@/server/settings";
 import { listPartners, LOW_BALANCE_CENTS, type PartnerListOptions } from "@/server/partners/partners";
 import { ago } from "../_quick";
 
@@ -24,7 +25,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
     balance: pick(sp.balance, ["low", "empty", "funded"] as const),
     sort: pick(sp.sort, ["name", "balance", "available", "last_seen", "newest"] as const) ?? "newest",
   };
-  const [partners, everyone] = await Promise.all([listPartners(actor, options), listPartners(actor)]);
+  const [partners, everyone, offered] = await Promise.all([listPartners(actor, options), listPartners(actor), getOfferedCurrencies()]);
   const totals = everyone.reduce(
     (acc, p) => ({
       invited: acc.invited + (p.state === "invited" ? 1 : 0),
@@ -151,7 +152,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                   </Td>
                   <Td align="right">
                     <PartnerRowActions
-                      partner={{ id: p.id, company: p.companyName, code: p.code, state: p.state, available: visibleWallets(p.wallets).map((w) => formatMoney(w.availableCents, w.currency)).join(" · ") }}
+                      partner={{ id: p.id, company: p.companyName, code: p.code, state: p.state, available: visibleWallets(p.wallets).map((w) => formatMoney(w.availableCents, w.currency)).join(" · "), currencies: CURRENCIES.filter((c) => offered.includes(c) || p.wallets[c].balanceCents !== 0) }}
                       canManage={canManage}
                       canWriteLedger={canWriteLedger}
                     />

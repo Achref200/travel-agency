@@ -11,7 +11,7 @@ import { approveApplicationAction, rejectApplicationAction } from "../../../plat
 
 export const metadata: Metadata = { title: "Application" };
 
-const VOLUME: Record<string, string> = { lt_5k: "Under €5,000", "5k_20k": "€5,000 – €20,000", "20k_50k": "€20,000 – €50,000", gt_50k: "Over €50,000" };
+const VOLUME: Record<string, string> = { lt_5k: "Under 15,000 TND", "5k_20k": "15,000 – 60,000 TND", "20k_50k": "60,000 – 150,000 TND", gt_50k: "Over 150,000 TND" };
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(d);
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {

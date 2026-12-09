@@ -35,7 +35,7 @@ export function organizationSchema() {
     logo: absoluteUrl("/logo.jpg"),
     email: siteConfig.contact.email,
     telephone: siteConfig.contact.phone,
-    priceRange: "€€",
+    priceRange: "$$",
     sameAs: socials,
     address: {
       "@type": "PostalAddress",

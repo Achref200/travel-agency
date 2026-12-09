@@ -50,7 +50,7 @@ function parseForm(resource: AdminResource, formData: FormData) {
         break;
       }
       case "select": {
-        // Only a listed option is stored (e.g. a currency must be USD or EUR).
+        // Only a listed option is stored (e.g. a currency must be a known one).
         const raw = String(formData.get(f.name) ?? "");
         data[f.name] = f.options?.includes(raw) ? raw : (f.options?.[0] ?? raw);
         break;

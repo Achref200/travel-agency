@@ -3,6 +3,7 @@
  * list columns; the generic list/create/edit pages + server actions render and
  * persist them. Keep this file free of server-only imports (used by client UI).
  */
+import { CURRENCIES } from "@/server/money";
 
 export type FieldType =
   | "text"
@@ -40,12 +41,16 @@ const published: AdminField = {
   label: "Published",
   type: "boolean",
 };
-/** Every price on the row is in this currency. USD is listed first, so it is the default. */
+/**
+ * Every price on the row is in this currency. TND is listed first, so it is
+ * the default; the form only offers the currencies enabled in Booking rules
+ * (see `offerCurrencies`), the save action accepts any known one.
+ */
 const currency: AdminField = {
   name: "currency",
   label: "Currency",
   type: "select",
-  options: ["USD", "EUR"],
+  options: [...CURRENCIES],
   help: "All prices on this item are in this currency. Partners pay it from their balance in the same currency.",
 };
 const order: AdminField = {
@@ -292,4 +297,13 @@ export function defaultsFor(resource: AdminResource): Record<string, unknown> {
     }
   }
   return rec;
+}
+
+/**
+ * The resource with its currency picker limited to the offered currencies,
+ * plus the record's own currency so editing never silently changes it.
+ */
+export function offerCurrencies(resource: AdminResource, offered: readonly string[], current?: unknown): AdminResource {
+  const keep = (c: string) => offered.includes(c) || c === current;
+  return { ...resource, fields: resource.fields.map((f) => (f.name === "currency" && f.options ? { ...f, options: f.options.filter(keep) } : f)) };
 }

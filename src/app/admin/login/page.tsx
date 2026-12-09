@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
   return (
     <AuthFrame
       space="Back office"
-      headline="Every reservation, voucher and euro, decided in one place."
+      headline="Every reservation, voucher and dinar, decided in one place."
       text="Approve partner requests, verify vouchers on arrival and keep each partner balance exact. For the Marwen Travel team."
       footer={<span>Sign-ins are recorded in the audit log</span>}
     >

@@ -130,7 +130,7 @@ export default async function BookingsPage({
               <div className="text-end">
                 {b.estimatedPrice != null && (
                   <div className="text-lg font-semibold">
-                    {formatPrice(b.estimatedPrice, "en", siteConfig.currency)}
+                    {formatPrice(b.estimatedPrice, "en", siteConfig.legacyLeadCurrency)}
                   </div>
                 )}
                 <div className="mt-3 flex items-center justify-end gap-1">

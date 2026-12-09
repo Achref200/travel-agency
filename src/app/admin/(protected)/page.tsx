@@ -62,7 +62,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const period = (sp.period && sp.period in PERIODS ? sp.period : "30d") as PeriodKey;
   const days = PERIODS[period];
-  // Money figures are shown for one currency at a time; USD and EUR never add up.
+  // Money figures are shown for one currency at a time; currencies never add up.
   const currency = CURRENCIES.find((c) => c === sp.currency) ?? DEFAULT_CURRENCY;
   const money = (cents: number) => formatMoney(cents, currency);
 

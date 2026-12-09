@@ -38,7 +38,7 @@ const L = (en: string) => ({ en, fr: en, tr: en, ar: en });
 export async function ensureCatalogFixtures() {
   await prisma.hotel.upsert({
     where: { slug: "bosphorus-palace-hotel" },
-    update: { priceSingle: 90, priceCouple: 130, priceTriple: 170, priceQuadruple: 210, currency: "USD", published: true },
+    update: { priceSingle: 90, priceCouple: 130, priceTriple: 170, priceQuadruple: 210, currency: "TND", published: true },
     create: {
       slug: "bosphorus-palace-hotel",
       name: L("Bosphorus Palace Hotel"),
@@ -61,7 +61,7 @@ export async function ensureCatalogFixtures() {
   for (const t of tours) {
     await prisma.tour.upsert({
       where: { slug: t.slug },
-      update: { price: t.price, priceType: t.priceType, currency: "USD", published: true },
+      update: { price: t.price, priceType: t.priceType, currency: "TND", published: true },
       create: {
         slug: t.slug,
         title: L(t.title),
@@ -76,9 +76,11 @@ export async function ensureCatalogFixtures() {
       },
     });
   }
-  if (!(await prisma.route.findFirst({ where: { id: "route-ist-taksim" } }))) {
-    await prisma.route.create({ data: { id: "route-ist-taksim", fromLabel: "Istanbul Airport (IST)", toLabel: "Taksim", price: 45, category: "airport" } });
-  }
+  await prisma.route.upsert({
+    where: { id: "route-ist-taksim" },
+    update: { price: 45, currency: "TND", published: true },
+    create: { id: "route-ist-taksim", fromLabel: "Istanbul Airport (IST)", toLabel: "Taksim", price: 45, category: "airport" },
+  });
   const vehicles = [
     { slug: "test-sedan", name: "Sedan", passengers: 3, luggage: 3 },
     { slug: "test-van", name: "Van", passengers: 7, luggage: 8 },

@@ -446,10 +446,10 @@
       "registrationNumber": "Numéro d’immatriculation",
       "monthlyVolume": "Volume mensuel prévu",
       "volumes": {
-        "lt_5k": "Moins de 5 000 €",
-        "5k_20k": "5 000 € – 20 000 €",
-        "20k_50k": "20 000 € – 50 000 €",
-        "gt_50k": "Plus de 50 000 €"
+        "lt_5k": "Moins de 15 000 TND",
+        "5k_20k": "15 000 – 60 000 TND",
+        "20k_50k": "60 000 – 150 000 TND",
+        "gt_50k": "Plus de 150 000 TND"
       },
       "message": "Informations complémentaires",
       "optional": "facultatif",
