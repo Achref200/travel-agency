@@ -12,7 +12,7 @@ import type { Role, ThemePreference } from "@prisma/client";
 const STAFF = ["content.manage", "partners.read", "bookings.decide", "vouchers.redeem", "preferences.own"] as const;
 
 export const ROLE_PERMISSIONS = {
-  ADMIN: [...STAFF, "partners.manage", "ledger.write", "settings.manage", "audit.read", "team.manage"],
+  ADMIN: [...STAFF, "partners.manage", "partners.approveLogin", "ledger.write", "settings.manage", "audit.read", "team.manage"],
   STAFF,
   PARTNER: ["catalog.read", "bookings.create", "bookings.own", "statement.own", "profile.own", "preferences.own", "desk.message"],
 } as const satisfies Record<Role, readonly string[]>;

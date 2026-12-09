@@ -24,6 +24,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
+  KeyRound,
 } from "lucide-react";
 import { resources } from "@/lib/admin/resources";
 import { siteConfig } from "@/config/site";
@@ -43,7 +44,7 @@ const CONTENT_ICONS: Record<string, NavSection["items"][number]["icon"]> = {
   testimonials: Quote,
 };
 
-export type AdminCounts = { applications: number; reservations: number };
+export type AdminCounts = { applications: number; reservations: number; signIns: number };
 
 /** Back office frame: sections by job, admin-only sections hidden for staff. */
 export function AdminShell({
@@ -75,6 +76,7 @@ export function AdminShell({
       items: [
         { href: "/admin/partners/applications", label: "Applications", icon: UserPlus, count: counts.applications },
         { href: "/admin/partners", label: "Partners", icon: Building2 },
+        ...(can("partners.approveLogin") ? [{ href: "/admin/sign-in-requests", label: "Sign-in requests", icon: KeyRound, count: counts.signIns }] : []),
       ],
     },
     ...(can("content.manage")
@@ -135,7 +137,7 @@ export function AdminShell({
         { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
         { href: "/admin/reservations", label: "Reservations", icon: BookOpenCheck, count: counts.reservations },
         { href: "/admin/vouchers", label: "Vouchers", icon: QrCode },
-        { href: "/admin/partners", label: "Partners", icon: Building2, count: counts.applications, match: "/admin/partners" },
+        { href: "/admin/partners", label: "Partners", icon: Building2, count: counts.applications + counts.signIns, match: "/admin/partners" },
       ]}
       user={{ name: user.name, email: user.email, roleLabel: user.role === "ADMIN" ? "Administrator" : "Staff", theme: user.theme, locale: user.locale }}
       profileLinks={[

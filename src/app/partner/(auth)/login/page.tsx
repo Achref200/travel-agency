@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
-import { getActor, HOME_PATH } from "@/server/auth/session";
+import { currentSignIn, getActor, HOME_PATH, WAITING_PATH } from "@/server/auth/session";
 import { signInAction } from "../../actions";
 import { PasswordInput } from "@/components/app/PasswordInput";
 
@@ -12,6 +12,7 @@ export default async function PartnerLoginPage({ searchParams }: { searchParams:
   const actor = await getActor();
   if (actor) redirect(HOME_PATH[actor.role]);
   const { next = "/partner" } = await searchParams;
+  if ((await currentSignIn())?.state === "pending") redirect(`${WAITING_PATH}?next=${encodeURIComponent(next)}`);
 
   return (
     <>

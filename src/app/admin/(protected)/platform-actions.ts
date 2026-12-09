@@ -11,7 +11,8 @@ import { DEFAULT_CURRENCY, formatMoney, isCurrency, parseAmountToCents } from "@
 import { markAllRead } from "@/server/notifications";
 import { approveApplication, rejectApplication } from "@/server/partners/applications";
 import { adminUpdatePartner, resendActivation, setPartnerSuspended } from "@/server/partners/partners";
-import { addBlackout, removeBlackout, setWindowDays } from "@/server/settings";
+import { addBlackout, removeBlackout, setLoginCutoffHour, setWindowDays } from "@/server/settings";
+import { approveSignIn, refuseSignIn } from "@/server/auth/login-approval";
 import { redeemVoucher } from "@/server/vouchers/vouchers";
 import { inviteMember, resendInvite, setMemberRole, setMemberSuspended } from "@/server/team";
 
@@ -256,3 +257,35 @@ export async function sendTestEmailAction(): Promise<ActionResult> {
   if (result.status === "LOGGED") return { ok: false, error: "No mailbox is configured, so the email was only logged (Admin → Sent emails). Set the SMTP_* variables." };
   return { ok: false, error: `The mail server refused it: ${result.error ?? "unknown error"}` };
 }
+
+// ── Partner sign-ins ───────────────────────────────────────────────────────
+
+const TUNIS_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Tunis", hour: "2-digit", minute: "2-digit" });
+
+export async function approveSignInAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice("partners.approveLogin");
+  return runAction(async () => {
+    const { until } = await approveSignIn(actor, formText(form, "id"));
+    refresh();
+    return `Sign-in approved. The session ends at ${TUNIS_TIME.format(until)} (Tunis time).`;
+  });
+}
+
+export async function refuseSignInAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice("partners.approveLogin");
+  return runAction(async () => {
+    await refuseSignIn(actor, formText(form, "id"));
+    refresh();
+    return "Sign-in refused. The partner is signed out on that device.";
+  });
+}
+
+export async function setCutoffHourAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireBackOffice();
+  return runAction(async () => {
+    await setLoginCutoffHour(actor, Number(formText(form, "hour")));
+    refresh();
+    return "Partner session end time updated.";
+  });
+}
+

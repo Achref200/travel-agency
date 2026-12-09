@@ -6,6 +6,7 @@ import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { randomToken, sha256 } from "@/server/codes";
 import { can, isBackOffice, type Actor, type Permission } from "./permissions";
+import { PENDING_TTL_MS, sessionState, type SessionState } from "./approval-time";
 
 export const SESSION_COOKIE = "mt_session";
 
@@ -34,21 +35,32 @@ async function requestMeta() {
   return { ip: ip?.slice(0, 64) ?? null, userAgent: h.get("user-agent")?.slice(0, 255) ?? null };
 }
 
-/** Create a session row and set the cookie. Call from a server action or route handler. */
-export async function startSession(user: { id: string; role: Role }): Promise<void> {
+/** Partner sign-ins wait for Marwen's approval (see approval-time.ts). */
+export const needsApproval = (role: Role) => role === "PARTNER";
+
+/**
+ * Create a session row and set the cookie. Call from a server action or route
+ * handler. A partner session starts pending: it expires after 15 minutes
+ * unless an admin approves it, which moves its end to the daily cutoff.
+ * Returns the session id (used to notify the admins of a partner request).
+ */
+export async function startSession(user: { id: string; role: Role }): Promise<string> {
   const token = randomToken();
   const ttl = SESSION_TTL_SECONDS[user.role];
   const meta = await requestMeta();
+  const now = new Date();
+  const pending = needsApproval(user.role);
 
-  await prisma.session.create({
+  const session = await prisma.session.create({
     data: {
       tokenHash: sha256(token),
       userId: user.id,
-      expiresAt: new Date(Date.now() + ttl * 1000),
+      expiresAt: new Date(now.getTime() + (pending ? PENDING_TTL_MS : ttl * 1000)),
+      approvedAt: pending ? null : now,
       ...meta,
     },
   });
-  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: now } });
 
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
@@ -56,8 +68,11 @@ export async function startSession(user: { id: string; role: Role }): Promise<vo
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
+    // The cookie only carries the token; the server decides whether the
+    // session is usable (pending, approved until the cutoff, refused…).
     maxAge: ttl,
   });
+  return session.id;
 }
 
 /** Revoke the current session (server-side, so a copied cookie dies too). */
@@ -93,8 +108,8 @@ export const getActor = cache(async (): Promise<Actor | null> => {
       user: { include: { partner: { select: { id: true, code: true, companyName: true } } } },
     },
   });
-  if (!session || session.revokedAt || session.expiresAt <= new Date()) return null;
-  if (session.user.status !== "ACTIVE") return null;
+  if (!session || session.user.status !== "ACTIVE") return null;
+  if (sessionState(session, needsApproval(session.user.role), new Date()) !== "active") return null;
 
   return {
     userId: session.user.id,
@@ -117,7 +132,7 @@ export const getActor = cache(async (): Promise<Actor | null> => {
  */
 export async function requirePartner(): Promise<Actor> {
   const actor = await getActor();
-  if (!actor) redirect(LOGIN_PATH.PARTNER);
+  if (!actor) redirect((await currentSignIn())?.state === "pending" ? WAITING_PATH : LOGIN_PATH.PARTNER);
   if (actor.role !== "PARTNER" || !actor.partnerId) redirect(HOME_PATH[actor.role]);
   return actor;
 }
@@ -133,6 +148,28 @@ export async function requireBackOffice(permission?: Permission): Promise<Actor>
   if (!isBackOffice(actor.role)) redirect(HOME_PATH[actor.role]);
   if (permission && !can(actor, permission)) redirect("/admin?denied=1");
   return actor;
+}
+
+export const WAITING_PATH = "/partner/waiting";
+
+export type SignInStatus = { state: SessionState; requestedAt: Date; ip: string | null; userAgent: string | null; email: string };
+
+/**
+ * The browser's own sign-in, whatever its state — for the waiting page,
+ * which must tell a pending request from a refused or expired one.
+ */
+export async function currentSignIn(): Promise<SignInStatus | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const session = await prisma.session.findUnique({ where: { tokenHash: sha256(token) }, include: { user: { select: { role: true, email: true, status: true } } } });
+  if (!session || session.user.status !== "ACTIVE") return null;
+  return {
+    state: sessionState(session, needsApproval(session.user.role), new Date()),
+    requestedAt: session.createdAt,
+    ip: session.ip,
+    userAgent: session.userAgent,
+    email: session.user.email,
+  };
 }
 
 /** For API route handlers, which answer 401 instead of redirecting. */

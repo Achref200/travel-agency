@@ -6,22 +6,19 @@ import { revalidatePath } from "next/cache";
 import { rateLimit } from "@/lib/rate-limit";
 import { formText, runAction, type ActionResult } from "@/server/action-result";
 import { changePassword, requestPasswordReset, setPasswordWithToken, verifyLogin } from "@/server/auth/accounts";
-import { HOME_PATH, requirePartner, startSession } from "@/server/auth/session";
+import { currentSignIn, endSession, HOME_PATH, requirePartner, startSession, WAITING_PATH } from "@/server/auth/session";
+import { announceSignInRequest } from "@/server/auth/login-approval";
 import { cancelBooking, quote, requestBooking } from "@/server/bookings";
 import { DomainError } from "@/server/db";
 import { formatMoney } from "@/server/money";
 import { markAllRead } from "@/server/notifications";
 import { revokeOwnSession, updateOwnProfile } from "@/server/partners/partners";
 import { messageDesk } from "@/server/desk-messages";
+import { safeNext } from "@/lib/safe-next";
 
 async function ip(): Promise<string> {
   const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
-
-/** Only ever redirect inside the partner space (no open redirects). */
-function safeNext(value: string): string {
-  return /^\/partner(\/[\w\-/?=&%.]*)?$/.test(value) && !value.startsWith("//") ? value : "/partner";
 }
 
 // ── Authentication ─────────────────────────────────────────────────────────
@@ -43,8 +40,21 @@ export async function signInAction(_: ActionResult | null, form: FormData): Prom
       error: result.error === "suspended" ? "This account is suspended. Contact Marwen Travel." : "That email and password do not match an active partner account.",
     };
   }
-  await startSession(result.user);
-  redirect(safeNext(formText(form, "next")));
+  // Right password, but the session waits for Marwen's approval.
+  const sessionId = await startSession(result.user);
+  await announceSignInRequest(sessionId);
+  redirect(`${WAITING_PATH}?next=${encodeURIComponent(safeNext(formText(form, "next")))}`);
+}
+
+/** Polled by the waiting page: where this browser's sign-in request stands. */
+export async function signInStatusAction(): Promise<"active" | "pending" | "denied" | "expired" | "revoked" | "none"> {
+  return (await currentSignIn())?.state ?? "none";
+}
+
+/** Give up waiting (or leave after a refusal): end the request and go back to sign-in. */
+export async function cancelSignInAction(): Promise<void> {
+  await endSession();
+  redirect("/partner/login");
 }
 
 export async function forgotPasswordAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -69,7 +79,12 @@ export async function setPasswordAction(_: ActionResult | null, form: FormData):
 
   const result = await setPasswordWithToken(formText(form, "token"), password);
   if (!result.ok) return { ok: false, error: result.error, fieldErrors: { password: result.error } };
-  await startSession(result.user);
+  const sessionId = await startSession(result.user);
+  if (result.user.role === "PARTNER") {
+    // A new password does not skip the approval: Marwen still says yes.
+    await announceSignInRequest(sessionId);
+    redirect(`${WAITING_PATH}?next=${encodeURIComponent("/partner?welcome=1")}`);
+  }
   redirect(`${HOME_PATH[result.user.role]}?welcome=1`);
 }
 

@@ -75,10 +75,16 @@ model Session {
   userAgent  String?   @db.VarChar(255)
   createdAt  DateTime  @default(now())
   lastSeenAt DateTime  @default(now())
+  /// Partner sessions start pending: they count only once Marwen (an admin)
+  /// approves them. Back-office sessions are approved when created.
+  approvedAt   DateTime?
+  approvedById String?
+  deniedAt     DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, revokedAt])
+  @@index([approvedAt, deniedAt, expiresAt])
 }
 
 enum TokenPurpose {

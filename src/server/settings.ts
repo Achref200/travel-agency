@@ -5,8 +5,23 @@ import { audit } from "@/server/audit";
 import { DEFAULT_WINDOW_DAYS, parseDateOnly, type BlackoutRule } from "@/server/availability";
 import { DomainError } from "@/server/db";
 import { assertCan, type Actor } from "@/server/auth/permissions";
+import { DEFAULT_CUTOFF_HOUR } from "@/server/auth/approval-time";
 
 const WINDOW_KEY = "booking.windowDays";
+const CUTOFF_KEY = "auth.partnerCutoffHour";
+
+/** Hour (Tunisia time) when every approved partner session ends. */
+export async function getLoginCutoffHour(): Promise<number> {
+  const row = await prisma.setting.findUnique({ where: { key: CUTOFF_KEY } });
+  return typeof row?.value === "number" ? row.value : DEFAULT_CUTOFF_HOUR;
+}
+
+export async function setLoginCutoffHour(actor: Actor, hour: number): Promise<void> {
+  assertCan(actor, "settings.manage");
+  const value = z.number().int().min(1).max(23).parse(hour);
+  await prisma.setting.upsert({ where: { key: CUTOFF_KEY }, update: { value }, create: { key: CUTOFF_KEY, value } });
+  await audit({ actor, action: "settings.partner_cutoff", entity: "Setting", entityId: CUTOFF_KEY, data: { value } });
+}
 
 export type BookingRules = { windowDays: number; rules: BlackoutRule[] };
 

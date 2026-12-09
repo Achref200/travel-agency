@@ -55,6 +55,12 @@ describe("permissions", () => {
     expect(can(actor("ADMIN"), "vouchers.redeem")).toBe(true);
   });
 
+  it("only admins approve partner sign-ins", () => {
+    expect(can(actor("ADMIN"), "partners.approveLogin")).toBe(true);
+    expect(can(actor("STAFF"), "partners.approveLogin")).toBe(false);
+    expect(can(actor("PARTNER"), "partners.approveLogin")).toBe(false);
+  });
+
   it("anonymous has nothing", () => {
     expect(can(null, "catalog.read")).toBe(false);
     expect(() => assertCan(null, "catalog.read")).toThrow(ForbiddenError);

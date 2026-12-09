@@ -4,8 +4,8 @@ import { ActionForm, Field, SubmitButton } from "@/components/app/forms";
 import { Badge, EmptyState, PageHeader, Panel } from "@/components/app/ui";
 import { addDays, businessToday, formatDateOnly } from "@/server/availability";
 import { requireBackOffice } from "@/server/auth/session";
-import { getBookingRules, listBlackouts } from "@/server/settings";
-import { addBlackoutAction, removeBlackoutAction, setWindowAction } from "../platform-actions";
+import { getBookingRules, getLoginCutoffHour, listBlackouts } from "@/server/settings";
+import { addBlackoutAction, removeBlackoutAction, setCutoffHourAction, setWindowAction } from "../platform-actions";
 
 export const metadata: Metadata = { title: "Booking rules" };
 
@@ -14,7 +14,7 @@ const full = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "long", 
 
 export default async function SettingsPage() {
   await requireBackOffice("settings.manage");
-  const [{ windowDays }, rules] = await Promise.all([getBookingRules(), listBlackouts()]);
+  const [{ windowDays }, rules, cutoffHour] = await Promise.all([getBookingRules(), listBlackouts(), getLoginCutoffHour()]);
   const lastDay = addDays(businessToday(), windowDays);
 
   return (
@@ -31,6 +31,19 @@ export default async function SettingsPage() {
             <input name="days" type="number" min={7} max={365} defaultValue={windowDays} required className="input" />
           </Field>
           <SubmitButton variant="secondary" pendingLabel="Saving">Save window</SubmitButton>
+        </ActionForm>
+      </Panel>
+
+      <Panel title="Partner sign-in" className="mt-6">
+        <p className="mb-5 text-sm text-body">
+          Every partner sign-in waits for your approval under <strong>Partners → Sign-in requests</strong>. An approved session ends at{" "}
+          <strong>{String(cutoffHour).padStart(2, "0")}:00 Tunis time</strong> the same day; a sign-in approved after that hour lasts one hour.
+        </p>
+        <ActionForm action={setCutoffHourAction} className="flex flex-wrap items-end gap-3">
+          <Field label="Sessions end at (hour, Tunis time)" name="hour" className="w-64">
+            <input name="hour" type="number" min={1} max={23} defaultValue={cutoffHour} required className="input" />
+          </Field>
+          <SubmitButton variant="secondary" pendingLabel="Saving">Save end time</SubmitButton>
         </ActionForm>
       </Panel>
 
